@@ -1,0 +1,142 @@
+<!DOCTYPE html><html lang="zh-Hant-HK"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bibleome — 聖經數據體</title><link rel="stylesheet" href="/app/style.css?v=1786437327">
+<script>(function(){var t=localStorage.getItem("bib_theme")||"auto";var d=t==="dark"||(t==="auto"&&!matchMedia("(prefers-color-scheme: light)").matches);if(!d)document.documentElement.classList.add("light");})();</script>
+<style>.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:20px}
+.card2{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:block}
+.card2:hover{border-color:var(--accent)}
+.hero2{text-align:center;padding:44px 0 8px}
+.hero2 h1{font-size:clamp(26px,5vw,44px);font-weight:850;letter-spacing:-.6px}
+.stat{display:inline-block;background:var(--bg2);border:1px solid var(--line);border-radius:10px;
+  padding:8px 14px;margin:4px;font-size:13.5px}.stat b{color:var(--accent2);font-size:17px}
+.sec{margin:38px 0 0}
+.sec h2{font-size:20px;font-weight:850;margin:0 0 6px}
+.prose{max-width:720px;line-height:1.75}
+.prose p{margin:10px 0}
+.contact{margin:40px 0 24px;padding:18px;background:var(--bg2);border:1px solid var(--line);
+  border-radius:14px;text-align:center}.arch-fig{margin:16px 0 6px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;text-align:center}.arch-fig img{width:100%;height:auto;display:block;border-radius:10px}.arch-fig figcaption{margin-top:8px;font-size:13px;color:var(--muted)}
+</style>
+</head><body>
+<div class="wrap">
+  <div class="hero2">
+    <h1>讓聖經的全貌<br>一眼看清</h1>
+    <p class="note" style="font-size:16px;max-width:640px;margin:12px auto">
+      人一次讀幾節；程式一次「讀」31,002 節。Bibleome 將成本聖經視為可計算嘅完整數據體。</p>
+    <div style="margin:20px 0 4px">
+      <a class="btn pri" style="font-size:16px;padding:12px 26px" href="/group/">👥 開一堂小組查經</a>
+    </div>
+    <p class="note" style="font-size:13.5px">唔知由邊度入手？睇 <a class="lnk" href="/guide/">使用指南</a></p>
+  </div>
+
+  <!-- ── 項目背景 ──────────────────────────────────────────────
+       原版首頁淨係擺功能卡，冇講過「呢個係乜、點解要做」。
+       新用戶（尤其唔係技術背景嘅弟兄姊妹）撳入嚟一頭霧水。 -->
+  <div class="sec">
+    <h2>關於呢個項目</h2>
+    <div class="prose">
+      <p class="note">讀經嘅難處好少係「睇唔明字」，而係<b>睇唔到關係</b>——呢節同舊約邊句呼應？
+        呢段喺成卷書入面擺喺咩位置？中文譯本有冇走漏咗原文嘅嘢？
+        呢啲問題答得到，通常要揭好幾本工具書，或者要識原文。</p>
+      <p class="note">Bibleome 嘅做法係將成本聖經 31,002 節<b>一次過</b>放埋入同一個模型度計：
+        原文逐個字對返中文、每節之間嘅語義距離、學者整理嘅互引、自動切段。
+        計完之後，將結果<b>擺返落經文旁邊</b>——你照樣讀經，
+        系統喺適當位置亮盞燈，話你知呢度有嘢值得停低睇。</p>
+      <p class="note">兩條底線：一、所有結論都<b>講得出理由</b>，撳得入去睇原始證據，
+        唔會淨係掉個分數畀你。二、系統做觀察同解釋嘅材料，
+        <b>應用同禱告留返畀你自己寫</b>——嗰部分唔應該外判畀機器。
+        方法論同驗證數據全部公開喺 <a class="lnk" href="/method/">方法論</a>。</p>
+    </div>
+  </div>
+
+  <!-- ── 功能簡介 ────────────────────────────────────────────── -->
+  <div class="sec">
+    <h2>五個功能</h2>
+    <p class="note">全部由同一份數據出發，分別喺你想做咩：帶組、自己讀、查一個題目、備課。</p>
+    <div class="cards">
+      <a class="card2" href="/group/"><h3 style="font-size:18px">👥 小組查經</h3>
+        <p class="note">歸納式研經法（OIA）一頁做齊：觀察→解釋→應用。
+          教師版有材料、學生版留白，一鍵切換可列印。</p></a>
+      <a class="card2" href="/read/"><h3 style="font-size:18px">📖 讀經模式</h3>
+        <p class="note">按段落閱讀，系統主動亮燈話你知邊度有舊約迴響、對稱結構、中譯走漏。</p></a>
+      <a class="card2" href="/topic/"><h3 style="font-size:18px">✨ 專題</h3>
+        <p class="note">主題、命題或者你嘅處境——66 卷啟示漸進曲線＋貼題經文，一版睇晒全經點講。</p></a>
+      <a class="card2" href="/brief/"><h3 style="font-size:18px">🎓 備課／驗講章</h3>
+        <p class="note">一鍵研經簡報；或者貼低講章，逐段驗經文支持度。</p></a>
+      <a class="card2" href="/guide/"><h3 style="font-size:18px">📘 使用指南</h3>
+        <p class="note">每個功能點用、九盞訊號燈點讀，全部有真實例子直接撳入去睇。</p></a>
+    </div>
+  </div>
+
+  <!-- ── 進階功能 ──────────────────────────────────────────────
+       原版標題係「新功能」＋逐張卡掛「新」chip。呢批嘢 2026-08 已經上線，
+       再叫「新」係誤導，而且冇人會返嚟改。改用中性標題，唔使跟時間維護。 -->
+  <div class="sec" id="features-diagram">
+    <h2>一圖睇清：五大功能與 OIA 自動化紀律</h2>
+    <p class="note">同一份聖經數據體如何對應帶組、讀經、專題、備課與 SOAP 靈修，並刻意將應用與禱告留返畀你自己。</p>
+    <figure class="arch-fig">
+      <a href="/main/architecture-features.png" target="_blank" rel="noopener">
+        <img src="/main/architecture-features.png" alt="Bibleome 原理架構圖（二）：五大面層功能、OIA 自動化梯度（觀察 90% → 解釋 50% → 應用 0%）、三色透明信任機制與開放生態" loading="lazy">
+      </a>
+      <figcaption>點擊圖片可開新分頁放大查閱原圖（2640×2708） · <a class="lnk" href="/method/#arch-diagram">睇埋圖一：底層原文地基與數學引擎 →</a></figcaption>
+    </figure>
+  </div>
+
+  <div class="sec">
+    <h2>系統識睇嘅嘢</h2>
+    <p class="note" style="margin-bottom:12px">由 OIA 歸納式研經法（觀察→解釋→應用）三層落地。</p>
+    <div class="cards">
+      <a class="card2" href="/read/">
+        <h3 style="font-size:17px">📐 分段依據</h3>
+        <p class="note">每一刀都講得出理由。原文形態學抽出六類分段線索——
+          對象、地點、對話、介詞、人物、時間。<b>35,848 條</b>。</p>
+        <p class="note" style="margin-top:6px">例：約 21:1-7「地點：Tiberiás」／12-25「人物：轉到 Iēsoûs」</p></a>
+
+      <a class="card2" href="/read/?b=60&amp;c=3">
+        <h3 style="font-size:17px">🔗 解釋錨點</h3>
+        <p class="note">以經解經算法化：語義最近鄰 ∩ 學者 cross-ref ∩ 同主題。
+          三個都中＝三重錨，最穩。<b>22,553</b> 個三重錨。</p>
+        <p class="note" style="margin-top:6px">例：彼前 3:19 → 賽 61:1；林前 15:29 → 羅 6:3</p></a>
+
+      <a class="card2" href="/read/">
+        <h3 style="font-size:17px">◐ 文脈落差</h3>
+        <p class="note">單獨讀呢節，同讀埋成段，語義差幾遠。全經前 2%（349 節）標記。
+          <b>唔係</b>話呢節容易被斷章取義——我哋量唔到嗰樣。</p></a>
+
+      <a class="card2" href="/topic/">
+        <h3 style="font-size:17px">🕊️ 共嗚感通</h3>
+        <p class="note">喺專題入面打心事：問「應唔應該」行理性路（出曲線）；
+          講「好唔開心」行陪伴路——出經文同作者處境，<b>唔出應用建議</b>。</p></a>
+
+      <a class="card2" href="/group/">
+        <h3 style="font-size:17px">✍️ SOAP 靈修</h3>
+        <p class="note">S 經文、O 訊號由系統交貨；<b>A 應用同 P 禱告由你自己寫</b>。
+          提示語用《基本查經法》八條應用提問，按文體出題。</p>
+        <p class="note" style="margin-top:6px">你寫嘅嘢唔會俾 AI 讀。</p></a>
+    </div>
+  </div>
+
+  <!-- ── 數據規模 ──────────────────────────────────────────────
+       全部數字 2026-08-21 直接由 DB 點過。原版嘅「自動段落 4,898」係 algo
+       舊版分段（API 2026-08-11 已切 algo3），寫落頁面嗰日就已經過時。 -->
+  <div class="sec" style="text-align:center">
+    <h2>數據規模</h2>
+    <div style="margin:14px 0">
+      <span class="stat">聖經經文 <b>31,002</b> 節</span>
+      <span class="stat">譯本 <b>13</b> 個</span>
+      <span class="stat">原文字級 <b>444,787</b></span>
+      <span class="stat">自動段落 <b>5,883</b></span>
+      <span class="stat">cross-ref <b>344,789</b></span>
+      <span class="stat">三重錨 <b>22,553</b></span>
+    </div>
+  </div>
+
+  <!-- ── 聯絡 ─────────────────────────────────────────────── -->
+  <div class="contact">
+    <h3 style="font-size:17px;margin:0 0 6px">聯絡我哋</h3>
+    <p class="note" style="margin:0">意見、錯處回報、合作查詢 —
+      <a class="lnk" href="mailto:bibleome@gmail.com">bibleome@gmail.com</a></p>
+  </div>
+</div>
+<script src="/app/common.js?v=1786437327"></script>
+<script>mountChrome('/');</script>
+</body></html>

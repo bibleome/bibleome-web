@@ -1,0 +1,914 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+<script>
+(function(){
+  var qLang = new URLSearchParams(location.search).get("lang");
+  var isEn = qLang ? qLang.toLowerCase().startsWith("en")
+    : (/(^|\.)bibleome\.com$/.test(location.hostname) && !/^zh\./.test(location.hostname));
+  document.documentElement.lang = qLang || (isEn ? "en" : "zh-Hant-HK");
+  var t = localStorage.getItem("bib_theme") || "auto";
+  var d = t === "dark" || (t === "auto" && !matchMedia("(prefers-color-scheme: light)").matches);
+  if (!d) document.documentElement.classList.add("light");
+})();
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5">
+<title>Bibleome Scholar — 雙盲現代實證 × 聖經 OIA 1-to-1 Cross-Over</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{
+  --bg:#f6f4ee; --card:#ffffff; --bg2:#efebe1; --tx:#1b2230; --mut:#5a6477; --bd:#ddd7ca;
+  --pri:#1f5fa8; --pri-bg:#eaf2fc; --ok:#187948; --ok-bg:#e7f6ee; --gold:#b47412; --gold-bg:#fdf4e2;
+  --psy:#6d44b8; --psy-bg:#f2ecfc; --cns:#0f766e; --cns-bg:#e6f6f4; --eco:#b45309; --eco-bg:#fef3e2;
+  --lead:#1d4ed8; --lead-bg:#e8f0fe; --soc:#0e7490; --soc-bg:#e6f7fa; --law:#9a3412; --law-bg:#ffedd5; --phi:#7e22ce; --phi-bg:#f5e8ff;
+  --bib:#1f5fa8; --bib-bg:#eaf2fc; --warn:#b91c1c; --warn-bg:#fef2f2;
+  --conv-bg:#edf7f1; --conv-bd:#187948; --div-bg:#fdf3e7; --div-bd:#c26d0a; --ill-bg:#eef3fc; --ill-bd:#2a64b5;
+}
+:root:not(.light){
+  --bg:#0e131d; --card:#161e2d; --bg2:#1d2739; --tx:#e8edf5; --mut:#9aa7bd; --bd:#29354b;
+  --pri:#6aa6ff; --pri-bg:#192b47; --ok:#4cd38c; --ok-bg:#143124; --gold:#f0b94f; --gold-bg:#332814;
+  --psy:#c4a5ff; --psy-bg:#291f42; --cns:#5eead4; --cns-bg:#133131; --eco:#fbbf24; --eco-bg:#362610;
+  --lead:#93c5fd; --lead-bg:#172554; --soc:#67e8f9; --soc-bg:#164e63; --law:#fdba74; --law-bg:#431407; --phi:#d8b4fe; --phi-bg:#3b0764;
+  --bib:#7cb6ff; --bib-bg:#182a45; --warn:#f87171; --warn-bg:#34181a;
+  --conv-bg:#122920; --conv-bd:#3ecf86; --div-bg:#2f2213; --div-bd:#f0a23b; --ill-bg:#16243d; --ill-bd:#6aa6ff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang HK",sans-serif;background:var(--bg);color:var(--tx)}
+.topbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:40}
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--tx);font-weight:800;font-size:17px}
+.brand img{height:26px;width:26px;border-radius:6px}
+.brand small{font-weight:700;color:var(--ok);font-size:12px;background:var(--ok-bg);padding:2px 9px;border-radius:999px}
+.navlinks{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:13px}
+.navlinks a{text-decoration:none;color:var(--tx);padding:5px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);font-weight:600}
+.navlinks a:hover{border-color:var(--pri);color:var(--pri)}
+
+.wrap{max-width:1320px;margin:0 auto;padding:18px 16px 64px}
+.hero{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px 20px;margin-bottom:14px}
+.hero h1{margin:0 0 6px;font-size:clamp(20px,2.8vw,27px);font-weight:850;letter-spacing:-.01em}
+.hero p{margin:0 0 12px;color:var(--mut);font-size:14px;line-height:1.65}
+.blind-banner{background:var(--ok-bg);border:1px solid rgba(24,121,72,.35);border-radius:11px;padding:10px 13px;font-size:13px;line-height:1.58;color:var(--tx);margin-bottom:12px}
+.stats{display:flex;flex-wrap:wrap;gap:8px}
+.stat{background:var(--bg2);border:1px solid var(--bd);border-radius:10px;padding:7px 12px;font-size:12.5px;display:inline-flex;align-items:center;gap:6px}
+.stat b{font-size:15px;color:var(--pri)}
+.stat.hit b{color:var(--ok)}
+.stat.spark b{color:var(--gold)}
+
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 14px}
+.tab{padding:9px 15px;border-radius:11px;border:1.5px solid var(--bd);background:var(--card);color:var(--tx);font-weight:750;font-size:13.5px;cursor:pointer}
+.tab:hover{border-color:var(--pri);color:var(--pri)}
+.tab.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+
+.bar{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:12px}
+.pill{padding:6px 12px;border-radius:999px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:13px;font-weight:650;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.pill:hover{border-color:var(--pri);color:var(--pri)}
+.pill.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.pill.col{border-color:rgba(24,121,72,.45);background:var(--ok-bg);color:var(--ok)}
+.pill.col.on{background:var(--ok);color:#fff;border-color:var(--ok)}
+.pill .cnt{font-size:11px;padding:1px 6px;border-radius:999px;background:rgba(128,128,128,.16)}
+.pill.on .cnt{background:rgba(255,255,255,.22)}
+
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:750;padding:2px 9px;border-radius:999px}
+.b-bib{background:var(--bib-bg);color:var(--bib)}
+.b-psy{background:var(--psy-bg);color:var(--psy)}
+.b-cns{background:var(--cns-bg);color:var(--cns)}
+.b-eco{background:var(--eco-bg);color:var(--eco)}
+.b-lead{background:var(--lead-bg);color:var(--lead)}
+.b-soc{background:var(--soc-bg);color:var(--soc)}
+.b-law{background:var(--law-bg);color:var(--law)}
+.b-phi{background:var(--phi-bg);color:var(--phi)}
+.b-tier{background:var(--gold-bg);color:var(--gold)}
+.b-mc{background:var(--ok-bg);color:var(--ok)}
+
+/* Stage 2: 1-to-1 Cross-Over Cards */
+.xc-list{display:flex;flex-direction:column;gap:16px;margin-bottom:22px}
+.xc-card{background:var(--card);border:1.5px solid var(--bd);border-radius:16px;padding:18px 20px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.xc-card.bxd{border-left:5px solid var(--pri)}
+.xc-card.dxd{border-left:5px solid var(--psy)}
+.xc-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.xc-headline{font-size:clamp(16px,2.1vw,19.5px);font-weight:850;line-height:1.45;margin:4px 0 12px;color:var(--tx)}
+.xc-pair-bar{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch;background:var(--bg2);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-bottom:14px}
+@media(max-width:760px){.xc-pair-bar{grid-template-columns:1fr;text-align:left}.xc-vs{text-align:center}}
+.xc-side{display:flex;flex-direction:column;gap:4px;min-width:0}
+.xc-side-title{font-size:13.5px;font-weight:750;line-height:1.4;color:var(--tx);text-decoration:none;cursor:pointer}
+.xc-side-title:hover{color:var(--pri);text-decoration:underline}
+.xc-vs{align-self:center;font-size:13px;font-weight:900;color:var(--gold);background:var(--gold-bg);padding:4px 10px;border-radius:999px}
+
+.xc-sec-hd{font-size:12.5px;font-weight:850;letter-spacing:.02em;margin:12px 0 7px;display:flex;align-items:center;gap:6px}
+.xc-conv{background:var(--conv-bg);border-left:3.5px solid var(--conv-bd);border-radius:9px;padding:10px 12px;margin-bottom:8px;font-size:13.5px;line-height:1.6}
+.xc-conv-t{font-weight:800;margin-bottom:4px}
+.xc-div{background:var(--div-bg);border-left:3.5px solid var(--div-bd);border-radius:9px;padding:10px 12px;margin-bottom:8px;font-size:13.5px;line-height:1.6}
+.xc-div-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}
+@media(max-width:760px){.xc-div-grid{grid-template-columns:1fr}}
+.xc-stance{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.55}
+.xc-ill-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 10px}
+@media(max-width:760px){.xc-ill-grid{grid-template-columns:1fr}}
+.xc-ill{background:var(--ill-bg);border-left:3.5px solid var(--ill-bd);border-radius:9px;padding:10px 12px;font-size:13.5px;line-height:1.6}
+.xc-q-box{background:var(--bg2);border-radius:9px;padding:10px 12px;font-size:13.5px;line-height:1.6;margin:6px 0}
+.xc-q-box li{margin:4px 0}
+.xc-preview-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 4px}
+@media(max-width:760px){.xc-preview-grid{grid-template-columns:1fr}}
+.xc-toggle{margin-top:10px;padding:7px 14px;border-radius:9px;border:1.5px solid var(--pri);background:var(--pri-bg);color:var(--pri);font-weight:750;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.xc-toggle:hover{background:var(--pri);color:#fff}
+.xc-detail.hidden{display:none}
+.cite-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.cite-chip{font-size:11.5px;padding:2px 8px;border-radius:6px;text-decoration:none;font-weight:650;display:inline-flex;align-items:center;gap:3px}
+.cite-a{background:var(--pri-bg);color:var(--pri)}
+.cite-b{background:var(--psy-bg);color:var(--psy)}
+.cite-chip:hover{text-decoration:underline}
+
+.audit-divider{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:22px 0 12px;padding:10px 14px;background:var(--bg2);border:1px dashed var(--bd);border-radius:12px}
+.audit-divider h3{margin:0;font-size:15px;font-weight:800}
+
+/* Dumbbell Split View (Stage 1 Double-Blind Audit) */
+.sit-header{background:var(--card);border:1.5px solid rgba(24,121,72,.45);border-radius:14px;padding:14px 18px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.sit-header h2{margin:0;font-size:20px;font-weight:850}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+@media(max-width:960px){.split{grid-template-columns:1fr}}
+.col-pane{background:var(--card);border:1px solid var(--bd);border-radius:15px;padding:15px 16px}
+.pane-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid var(--bd)}
+.pane-hd h3{margin:0;font-size:16px;font-weight:850}
+
+.mcard,.bcard{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:14px 15px;margin-bottom:12px}
+.mcard:last-child,.bcard:last-child{margin-bottom:0}
+.card-title{font-size:16px;font-weight:800;margin:6px 0 4px;line-height:1.4}
+.card-sub{font-size:13px;color:var(--mut);margin:0 0 8px;line-height:1.5}
+.why-box{background:var(--ok-bg);border-left:3.5px solid var(--ok);border-radius:7px;padding:7px 10px;font-size:13px;line-height:1.55;margin:8px 0}
+.ins-box{background:var(--gold-bg);border-left:3.5px solid var(--gold);border-radius:7px;padding:9px 11px;font-size:13.5px;line-height:1.6;margin:9px 0}
+.myth-box{background:var(--warn-bg);border-left:3.5px solid var(--warn);border-radius:7px;padding:8px 11px;font-size:13px;line-height:1.55;margin:9px 0}
+.sec-lbl{font-size:12px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.03em;margin:10px 0 5px}
+.obs-ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.6}
+.obs-ul li{margin-bottom:5px}
+.tension-box{background:var(--bg2);border-radius:8px;padding:9px 11px;font-size:13px;line-height:1.55;margin:7px 0}
+.app-box{background:var(--bg2);border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.55;margin:6px 0}
+.safe-box{font-size:12px;color:var(--mut);background:var(--card);border:1px dashed var(--bd);border-radius:8px;padding:7px 10px;margin-top:9px;line-height:1.5}
+.doi-list{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.doi-a{font-size:11.5px;text-decoration:none;color:var(--pri);background:var(--pri-bg);padding:3px 8px;border-radius:6px;font-weight:600}
+.doi-a:hover{text-decoration:underline}
+.tag-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.ctag{font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid rgba(24,121,72,.4);background:var(--ok-bg);color:var(--ok);cursor:pointer;font-weight:650}
+.ctag:hover{background:var(--ok);color:#fff}
+.btn-more{margin-top:8px;padding:6px 12px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--pri);font-weight:700;font-size:12.5px;cursor:pointer}
+.btn-more:hover{border-color:var(--pri)}
+
+/* Grid & Matrix */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(350px,1fr));gap:13px}
+.ucard{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:15px 16px;display:flex;flex-direction:column;gap:8px;cursor:pointer;transition:border-color .15s}
+.ucard:hover{border-color:var(--pri)}
+.matrix-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.mcell{background:var(--card);border:1px solid var(--bd);border-radius:11px;padding:11px 13px;cursor:pointer;display:flex;flex-direction:column;gap:5px}
+.mcell.col{border-color:rgba(24,121,72,.55);background:var(--ok-bg)}
+.mcell:hover{border-color:var(--pri)}
+
+/* Modal */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:100;display:none;align-items:flex-start;justify-content:center;padding:24px 12px;overflow-y:auto}
+.modal-bg.open{display:flex}
+.modal{background:var(--card);border:1px solid var(--bd);border-radius:16px;max-width:920px;width:100%;padding:20px 22px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.modal-x{position:sticky;top:0;float:right;padding:5px 11px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-weight:800;cursor:pointer}
+.empty{text-align:center;padding:28px 16px;color:var(--mut);background:var(--bg);border:1px dashed var(--bd);border-radius:12px;font-size:13.5px;line-height:1.6}
+.search-in{padding:7px 12px;border-radius:999px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:13px;min-width:210px;outline:none}
+</style>
+<link rel="stylesheet" href="/app/app-shell.css?v=20261214u9">
+</head>
+<body>
+<div class="topbar">
+  <a class="brand" href="/">
+    <img src="/favicon.svg" alt="">
+    <span>Bibleome</span>
+    <small id="ui-badge">Scholar · Cross Modern</small>
+  </a>
+  <div class="navlinks" id="ui-nav"></div>
+</div>
+
+<div class="wrap">
+  <div class="hero">
+    <h1 id="ui-h1"></h1>
+    <p id="ui-sub"></p>
+    <div class="blind-banner" id="ui-blind"></div>
+    <div class="stats" id="ui-stats"></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" data-tab="pairs" id="tab-pairs"></button>
+    <button class="tab" data-tab="crossover" id="tab-crossover"></button>
+    <button class="tab" data-tab="units" id="tab-units"></button>
+    <button class="tab" data-tab="matrix" id="tab-matrix"></button>
+  </div>
+
+  <!-- Tab 1: Generalized 1-to-1 Pairwise Cross-Over Showcase -->
+  <div id="view-pairs">
+    <div class="bar">
+      <button class="pill on" data-ptype="" id="pt-all"></button>
+      <button class="pill" data-ptype="bible_x_discipline" id="pt-bxd"></button>
+      <button class="pill" data-ptype="discipline_x_discipline" id="pt-dxd"></button>
+      <span style="width:1px;height:20px;background:var(--bd);margin:0 2px"></span>
+      <button class="pill" data-xc-disc="" id="xd-all" style="display:none"></button>
+      <button class="pill" data-xc-disc="psychology" id="xd-psy"></button>
+      <button class="pill" data-xc-disc="counseling" id="xd-cns"></button>
+      <button class="pill" data-xc-disc="economics" id="xd-eco"></button>
+      <button class="pill" data-xc-disc="leadership" id="xd-lead"></button>
+      <button class="pill" data-xc-disc="sociology" id="xd-soc"></button>
+      <button class="pill" data-xc-disc="law_justice" id="xd-law"></button>
+      <button class="pill" data-xc-disc="philosophy" id="xd-phi"></button>
+      <button class="pill" data-xc-spark="4" id="xd-top"></button>
+      <input class="search-in" id="xc-search" type="search">
+      <span id="xc-count-lbl" style="font-size:12.5px;color:var(--mut);font-weight:700;margin-left:auto"></span>
+    </div>
+    <div class="xc-list" id="pairs-list"></div>
+  </div>
+
+  <!-- Tab 2: Situation Explorer (Top: 1-to-1 Cross-Overs; Bottom: Stage-1 Double-Blind Audit) -->
+  <div id="view-crossover" style="display:none">
+    <div class="bar" id="co-pills"></div>
+    <div id="co-stage"></div>
+  </div>
+
+  <!-- Tab 3: All Stage-1 Double-Blind Modern OIAs -->
+  <div id="view-units" style="display:none">
+    <div class="bar">
+      <button class="pill on" data-disc="" id="f-all"></button>
+      <button class="pill" data-disc="psychology" id="f-psy"></button>
+      <button class="pill" data-disc="counseling" id="f-cns"></button>
+      <button class="pill" data-disc="economics" id="f-eco"></button>
+      <button class="pill" data-disc="leadership" id="f-lead"></button>
+      <button class="pill" data-disc="sociology" id="f-soc"></button>
+      <button class="pill" data-disc="law_justice" id="f-law"></button>
+      <button class="pill" data-disc="philosophy" id="f-phi"></button>
+      <input class="search-in" id="u-search" type="search">
+    </div>
+    <div class="grid" id="units-grid"></div>
+  </div>
+
+  <!-- Tab 4: 60-Situation Collision Matrix -->
+  <div id="view-matrix" style="display:none">
+    <div class="matrix-grid" id="matrix-grid"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal-bg">
+  <div class="modal" id="modal-body"></div>
+</div>
+
+<script>
+const IS_EN = (() => {
+  const q = new URLSearchParams(location.search).get("lang");
+  if (q) return q.toLowerCase().startsWith("en");
+  return /(^|\.)bibleome\.com$/.test(location.hostname) && !/^zh\./.test(location.hostname);
+})();
+const LANG = IS_EN ? "en" : "zh-HK";
+
+const S = IS_EN ? {
+  title: "Bibleome Scholar — 1-to-1 Double-Blind Cross-Over (Scripture × 7 Modern Disciplines)",
+  badge: "Scholar · 7 Disciplines HUD",
+  h1: "⚖️ Bibleome Cross Modern — Two-Stage Double-Blind 1-to-1 Cross-Over",
+  sub: "Stage 1 generates Scripture OIA and Modern OIA across 7 disciplines (Psychology, Counseling, Economics, Leadership, Sociology, Law & Restorative Justice, Practical Philosophy) completely double-blind. Stage 2 pairs high-spark 1-to-1 matches with Convergences × Divergences × Mutual Illumination.",
+  blind: "🧪 Double-Blind + XC1–XC5 Guarded: Stage 1 Modern OIAs have ZERO biblical input (MC5) and 100% verified DOIs/SEP citations (MC1). Stage 2 1-to-1 Cross-Overs read only locked Stage-1 drafts, pass independent Blind-Critic review, preserve honest premise differences (XC2), and keep Stage-1 drafts visible below for public audit.",
+  tabPairs: "⚡ 1-to-1 Cross-Over Dialogues",
+  tabCo: "🧭 Explore by Situation",
+  tabUnits: "📚 All Modern OIAs (7 Disciplines)",
+  tabMatrix: "🗺️ 60-Situation Matrix",
+  ptAll: "All 1-to-1 Pairs",
+  ptBxd: "📖 Scripture × Single Discipline",
+  ptDxd: "🔬 Discipline × Discipline",
+  xdTop: "★ 4–5 Top Spark",
+  xcSearchPh: "Search headline, book, discipline, or situation...",
+  allDisc: "All Disciplines",
+  psy: "🧠 Psychology",
+  cns: "🤝 Counseling",
+  eco: "📊 Economics",
+  lead: "🧭 Leadership",
+  soc: "🌐 Sociology",
+  law: "⚖️ Law & Justice",
+  phi: "🏛️ Philosophy",
+  searchPh: "Filter title, finding, or hashtag...",
+  topPane: "🧪 Stage 1 Top Sphere · Independent Modern OIA (Zero Bible Input)",
+  botPane: "📖 Stage 1 Bottom Sphere · Independent Bibleome Scripture OIA",
+  auditHd: "🔍 Public Audit · Stage-1 Double-Blind Raw OIA Drafts (Generated Independently)",
+  openStudy: "Open Full OIA Study →",
+  readFull: "Read Full Modern OIA & DOIs →",
+  noBibleYet: "Bottom-Sphere Scripture OIA batch is actively tagging new passages with Layer 2 situations. Matching passages appear here automatically.",
+  noModernYet: "No Modern OIA unit naturally tagged this situation in the initial 30-unit wave yet.",
+  noPairsYet: "No Stage-2 1-to-1 Cross-Over card generated for this filter yet. Inspect the Stage-1 double-blind drafts below.",
+  convHd: "🔗 Convergences — Shared Underlying Mechanisms (Dual-Side Grounded)",
+  divHd: "⚖️ Divergences — Honest Differences in Premise, Metric, or Goal",
+  illHd: "🔭 Mutual Illumination — What Each Lens Reveals That the Other Misses",
+  rqHd: "💬 Cross-Domain Open Reflection Questions",
+  whyMatters: "Why preserving this tension matters",
+  expandXc: "Expand Full Convergences, Divergences, Mutual Illumination & DOIs ↘",
+  collapseXc: "Collapse to Compact Summary ↗",
+  obsLbl: "O · Empirical Observations",
+  intLbl: "I · Core Mechanisms",
+  tenLbl: "T · Competing Schools & Methodological Limits",
+  mythLbl: "💣 Popular Myth Debunked",
+  insLbl: "💡 Core Empirical Insight",
+  appLbl: "A · Open-Ended Reflection",
+  doiLbl: "Verified Peer-Reviewed & Open Sources (Clickable DOIs)",
+  close: "✕ Close",
+  nav: [
+    ["/", "📖 Study"],
+    ["/hashtags/?layer=2", "🧭 Layer 2 Tags"],
+    ["/theology/", "🌌 Theology"],
+    ["/timeline/", "⏳ Timeline"],
+    ["https://zh.bibleome.com/scholar/", "中文"]
+  ]
+} : {
+  title: "Bibleome Scholar — 雙盲 1-to-1 深度 Cross-Over（聖經 × 7 大現代學科）",
+  badge: "Scholar · 7 學科 HUD",
+  h1: "⚖️ Bibleome Cross Modern — 兩段式雙盲 1-to-1 深度 Cross-Over",
+  sub: "Stage 1 雙盲獨立歸納：聖經 OIA 與 7 大現代學科盲 OIA（心理、輔導、經濟、組織領導、社會、法理修復式正義、實踐哲學六大支柱）互不知情，僅靠 60 個現代處境自然相遇；Stage 2 以 10 秒 HUD 呈現「同 × 異 × 互照」與雙邊實庫引用。",
+  blind: "🧪 雙盲底稿 ＋ 獨立 Blind Critic ＋ XC1–XC5 守衛：Stage 1 現代盲 OIA 全程零聖經提示（MC5）及 100% 核實 DOI／SEP 引文（MC1）；Stage 2 對撞卡強制保留前提張力絕不硬拗抹平（XC2），並公開保留 Stage 1 雙盲底稿供審計。",
+  tabPairs: "⚡ 1-to-1 深度對撞全覽",
+  tabCo: "🧭 按處境探索（對撞＋雙盲底稿）",
+  tabUnits: "📚 7 學科盲 OIA 全覽",
+  tabMatrix: "🗺️ 60 處境碰撞矩陣",
+  ptAll: "全部 1-to-1 對撞",
+  ptBxd: "📖 聖經 × 單一學科",
+  ptDxd: "🔬 學科 × 學科",
+  xdTop: "★ 4–5 頂級火花",
+  xcSearchPh: "搜尋對撞焦點、書卷、學科或處境…",
+  allDisc: "全部學科",
+  psy: "🧠 心理學",
+  cns: "🤝 輔導學",
+  eco: "📊 經濟學",
+  lead: "🧭 組織領導",
+  soc: "🌐 社會學",
+  law: "⚖️ 法理正義",
+  phi: "🏛️ 實踐哲學",
+  searchPh: "搜尋標題、核心發現或處境標籤…",
+  topPane: "🧪 Stage 1 上球 · 獨立現代實證盲 OIA（零聖經提示）",
+  botPane: "📖 Stage 1 下球 · 獨立聖經盲 OIA（零現代論文）",
+  auditHd: "🔍 公開審計 · Stage 1 雙盲獨立原始底稿（未經跨界對照前各自獨立生成）",
+  openStudy: "打開完整聖經 OIA →",
+  readFull: "展開完整現代 OIA 與 DOI →",
+  noBibleYet: "下球聖經 OIA 批跑正持續為新生成經文自動打標 Layer 2 處境；當有經文自然命中此處境時會即時自動對撞呈現。",
+  noModernYet: "首批 30 篇三學科盲 OIA 暫未自然命中此處境（將於 CM5 覆蓋審計階段補抓對應學科文獻並繼續盲跑）。",
+  noPairsYet: "此條件暫未有 Stage 2 1-to-1 深度對撞卡，請直接檢視下方 Stage 1 雙盲獨立原始底稿。",
+  convHd: "🔗 相同之處（Convergences）· 跨界結構共鳴與雙邊實庫引用",
+  divHd: "⚖️ 不同之處與張力（Divergences）· 誠實保留前提、指標與目標差異",
+  illHd: "🔭 雙邊盲點互照（Mutual Illumination）· 各自照見對方容易忽略的維度",
+  rqHd: "💬 跨界開放反思提問",
+  whyMatters: "為何保留這個張力重要",
+  expandXc: "展開完整「同 × 異 × 互照」、跨界提問與全部 DOI ↘",
+  collapseXc: "收合為精華速覽 ↗",
+  obsLbl: "O · 實證觀察與數據",
+  intLbl: "I · 核心機制拆解",
+  tenLbl: "T · 學派張力與方法論限制",
+  mythLbl: "💣 流行迷思排雷",
+  insLbl: "💡 核心實證洞見",
+  appLbl: "A · 開放式反思（非處方）",
+  doiLbl: "已核實一線學術文獻與公開來源（可點擊 DOI）",
+  close: "✕ 關閉",
+  nav: [
+    ["/", "📖 主頁查經"],
+    ["/hashtags/?layer=2", "🧭 現代處境標籤"],
+    ["/theology/", "🌌 神學星圖"],
+    ["/timeline/", "⏳ 時間線"],
+    ["https://bibleome.com/scholar/", "English"]
+  ]
+};
+
+const STATE = { overview: null, crossovers: [], units: [], tab: "pairs", ptype: "", xdisc: "", xminSpark: 0, xq: "", sitPtype: "", slug: "", disc: "", q: "" };
+function esc(x){return String(x||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function discClass(d){return ({bibleome:"b-bib",psychology:"b-psy",counseling:"b-cns",economics:"b-eco",leadership:"b-lead",sociology:"b-soc",law_justice:"b-law",philosophy:"b-phi"}[d]||"b-eco");}
+function discIcon(d){return ({bibleome:"📖",psychology:"🧠",counseling:"🤝",economics:"📊",leadership:"🧭",sociology:"🌐",law_justice:"⚖️",philosophy:"🏛️"}[d]||"🔬");}
+
+function initStatic(){
+  document.title = S.title;
+  document.getElementById("ui-badge").textContent = S.badge;
+  document.getElementById("ui-h1").textContent = S.h1;
+  document.getElementById("ui-sub").textContent = S.sub;
+  document.getElementById("ui-blind").textContent = S.blind;
+  document.getElementById("tab-pairs").textContent = S.tabPairs;
+  document.getElementById("tab-crossover").textContent = S.tabCo;
+  document.getElementById("tab-units").textContent = S.tabUnits;
+  document.getElementById("tab-matrix").textContent = S.tabMatrix;
+  document.getElementById("pt-all").textContent = S.ptAll;
+  document.getElementById("pt-bxd").textContent = S.ptBxd;
+  document.getElementById("pt-dxd").textContent = S.ptDxd;
+  document.getElementById("xd-psy").textContent = S.psy;
+  document.getElementById("xd-cns").textContent = S.cns;
+  document.getElementById("xd-eco").textContent = S.eco;
+  document.getElementById("xd-lead").textContent = S.lead;
+  document.getElementById("xd-soc").textContent = S.soc;
+  document.getElementById("xd-law").textContent = S.law;
+  document.getElementById("xd-phi").textContent = S.phi;
+  document.getElementById("xd-top").textContent = S.xdTop;
+  document.getElementById("xc-search").placeholder = S.xcSearchPh;
+  document.getElementById("f-all").textContent = S.allDisc;
+  document.getElementById("f-psy").textContent = S.psy;
+  document.getElementById("f-cns").textContent = S.cns;
+  document.getElementById("f-eco").textContent = S.eco;
+  document.getElementById("f-lead").textContent = S.lead;
+  document.getElementById("f-soc").textContent = S.soc;
+  document.getElementById("f-law").textContent = S.law;
+  document.getElementById("f-phi").textContent = S.phi;
+  document.getElementById("u-search").placeholder = S.searchPh;
+  document.getElementById("ui-nav").innerHTML = S.nav.map(([h,l])=>`<a href="${esc(h)}">${esc(l)}</a>`).join("");
+}
+
+function renderStats(){
+  const c = (STATE.overview && STATE.overview.counts) || {};
+  const bd = c.by_discipline || {};
+  const discCount = Object.values(bd).filter(v => Number(v) > 0).length || 3;
+  document.getElementById("ui-stats").innerHTML = `
+    <span class="stat spark"><b>${c.total_crossovers || 0}</b> ${IS_EN ? "1-to-1 Cross-Over Cards" : "張 1-to-1 深度對撞卡"} (${IS_EN?"Scripture×Disc":"聖經×單學科"} ${c.bible_x_disc_crossovers||0} · ${IS_EN?"Disc×Disc":"學科×學科"} ${c.disc_x_disc_crossovers||0})</span>
+    <span class="stat hit"><b>${c.active_collisions || 0}/60</b> ${IS_EN ? "Double-Blind Collisions" : "雙盲活躍碰撞處境"}</span>
+    <span class="stat"><b>${c.total_units || 0}</b> ${IS_EN ? `Modern OIAs (${discCount} Disciplines)` : `篇現代盲 OIA（${discCount} 大學科）`}</span>
+    <span class="stat"><b>${c.verified_sources || 0}</b> ${IS_EN ? "Verified DOIs / SEP" : "條核實 DOI／SEP"}</span>
+    <span class="stat"><b>${c.bible_l2_passages || 0}</b> ${IS_EN ? "Scripture Passages w/ L2" : "段聖經已具 Layer 2"}</span>
+  `;
+}
+
+function setTab(t){
+  STATE.tab = t;
+  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on", b.dataset.tab===t));
+  document.getElementById("view-pairs").style.display = t==="pairs"?"":"none";
+  document.getElementById("view-crossover").style.display = t==="crossover"?"":"none";
+  document.getElementById("view-units").style.display = t==="units"?"":"none";
+  document.getElementById("view-matrix").style.display = t==="matrix"?"":"none";
+}
+
+function renderCiteChip(cite, sourcesObj, sideClass, studyUrl){
+  const s = (sourcesObj || {})[cite];
+  if (s) {
+    const au = (s.authors && s.authors[0]) ? s.authors[0].split(" ").slice(-1)[0] : cite;
+    const yr = s.year ? ` ${s.year}` : "";
+    const txt = `[Tier ${s.evidence_tier}] ${au}${yr}`;
+    return s.url
+      ? `<a class="cite-chip ${sideClass}" href="${esc(s.url)}" target="_blank" rel="noopener" title="${esc(s.title)}">${esc(txt)} ↗</a>`
+      : `<span class="cite-chip ${sideClass}" title="${esc(s.title)}">${esc(txt)}</span>`;
+  }
+  if (studyUrl) {
+    return `<a class="cite-chip ${sideClass}" href="${esc(studyUrl)}" title="${esc(cite)}">📖 ${esc(cite)} →</a>`;
+  }
+  return `<span class="cite-chip ${sideClass}">${esc(cite)}</span>`;
+}
+
+function renderCrossOverCard(x, compact){
+  const a = x.analysis || {};
+  const isBxd = x.pair_type === "bible_x_discipline";
+  const srcs = x.sources || {};
+  const sideATitleHtml = x.domain_a === "bibleome" && x.study_url_a
+    ? `<a class="xc-side-title" href="${esc(x.study_url_a)}">${esc(x.title_a)} →</a>`
+    : `<span class="xc-side-title" data-open-unit="${esc(x.id_a)}">${esc(x.title_a)}</span>`;
+  const sideBTitleHtml = `<span class="xc-side-title" data-open-unit="${esc(x.id_b)}">${esc(x.title_b)}</span>`;
+
+  const convs = a.convergences || [];
+  const divs = a.divergences || [];
+  const convsHtml = convs.map(cv => `
+    <div class="xc-conv">
+      <div class="xc-conv-t">• ${esc(cv.theme)}</div>
+      <div>${esc(cv.analysis)}</div>
+      <div class="cite-row">
+        ${(cv.side_a_citations||[]).map(c => renderCiteChip(c, srcs, "cite-a", x.domain_a==="bibleome"?x.study_url_a:"")).join("")}
+        ${(cv.side_b_citations||[]).map(c => renderCiteChip(c, srcs, "cite-b", "")).join("")}
+      </div>
+    </div>
+  `).join("");
+
+  const divsHtml = divs.map(dv => `
+    <div class="xc-div">
+      <div class="xc-conv-t">⚡ ${esc(dv.tension)}</div>
+      <div class="xc-div-grid">
+        <div class="xc-stance">
+          <div style="font-size:11.5px;font-weight:800;margin-bottom:3px">${discIcon(x.domain_a)} ${esc(x.domain_a_label)}</div>
+          <div>${esc(dv.side_a_stance)}</div>
+        </div>
+        <div class="xc-stance">
+          <div style="font-size:11.5px;font-weight:800;margin-bottom:3px">${discIcon(x.domain_b)} ${esc(x.domain_b_label)}</div>
+          <div>${esc(dv.side_b_stance)}</div>
+        </div>
+      </div>
+      <div style="font-size:13px;margin-top:4px"><b>${S.whyMatters}：</b>${esc(dv.why_it_matters)}</div>
+      <div class="cite-row">
+        ${(dv.side_a_citations||[]).map(c => renderCiteChip(c, srcs, "cite-a", x.domain_a==="bibleome"?x.study_url_a:"")).join("")}
+        ${(dv.side_b_citations||[]).map(c => renderCiteChip(c, srcs, "cite-b", "")).join("")}
+      </div>
+    </div>
+  `).join("");
+
+  const mi = a.mutual_illumination || {};
+  const rqs = a.reflection_questions || [];
+  const stars = "★".repeat(Math.min(5, Math.max(1, Number(x.spark_score||3))));
+
+  const previewHtml = compact ? `
+    <div class="xc-preview-grid">
+      ${convs[0] ? `<div class="xc-conv" style="margin:0"><div class="xc-conv-t">🔗 ${IS_EN?"Key Convergence":"核心相同點"}：${esc(convs[0].theme)}</div><div style="font-size:13px">${esc((convs[0].analysis||"").slice(0,145))}${(convs[0].analysis||"").length>145?"…":""}</div></div>` : ""}
+      ${divs[0] ? `<div class="xc-div" style="margin:0"><div class="xc-conv-t">⚖️ ${IS_EN?"Key Divergence":"核心張力"}：${esc(divs[0].tension)}</div><div style="font-size:13px">${esc((divs[0].why_it_matters||"").slice(0,145))}${(divs[0].why_it_matters||"").length>145?"…":""}</div></div>` : ""}
+    </div>
+    <button class="xc-toggle" data-toggle-xc="1">${S.expandXc} (${convs.length}${IS_EN?"C":"同"} · ${divs.length}${IS_EN?"D":"異"} · ${Object.keys(srcs).length} DOIs)</button>
+  ` : "";
+
+  const fullBodyHtml = `
+    <div class="xc-detail ${compact?'hidden':''}">
+      <div class="xc-sec-hd">${S.convHd}</div>
+      ${convsHtml}
+
+      <div class="xc-sec-hd">${S.divHd}</div>
+      ${divsHtml}
+
+      <div class="xc-sec-hd">${S.illHd}</div>
+      <div class="xc-ill-grid">
+        <div class="xc-ill">
+          <div style="font-size:12px;font-weight:800;margin-bottom:4px">${discIcon(x.domain_a)} ${esc(x.domain_a_label)} → ${esc(x.domain_b_label)}</div>
+          <div>${esc(mi.a_illuminates_b||"")}</div>
+        </div>
+        <div class="xc-ill">
+          <div style="font-size:12px;font-weight:800;margin-bottom:4px">${discIcon(x.domain_b)} ${esc(x.domain_b_label)} → ${esc(x.domain_a_label)}</div>
+          <div>${esc(mi.b_illuminates_a||"")}</div>
+        </div>
+      </div>
+
+      <div class="xc-sec-hd">${S.rqHd}</div>
+      <ul class="xc-q-box" style="padding-left:22px;margin:0">${rqs.map(q=>`<li>${esc(q)}</li>`).join("")}</ul>
+
+      ${a.safety_notice?`<div class="safe-box">🛡️ ${esc(a.safety_notice)}</div>`:""}
+    </div>
+  `;
+
+  return `<article class="xc-card ${isBxd?'bxd':'dxd'}">
+    <div class="xc-top">
+      <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+        <span class="badge ${discClass(x.domain_a)}">${discIcon(x.domain_a)} ${esc(x.domain_a_label)}</span>
+        <span style="font-weight:900;color:var(--mut);font-size:12px">×</span>
+        <span class="badge ${discClass(x.domain_b)}">${discIcon(x.domain_b)} ${esc(x.domain_b_label)}</span>
+        <button class="ctag" data-jump-slug="${esc(x.shared_slug)}">🧭 #${esc(x.slug_label)}</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+        <span class="badge b-tier" title="${esc(a.spark_rationale||'')}">✨ Spark ${x.spark_score}/5 (${stars})</span>
+        <span class="badge b-mc">XC1–XC5 ✓</span>
+      </div>
+    </div>
+
+    <div class="xc-headline">${esc(a.headline)}</div>
+
+    <div class="xc-pair-bar">
+      <div class="xc-side">
+        <span style="font-size:11px;font-weight:800;color:var(--mut)">SIDE A · ${esc(x.domain_a_label)}</span>
+        ${sideATitleHtml}
+      </div>
+      <div class="xc-vs">1-to-1</div>
+      <div class="xc-side">
+        <span style="font-size:11px;font-weight:800;color:var(--mut)">SIDE B · ${esc(x.domain_b_label)}</span>
+        ${sideBTitleHtml}
+      </div>
+    </div>
+    ${previewHtml}
+    ${fullBodyHtml}
+  </article>`;
+}
+
+function renderPairsTab(){
+  const q = STATE.xq.trim().toLowerCase();
+  const list = STATE.crossovers.filter(x => {
+    if (STATE.ptype && x.pair_type !== STATE.ptype) return false;
+    if (STATE.xdisc && x.domain_a !== STATE.xdisc && x.domain_b !== STATE.xdisc) return false;
+    if (STATE.xminSpark && Number(x.spark_score || 0) < STATE.xminSpark) return false;
+    if (q) {
+      const a = x.analysis || {};
+      const hay = `${x.shared_slug} ${x.slug_label} ${x.domain_a_label} ${x.domain_b_label} ${x.title_a} ${x.title_b} ${a.headline||""}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  const cntEl = document.getElementById("xc-count-lbl");
+  if (cntEl) cntEl.textContent = IS_EN ? `Showing ${list.length} / ${STATE.crossovers.length} cards` : `顯示 ${list.length} / ${STATE.crossovers.length} 張對撞卡`;
+  const host = document.getElementById("pairs-list");
+  host.innerHTML = list.length ? list.map(x => renderCrossOverCard(x, true)).join("") : `<div class="empty">${S.noPairsYet}</div>`;
+  bindDynamicActions(host);
+}
+
+function renderCoPills(){
+  const mat = (STATE.overview && STATE.overview.matrix) || [];
+  const active = mat.filter(x => x.crossover_count > 0 || x.modern_count > 0 || x.bible_count > 0);
+  document.getElementById("co-pills").innerHTML = active.map(x => `
+    <button class="pill ${x.crossover_count>0?'col':''} ${STATE.slug===x.slug?'on':''}" data-slug="${esc(x.slug)}">
+      ${x.crossover_count>0?'⚡ ':''}#${esc(x.label)}
+      <span class="cnt">${x.crossover_count>0?`⚡${x.crossover_count} · `:''}${IS_EN?'M':'現'}${x.modern_count}·${IS_EN?'B':'經'}${x.bible_count}</span>
+    </button>
+  `).join("");
+  document.querySelectorAll("#co-pills .pill").forEach(b=>b.addEventListener("click", ()=>loadCrossOver(b.dataset.slug)));
+}
+
+function renderDoiChips(sourcesObj){
+  const list = Object.values(sourcesObj || {});
+  if (!list.length) return "";
+  return `<div class="doi-list">${list.slice(0,6).map(s => {
+    const au = (s.authors && s.authors[0]) ? s.authors[0].split(" ").slice(-1)[0] : s.source_id;
+    const yr = s.year ? ` (${s.year})` : "";
+    const lbl = `[Tier ${s.evidence_tier}] ${au}${yr}${s.citation_count?` · ${s.citation_count} cites`:""}`;
+    return s.url
+      ? `<a class="doi-a" href="${esc(s.url)}" target="_blank" rel="noopener" title="${esc(s.title)}">${esc(lbl)} ↗</a>`
+      : `<span class="doi-a" title="${esc(s.title)}">${esc(lbl)}</span>`;
+  }).join("")}</div>`;
+}
+
+function renderModernCard(m, compact){
+  const o = m.oia || {};
+  const ins = o.insight || {};
+  const myth = o.pop_myth_debunked || {};
+  const obs = (o.observations || []).slice(0, compact ? 2 : 5);
+  const interps = (o.interpretations || []).slice(0, compact ? 2 : 4);
+  const tens = (o.tensions || []);
+  const apps = (o.applications || []);
+  const tags = (m.hashtags || []).map(h => `<button class="ctag" data-jump-slug="${esc(h.slug)}" title="${esc(h.why||'')}">🧭 #${esc(h.label||h.slug)}</button>`).join("");
+  return `<div class="mcard">
+    <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+      <span class="badge ${discClass(m.discipline)}">${discIcon(m.discipline)} ${esc(m.discipline_label)}</span>
+      <span class="badge b-tier">Tier ${esc(m.evidence_tier)}</span>
+      <span class="badge b-mc">MC1–MC5 ✓</span>
+      ${m.tacit_pack?`<span class="badge" style="background:var(--bg2);color:var(--mut)">${esc(m.tacit_pack)}</span>`:""}
+    </div>
+    <div class="card-title">${esc(m.title)}</div>
+    ${m.subtitle?`<div class="card-sub">${esc(m.subtitle)}</div>`:""}
+    ${m.match_why?`<div class="why-box"><b>🧭 ${IS_EN?"Why this matches":"處境關聯"}：</b>${esc(m.match_why)}</div>`:""}
+    ${ins.headline?`<div class="ins-box"><div style="font-weight:800;margin-bottom:3px">${S.insLbl}：${esc(ins.headline)}</div><div>${esc(ins.body||"")}</div></div>`:""}
+    <div class="sec-lbl">${S.obsLbl}</div>
+    <ul class="obs-ul">${obs.map(x=>`<li>${esc(x.point)}</li>`).join("")}</ul>
+    ${!compact ? `
+      <div class="sec-lbl">${S.intLbl}</div>
+      <ul class="obs-ul">${interps.map(x=>`<li><b>${esc(x.mechanism)}：</b>${esc(x.explanation)}</li>`).join("")}</ul>
+      <div class="sec-lbl">${S.tenLbl}</div>
+      ${tens.map(t=>`<div class="tension-box">
+        <div style="font-weight:800;margin-bottom:4px">${esc(t.issue)}</div>
+        ${(t.positions||[]).map(p=>`<div style="margin:3px 0"><b>[${esc(p.school)}]</b> ${esc(p.view)}</div>`).join("")}
+        <div style="margin-top:5px;color:var(--mut);font-size:12.5px"><b>${IS_EN?"Limits":"方法論與樣本限制"}：</b>${esc(t.methodological_limits||"")}</div>
+      </div>`).join("")}
+    ` : ""}
+    ${myth.myth?`<div class="myth-box"><div><b>${S.mythLbl}：</b>${esc(myth.myth)}</div><div style="margin-top:4px">${esc(myth.evidence_reality||"")}</div></div>`:""}
+    ${!compact ? `
+      <div class="sec-lbl">${S.appLbl}</div>
+      ${apps.map(a=>`<div class="app-box">
+        <div style="font-size:12px;font-weight:750;color:var(--ok)">🎯 ${esc(a.for_whom||"")}</div>
+        <div style="margin:3px 0">${esc(a.principle||"")}</div>
+        <div style="font-weight:700">${esc(a.question||"")}</div>
+      </div>`).join("")}
+    ` : ""}
+    <div class="sec-lbl">${S.doiLbl}</div>
+    ${renderDoiChips(m.sources)}
+    ${o.safety_notice?`<div class="safe-box">🛡️ ${esc(o.safety_notice)}</div>`:""}
+    <div class="tag-row">${tags}</div>
+    ${compact?`<button class="btn-more" data-open-unit="${esc(m.unit_id)}">${S.readFull}</button>`:""}
+  </div>`;
+}
+
+function renderBibleCard(b){
+  const url = `/#/study/${b.book_no}/${b.chapter}?v=${b.v_start}`;
+  const ins = b.insight || {};
+  const apps = (b.applications || []).slice(0,2);
+  const tags = (b.hashtags || []).map(h => {
+    const isL2 = Number(h.layer||1)===2;
+    return isL2
+      ? `<button class="ctag" data-jump-slug="${esc(h.slug)}" title="${esc(h.why||'')}">🧭 #${esc(h.label||h.slug)}</button>`
+      : `<a class="doi-a" style="border-radius:999px" href="/hashtags/?tags=${encodeURIComponent(h.slug)}">#${esc(h.label||h.slug)}</a>`;
+  }).join("");
+  return `<div class="bcard">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap">
+      <a href="${esc(url)}" style="font-size:17px;font-weight:850;color:var(--pri);text-decoration:none">${esc(b.ref)}</a>
+      <a href="${esc(url)}" style="font-size:12.5px;font-weight:750;color:var(--pri);text-decoration:none">${S.openStudy}</a>
+    </div>
+    ${b.title?`<div class="card-sub" style="font-weight:700;color:var(--tx)">${esc(b.title)}</div>`:""}
+    ${b.match_why?`<div class="why-box"><b>🧭 ${IS_EN?"Textual bridge":"經文處境關聯"}：</b>${esc(b.match_why)}</div>`:""}
+    ${(ins.headline||ins.body)?`<div class="ins-box"><div style="font-weight:800;margin-bottom:3px">💡 ${esc(ins.headline||"")}</div><div>${esc((ins.body||"").slice(0,260))}${(ins.body||"").length>260?"…":""}</div></div>`:""}
+    ${apps.map(a=>`<div class="app-box"><div style="font-size:12px;font-weight:750;color:var(--ok)">🎯 ${esc(a.for_whom||"")}</div><div>${esc(a.question||"")}</div></div>`).join("")}
+    <div class="tag-row">${tags}</div>
+  </div>`;
+}
+
+async function loadCrossOver(slug){
+  STATE.slug = slug;
+  STATE.sitPtype = "";
+  setTab("crossover");
+  renderCoPills();
+  const stage = document.getElementById("co-stage");
+  stage.innerHTML = `<div class="empty">${IS_EN?"Loading 1-to-1 Cross-Over & Double-Blind Drafts...":"載入 1-to-1 對撞分析與雙盲底稿中…"}</div>`;
+  const r = await fetch(`/api/modern/crossover/${encodeURIComponent(slug)}?lang=${encodeURIComponent(LANG)}`);
+  const d = await r.json();
+  const sit = d.situation || {};
+  const xcs = d.crossovers || [];
+  const bxdN = xcs.filter(x => x.pair_type === "bible_x_discipline").length;
+  const dxdN = xcs.filter(x => x.pair_type === "discipline_x_discipline").length;
+
+  stage.innerHTML = `
+    <div class="sit-header">
+      <div>
+        <span class="badge b-mc">🧭 ${esc(sit.domain_label||"")} · Layer 2</span>
+        <h2 style="margin-top:4px">#${esc(sit.label||slug)} <small style="font-size:13px;font-weight:600;color:var(--mut)">(${esc(slug)})</small></h2>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <span class="stat spark"><b>${xcs.length}</b> ${IS_EN?"1-to-1 Cross-Overs":"張 1-to-1 對撞卡"}</span>
+        <span class="stat"><b>${d.modern_count||0}</b> ${IS_EN?"Modern OIAs":"篇現代盲 OIA"}</span>
+        <span class="stat hit"><b>${d.bible_count||0}</b> ${IS_EN?"Bible OIAs":"段聖經盲 OIA"}</span>
+      </div>
+    </div>
+    ${xcs.length ? `
+      <div class="bar" id="sit-xc-filter">
+        <button class="pill on" data-sit-pt="">${S.ptAll} <span class="cnt">${xcs.length}</span></button>
+        ${bxdN ? `<button class="pill" data-sit-pt="bible_x_discipline">${S.ptBxd} <span class="cnt">${bxdN}</span></button>` : ""}
+        ${dxdN ? `<button class="pill" data-sit-pt="discipline_x_discipline">${S.ptDxd} <span class="cnt">${dxdN}</span></button>` : ""}
+      </div>
+      <div class="xc-list" id="sit-xc-list">${xcs.map(renderCrossOverCard).join("")}</div>
+    ` : `<div class="empty" style="margin-bottom:14px">${S.noPairsYet}</div>`}
+
+    <div class="audit-divider">
+      <h3>${S.auditHd}</h3>
+      <span class="badge b-mc">Stage 1 · MC1–MC5 ✓</span>
+    </div>
+    <div class="split">
+      <div class="col-pane">
+        <div class="pane-hd"><h3>${S.topPane}</h3><span class="badge b-mc">${d.modern_count||0}</span></div>
+        ${(d.modern_units && d.modern_units.length)
+          ? d.modern_units.map(m => renderModernCard(m, true)).join("")
+          : `<div class="empty">${S.noModernYet}</div>`}
+      </div>
+      <div class="col-pane">
+        <div class="pane-hd"><h3>${S.botPane}</h3><span class="badge b-tier">${d.bible_count||0}</span></div>
+        ${(d.bible_passages && d.bible_passages.length)
+          ? d.bible_passages.map(renderBibleCard).join("")
+          : `<div class="empty">${S.noBibleYet}</div>`}
+      </div>
+    </div>
+  `;
+
+  stage.querySelectorAll("[data-sit-pt]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const pt = btn.dataset.sitPt;
+      stage.querySelectorAll("[data-sit-pt]").forEach(b => b.classList.toggle("on", b === btn));
+      const filtered = pt ? xcs.filter(x => x.pair_type === pt) : xcs;
+      const box = document.getElementById("sit-xc-list");
+      box.innerHTML = filtered.map(renderCrossOverCard).join("");
+      bindDynamicActions(box);
+    });
+  });
+  bindDynamicActions(stage);
+}
+
+function renderUnitsGrid(){
+  const q = STATE.q.trim().toLowerCase();
+  const list = STATE.units.filter(u => {
+    if (STATE.disc && u.discipline !== STATE.disc) return false;
+    if (q) {
+      const hay = `${u.title} ${u.subtitle} ${u.core_finding} ${(u.hashtags||[]).map(h=>h.slug+" "+h.label).join(" ")}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  const host = document.getElementById("units-grid");
+  host.innerHTML = list.map(u => `
+    <div class="ucard" data-open-unit="${esc(u.unit_id)}">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+        <span class="badge ${discClass(u.discipline)}">${discIcon(u.discipline)} ${esc(u.discipline_label)}</span>
+        <span class="badge b-tier">Tier ${esc(u.evidence_tier)}</span>
+        <span class="badge b-mc">${u.source_count} DOIs</span>
+      </div>
+      <div class="card-title" style="margin:2px 0">${esc(u.title)}</div>
+      <div class="card-sub" style="margin:0">${esc(u.core_finding)}</div>
+      ${u.insight_headline?`<div class="ins-box" style="margin:4px 0;padding:7px 9px;font-size:12.5px">💡 ${esc(u.insight_headline)}</div>`:""}
+      <div class="tag-row" style="margin-top:auto">${(u.hashtags||[]).map(h=>`<span class="ctag" data-jump-slug="${esc(h.slug)}">🧭 #${esc(h.label||h.slug)}</span>`).join("")}</div>
+    </div>
+  `).join("");
+  bindDynamicActions(host);
+}
+
+function renderMatrix(){
+  const mat = (STATE.overview && STATE.overview.matrix) || [];
+  const host = document.getElementById("matrix-grid");
+  host.innerHTML = mat.map(x => `
+    <div class="mcell ${x.crossover_count>0||x.is_collision?'col':''}" data-jump-slug="${esc(x.slug)}">
+      <div style="font-size:11.5px;color:var(--mut)">${esc(x.domain_label)}</div>
+      <div style="font-size:15px;font-weight:800">${x.crossover_count>0?'⚡ ':''}#${esc(x.label)}</div>
+      <div style="display:flex;gap:8px;font-size:12px;margin-top:3px;flex-wrap:wrap">
+        ${x.crossover_count>0?`<span style="color:var(--gold)">✨ <b>${x.crossover_count}</b></span>`:""}
+        <span>🧪 ${IS_EN?"Mod":"現代"}: <b>${x.modern_count}</b></span>
+        <span>📖 ${IS_EN?"Bib":"聖經"}: <b>${x.bible_count}</b></span>
+      </div>
+    </div>
+  `).join("");
+  bindDynamicActions(host);
+}
+
+async function openUnitModal(unitId){
+  const bg = document.getElementById("modal-bg");
+  const body = document.getElementById("modal-body");
+  body.innerHTML = `<button class="modal-x" id="m-close">${S.close}</button><div class="empty">${IS_EN?"Loading...":"載入中…"}</div>`;
+  bg.classList.add("open");
+  document.getElementById("m-close").onclick = () => bg.classList.remove("open");
+
+  const r = await fetch(`/api/modern/units/${encodeURIComponent(unitId)}?lang=${encodeURIComponent(LANG)}`);
+  const d = await r.json();
+  const xcSec = (d.crossovers && d.crossovers.length)
+    ? `<h3 style="margin:18px 0 10px">⚡ ${IS_EN?"1-to-1 Cross-Over Dialogues Involving This Unit":"與此研究單元相關之 1-to-1 深度對撞卡"} (${d.crossovers.length})</h3>`
+      + `<div class="xc-list">${d.crossovers.map(renderCrossOverCard).join("")}</div>`
+    : "";
+  const bibleSec = (d.crossover_bible_passages && d.crossover_bible_passages.length)
+    ? `<h3 style="margin:18px 0 10px">📖 ${IS_EN?"Double-Blind Bible Cross-Over Passages":"雙盲自然碰撞之聖經 OIA 經文"} (${d.crossover_bible_passages.length})</h3>`
+      + d.crossover_bible_passages.map(renderBibleCard).join("")
+    : "";
+  body.innerHTML = `<button class="modal-x" id="m-close">${S.close}</button>${renderModernCard(d, false)}${xcSec}${bibleSec}`;
+  document.getElementById("m-close").onclick = () => bg.classList.remove("open");
+  bindDynamicActions(body);
+}
+
+function bindDynamicActions(root){
+  root.querySelectorAll("[data-jump-slug]").forEach(el => {
+    el.addEventListener("click", e => {
+      e.stopPropagation();
+      document.getElementById("modal-bg").classList.remove("open");
+      loadCrossOver(el.dataset.jumpSlug);
+      window.scrollTo({top: 0, behavior: "smooth"});
+    });
+  });
+  root.querySelectorAll("[data-open-unit]").forEach(el => {
+    el.addEventListener("click", e => {
+      if (e.target.closest("[data-jump-slug]")) return;
+      openUnitModal(el.dataset.openUnit);
+    });
+  });
+  root.querySelectorAll("[data-toggle-xc]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const card = btn.closest(".xc-card");
+      const det = card && card.querySelector(".xc-detail");
+      const prev = card && card.querySelector(".xc-preview-grid");
+      if (!det) return;
+      const nowOpen = det.classList.toggle("hidden") === false;
+      if (prev) prev.style.display = nowOpen ? "none" : "";
+      if (!btn.dataset.origLbl) btn.dataset.origLbl = btn.textContent;
+      btn.textContent = nowOpen ? S.collapseXc : btn.dataset.origLbl;
+    });
+  });
+}
+
+async function boot(){
+  initStatic();
+  document.getElementById("modal-bg").addEventListener("click", e => {
+    if (e.target.id === "modal-bg") e.target.classList.remove("open");
+  });
+  document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => {
+    setTab(b.dataset.tab);
+    if (b.dataset.tab === "crossover" && !STATE.slug) {
+      const firstHit = ((STATE.overview && STATE.overview.matrix) || []).find(x => x.crossover_count > 0 || x.is_collision);
+      if (firstHit) loadCrossOver(firstHit.slug);
+    }
+  }));
+  document.querySelectorAll("[data-ptype]").forEach(b => b.addEventListener("click", () => {
+    STATE.ptype = b.dataset.ptype;
+    document.querySelectorAll("[data-ptype]").forEach(x => x.classList.toggle("on", x===b));
+    renderPairsTab();
+  }));
+  document.querySelectorAll("[data-xc-disc]").forEach(b => b.addEventListener("click", () => {
+    const val = b.dataset.xcDisc;
+    STATE.xdisc = (STATE.xdisc === val) ? "" : val;
+    document.querySelectorAll("[data-xc-disc]").forEach(x => x.classList.toggle("on", x.dataset.xcDisc === STATE.xdisc && STATE.xdisc !== ""));
+    renderPairsTab();
+  }));
+  document.getElementById("xd-top").addEventListener("click", e => {
+    STATE.xminSpark = STATE.xminSpark >= 4 ? 0 : 4;
+    e.currentTarget.classList.toggle("on", STATE.xminSpark >= 4);
+    renderPairsTab();
+  });
+  document.getElementById("xc-search").addEventListener("input", e => { STATE.xq = e.target.value; renderPairsTab(); });
+  document.querySelectorAll("[data-disc]").forEach(b => b.addEventListener("click", () => {
+    STATE.disc = b.dataset.disc;
+    document.querySelectorAll("[data-disc]").forEach(x => x.classList.toggle("on", x===b));
+    renderUnitsGrid();
+  }));
+  document.getElementById("u-search").addEventListener("input", e => { STATE.q = e.target.value; renderUnitsGrid(); });
+
+  const [ovR, xcR, unR] = await Promise.all([
+    fetch(`/api/modern/overview?lang=${encodeURIComponent(LANG)}`),
+    fetch(`/api/modern/crossovers?lang=${encodeURIComponent(LANG)}`),
+    fetch(`/api/modern/units?lang=${encodeURIComponent(LANG)}`)
+  ]);
+  STATE.overview = await ovR.json();
+  const xcD = await xcR.json();
+  STATE.crossovers = xcD.items || [];
+  const unD = await unR.json();
+  STATE.units = unD.items || [];
+
+  renderStats();
+  renderPairsTab();
+  renderCoPills();
+  renderUnitsGrid();
+  renderMatrix();
+
+  const sp = new URLSearchParams(location.search);
+  const initUnit = sp.get("unit");
+  const initTag = sp.get("tag");
+  const initTab = sp.get("tab");
+  if (initTag) {
+    await loadCrossOver(initTag);
+  } else if (initTab && ["pairs","crossover","units","matrix"].includes(initTab)) {
+    setTab(initTab);
+    if (initTab === "crossover") {
+      const firstHit = ((STATE.overview.matrix || []).find(x => x.crossover_count > 0 || x.is_collision) || {}).slug;
+      if (firstHit) await loadCrossOver(firstHit);
+    }
+  }
+  if (initUnit) openUnitModal(initUnit);
+}
+boot();
+</script>
+<script src="/app/auth-sync.js?v=20261208d"></script>
+<script src="/app/app-shell.js?v=20261214u9"></script>
+</body>
+</html>

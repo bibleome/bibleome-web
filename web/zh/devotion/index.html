@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+<script>
+(function(){
+  var t = localStorage.getItem("bib_theme") || "auto";
+  var d = t === "dark" || (t === "auto" && !matchMedia("(prefers-color-scheme: light)").matches);
+  if (!d) document.documentElement.classList.add("light");
+})();
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5">
+<title>每日靈修 · 隱性知識甲 v1.1 — Bibleome</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{
+  --bg:#f7f5f0; --card:#ffffff; --bg2:#f1ede4; --tx:#1d2433; --mut:#5c667a; --bd:#dfd9cc;
+  --pri:#1f5fa8; --pri-bg:#eaf2fc; --gold:#b87814; --gold-bg:#fdf4e3;
+  --ok:#1b7a4a; --ok-bg:#e8f6ee; --pro:#6b46b8; --pro-bg:#f2ecfc;
+}
+:root:not(.light){
+  --bg:#0f141e; --card:#171f2e; --bg2:#1e283b; --tx:#e8edf5; --mut:#9aa7bd; --bd:#29354a;
+  --pri:#6aa6ff; --pri-bg:#1a2b45; --gold:#f0b94f; --gold-bg:#332814;
+  --ok:#4cd38c; --ok-bg:#143024; --pro:#b794f6; --pro-bg:#271e3d;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang HK",sans-serif;background:var(--bg);color:var(--tx);line-height:1.7}
+.topbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:30}
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--tx);font-weight:800;font-size:17px}
+.brand img{height:26px;width:26px;border-radius:6px}
+.brand small{font-weight:700;color:var(--gold);font-size:12px;background:var(--gold-bg);padding:2px 9px;border-radius:999px}
+.navlinks{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:13px}
+.navlinks a,.navlinks button{text-decoration:none;color:var(--tx);padding:5px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);font-weight:600;cursor:pointer;font-size:13px}
+.navlinks a:hover,.navlinks button:hover{border-color:var(--pri);color:var(--pri)}
+
+.wrap{max-width:960px;margin:0 auto;padding:18px 16px 60px}
+.hero{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:20px 22px;margin-bottom:16px}
+.hero h1{margin:0 0 8px;font-size:clamp(21px,3.2vw,28px);font-weight:850;letter-spacing:-0.01em}
+.hero p{margin:0 0 12px;color:var(--mut);font-size:14.5px;line-height:1.68}
+.method-strip{display:flex;flex-wrap:wrap;gap:8px;padding-top:4px}
+.mchip{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:999px;font-size:12.5px;font-weight:700;background:var(--bg2);border:1px solid var(--bd);color:var(--tx)}
+.mchip.ok{background:var(--ok-bg);color:var(--ok);border-color:transparent}
+.mchip.pri{background:var(--pri-bg);color:var(--pri);border-color:transparent}
+.mchip.gold{background:var(--gold-bg);color:var(--gold);border-color:transparent}
+
+.controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+.pills{display:flex;flex-wrap:wrap;gap:7px}
+.pill{padding:7px 13px;border-radius:999px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:13px;font-weight:700;cursor:pointer}
+.pill:hover{border-color:var(--pri);color:var(--pri)}
+.pill.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.search-in{padding:7px 14px;border-radius:999px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:13.5px;min-width:220px;outline:none}
+.search-in:focus{border-color:var(--pri)}
+
+.list{display:flex;flex-direction:column;gap:18px}
+.dcard{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:20px 22px;box-shadow:0 2px 10px rgba(0,0,0,.03)}
+.dhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.dtitle-wrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dnum{font-size:12px;font-weight:850;padding:2px 8px;border-radius:7px;background:var(--pri);color:#fff}
+.dref{font-weight:800;font-size:15px;color:var(--pri);text-decoration:none}
+.dref:hover{text-decoration:underline}
+.dcat{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--bg2);color:var(--mut)}
+.dbadges{display:flex;flex-wrap:wrap;gap:6px}
+.dbadge{font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--bg2);color:var(--mut);border:1px solid var(--bd)}
+.dbadge.arch{background:var(--pro-bg);color:var(--pro);border-color:transparent}
+.dbadge.ok{background:var(--ok-bg);color:var(--ok);border-color:transparent}
+
+.dtitle{margin:4px 0 12px;font-size:clamp(19px,2.5vw,23px);font-weight:850;line-height:1.35}
+
+details.vtoggle{margin-bottom:14px;background:var(--bg);border:1px solid var(--bd);border-radius:11px;padding:9px 13px}
+details.vtoggle summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--pri);list-style:none;display:flex;align-items:center;gap:6px;user-select:none}
+details.vtoggle summary::-webkit-details-marker{display:none}
+details.vtoggle[open] summary .chev{transform:rotate(90deg)}
+.chev{display:inline-block;transition:transform .15s}
+.vtext{margin-top:9px;padding-top:9px;border-top:1px solid var(--bd);font-size:13.8px;color:var(--mut);line-height:1.7}
+.vln{margin:0 0 4px}
+.vnum{font-size:11px;font-weight:800;color:var(--pri);margin-right:4px}
+
+.dbody{font-family:Georgia,"Noto Serif TC","Songti TC",serif;font-size:16.5px;line-height:1.9;color:var(--tx)}
+.dpara{margin:0 0 14px}
+.dpara.prayer{background:var(--gold-bg);border-left:3.5px solid var(--gold);border-radius:0 10px 10px 0;padding:12px 15px;margin-top:16px;margin-bottom:4px;font-style:normal}
+
+.dfoot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:10px;border-top:1px solid var(--bd);font-size:12.5px}
+.dmoves{color:var(--mut)}
+.dlink{font-weight:750;color:var(--pri);text-decoration:none}
+.dlink:hover{text-decoration:underline}
+.empty{text-align:center;padding:36px;color:var(--mut);background:var(--card);border:1px dashed var(--bd);border-radius:14px}
+@media(max-width:640px){.dcard{padding:16px 15px}.dbody{font-size:15.5px}}
+
+.dev-reader-wrap{margin-bottom:14px}
+.dev-reader-wrap .dcard{border:1.5px solid color-mix(in srgb, var(--pri) 36%, var(--bd));box-shadow:0 8px 24px rgba(0,0,0,.06);overflow:hidden}
+.dphoto{margin:-20px -22px 16px;padding:0;background:var(--bg2);overflow:hidden;border-bottom:1px solid var(--bd)}
+.dphoto img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;object-position:center}
+@media(max-width:640px){.dphoto{margin:-16px -15px 14px}}
+.dev-menu-box{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:13px 14px;margin:0 0 18px}
+.dev-pager{display:flex;flex-direction:column;gap:9px}
+.dev-pager-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.dev-pinfo{font-size:13px;font-weight:800;color:var(--tx)}
+.dev-nav-pair{display:flex;gap:6px}
+.dev-pnums{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.dpbtn{min-width:34px;height:34px;padding:0 10px;border-radius:9px;border:1px solid var(--bd);background:var(--bg2);color:var(--tx);font-size:13px;font-weight:750;cursor:pointer;font-family:inherit;transition:border-color .12s,background .12s,color .12s}
+.dpbtn:hover:not(:disabled){border-color:var(--pri);color:var(--pri)}
+.dpbtn.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.dpbtn:disabled{opacity:.4;cursor:not-allowed}
+.dev-filter-bar{margin-top:11px;padding-top:11px;border-top:1px dashed var(--bd);display:flex;flex-direction:column;gap:8px}
+.dev-filter-bar .controls{margin:0}
+
+</style>
+<link rel="stylesheet" href="/app/app-shell.css?v=20261214u9">
+<link rel="stylesheet" href="/devotion/pastoral-hub.css?v=20261209a"></head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/">
+    <img src="/favicon.svg" alt="Bibleome">
+    <span>Bibleome</span>
+    <small>每日靈修 · 隱性甲 v1.1</small>
+  </a>
+  <nav class="navlinks">
+    <a href="/">首頁</a>
+    <a href="/value_eng/">價值觀圖譜</a>
+    <a href="/hashtags/">處境標籤</a>
+    <a href="/method/">方法論</a>
+    <a href="https://bibleome.com/devotion/">🌐 English</a>
+    <button type="button" onclick="toggleTheme()">🌓 日／夜</button>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="dev-reader-wrap" id="devEssaySec">
+    <div class="list" id="devList">
+    
+            <article class="dcard" id="p12879" data-cat="love_mercy" data-search="出埃及記 34:4-7 exodus 34:4-7 雲中所宣告的名 恩典次第展開 慈愛與恩約 摩西就鑿出兩塊石版，和先前的一樣。清晨起來，他照耶和華所吩咐的，手裡拿著這兩塊石版上西奈山去。耶和華在雲中降臨，和摩西一同站在那裡，當面宣告自己的名：「耶和華，耶和華，是有憐憫有恩典的神，不輕易發怒，並有豐盛的慈愛和誠實。」這名是耶和華在摩西面前親自宣告出來的話。在雲中，他把「耶和華」這個名連說了兩次。 耶和華在摩西面前，把這名一層層說開。先是重複呼喚：「耶和華，耶和華」，然後稱自己是有憐憫、有恩典的神。憐憫之後，他立刻又說不輕易發怒，並有豐盛的慈愛和誠實。慈愛的範圍接著說清：為千萬人存留慈愛，並且赦免罪孽、過犯，和罪惡，三樣都在赦免之內。赦免說完，同一段宣告還接著說：萬不以有罪的為無罪，必追討他的罪，自父及子，直到三、四代。 這番話是耶和華與摩西一同站在山上時，當面宣告的。慈愛的存留說到千萬人，赦免說到罪孽、過犯和罪惡。有罪的仍不以他為無罪，追討自父及子，直到三代、四代。這名所說到的，就是蒙慈愛存留的千萬人，以及罪被追討所及的父與子孫。千萬人是慈愛存留的數目，三、四代是追討所說的界限。 耶和華既為千萬人存留慈愛、赦免罪孽，又說萬不以有罪的為無罪，我可以怎樣記住這一個名？求你讓我記得你在西奈山上所宣告的：有憐憫、有恩典、不輕易發怒，又有豐盛的慈愛和誠實，也記得你赦免罪孽、過犯和罪惡，卻萬不以有罪的為無罪。">
+              <figure class="dphoto"><img src="/devotion/img/d01.jpg" alt="西奈山雲彩晨光" loading="eager" fetchpriority="high"></figure>
+              <div class="dhead">
+                <div class="dtitle-wrap">
+                  <span class="dnum">#01</span>
+                  <a class="dref" href="/#/read/2/34">出埃及記 34:4-7</a>
+                  <span class="dcat">慈愛與恩約</span>
+                </div>
+                <div class="dbadges">
+                  <span class="dbadge arch">恩典次第展開</span>
+                  <span class="dbadge ok">T1–T4 PASS</span>
+                  <span class="dbadge">558 字</span>
+                </div>
+              </div>
+              <h2 class="dtitle">雲中所宣告的名</h2>
+              <details class="vtoggle">
+                <summary><span class="chev">▸</span> 展開經文原文（出埃及記 34:4-7）</summary>
+                <div class="vtext"><p class='vln'><sup class='vnum'>4</sup>摩西 就 鑿出 兩 塊 石 版 ， 和 先前 的 一樣 。 清晨 起來 ， 照 耶和華 所 吩咐 的 上 西奈 山 去 ， 手裡 拿著 兩 塊 石 版 。</p><p class='vln'><sup class='vnum'>5</sup>耶和華 在 雲 中 降臨 ， 和 摩西 一同 站 在 那裡 ， 宣告 耶和華 的 名 。</p><p class='vln'><sup class='vnum'>6</sup>耶和華 在 他 面前 宣告 說 ： 「 耶和華 ， 耶和華 ， 是 有 憐憫 有 恩典 的 神 ， 不 輕易 發 怒 ， 並 有 豐盛 的 慈愛 和 誠實 ，</p><p class='vln'><sup class='vnum'>7</sup>為 千萬 人 存留 慈愛 ， 赦免 罪孽 、 過犯 ， 和 罪惡 ， 萬 不 以 有 罪 的 為 無罪 ， 必 追討 他 的 罪 ， 自 父 及 子 ， 直到 三 、 四代 。」</p></div>
+              </details>
+              <div class="dbody"><p class='dpara'>摩西就鑿出兩塊石版，和先前的一樣。清晨起來，他照耶和華所吩咐的，手裡拿著這兩塊石版上西奈山去。耶和華在雲中降臨，和摩西一同站在那裡，當面宣告自己的名：「耶和華，耶和華，是有憐憫有恩典的神，不輕易發怒，並有豐盛的慈愛和誠實。」這名是耶和華在摩西面前親自宣告出來的話。在雲中，他把「耶和華」這個名連說了兩次。</p><p class='dpara'>耶和華在摩西面前，把這名一層層說開。先是重複呼喚：「耶和華，耶和華」，然後稱自己是有憐憫、有恩典的神。憐憫之後，他立刻又說不輕易發怒，並有豐盛的慈愛和誠實。慈愛的範圍接著說清：為千萬人存留慈愛，並且赦免罪孽、過犯，和罪惡，三樣都在赦免之內。赦免說完，同一段宣告還接著說：萬不以有罪的為無罪，必追討他的罪，自父及子，直到三、四代。</p><p class='dpara'>這番話是耶和華與摩西一同站在山上時，當面宣告的。慈愛的存留說到千萬人，赦免說到罪孽、過犯和罪惡。有罪的仍不以他為無罪，追討自父及子，直到三代、四代。這名所說到的，就是蒙慈愛存留的千萬人，以及罪被追討所及的父與子孫。千萬人是慈愛存留的數目，三、四代是追討所說的界限。</p><p class='dpara prayer'>耶和華既為千萬人存留慈愛、赦免罪孽，又說萬不以有罪的為無罪，我可以怎樣記住這一個名？求你讓我記得你在西奈山上所宣告的：有憐憫、有恩典、不輕易發怒，又有豐盛的慈愛和誠實，也記得你赦免罪孽、過犯和罪惡，卻萬不以有罪的為無罪。</p></div>
+              <div class="dfoot">
+                <span class="dmoves">Craft: MM01_concrete_detail_entry, MM15_gift_without_imported_conflict, MM09_prayer_within_text_bounds</span>
+                <a class="dlink" href="/#/read/2/34">前往 OIA 釋經詳解 →</a>
+              </div>
+            </article>
+            
+            <article class="dcard" id="p17702" data-cat="love_mercy" data-search="約翰福音 3:9-21 john 3:9-21 神愛世人，賜下獨生子 恩典次第展開 慈愛與恩約 「神愛世人，甚至將他的獨生子賜給他們，叫一切信他的，不致滅亡，反得永生。」耶穌這樣告訴他。賜下之前，經文先給出一幅圖：摩西在曠野怎樣舉蛇，人子也必照樣被舉起來，叫一切信他的都得永生。從天降下、仍舊在天的人子，是被舉起來的那一位。兒子被差來，並非為了審判定罪，而是要讓世人藉他得著拯救。 話從尼哥底母那一句「怎能有這事呢」開始。耶穌說，你是以色列人的先生，還不明白這事嗎；我們所說的是我們知道的，我們所見證的是我們見過的，你們卻不領受我們的見證。他然後說地上的事，你們尚且不信；若說天上的事，如何能信呢。除了從天降下、仍舊在天的人子，沒有人升過天。此後他才說到被舉起來，叫信他的得永生，並說到神愛世人、賜下獨生子，兒子降世不是要定罪，乃是要叫世人因他得救。 信他的人，不被定罪；不信的人，罪已經定了，因為他不信神獨生子的名。光來到世間，世人因自己的行為是惡的，不愛光，倒愛黑暗，定他們的罪就在於此。凡作惡的恨光，並不來就光，恐怕行為受責備。但行真理的必來就光，要顯明他所行的是靠神而行。這裡點名的回應，就是信他，以及來就光。 神愛世人，甚至將他的獨生子賜給他們。叫一切信他的不致滅亡、反得永生，這話裡的「一切」，包括甚麼人呢？求你使我記得人子被舉起來，是要叫信他的得永生；也記得兒子被差來，原是要使人得救，定罪並非那次差遣的用意。">
+              <figure class="dphoto"><img src="/devotion/img/d02.jpg" alt="破雲而出的晨光" loading="lazy"></figure>
+              <div class="dhead">
+                <div class="dtitle-wrap">
+                  <span class="dnum">#02</span>
+                  <a class="dref" href="/#/read/43/3">約翰福音 3:9-21</a>
+                  <span class="dcat">慈愛與恩約</span>
+                </div>
+                <div class="dbadges">
+                  <span class="dbadge arch">恩典次第展開</span>
+                  <span class="dbadge ok">T1–T4 PASS</span>
+                  <span class="dbadge">561 字</span>
+                </div>
+              </div>
+              <h2 class="dtitle">神愛世人，賜下獨生子</h2>
+              <details class="vtoggle">
+                <summary><span class="chev">▸</span> 展開經文原文（約翰福音 3:9-21）</summary>
+                <div class="vtext"><p class='vln'><sup class='vnum'>9</sup>尼哥底母 問 他 說 ： 「 怎能 有 這 事 呢 ？ 」</p><p class='vln'><sup class='vnum'>10</sup>耶穌 回答 說 ： 「 你 是 以色列 人 的 先生 ， 還 不 明白 這 事 嗎 ？</p><p class='vln'><sup class='vnum'>11</sup>我 實實在在 地 告訴 你 ， 我們 所說 的 是 我們 知道 的 ； 我們 所見證 的 是 我們 見過 的 ； 你們 卻不 領受 我們 的 見證 。</p><p class='vln'><sup class='vnum'>12</sup>我 對 你們 說 地上 的 事 ， 你們 尚且 不 信 ， 若 說 天上 的 事 ， 如何 能信 呢 ？</p><p class='vln'><sup class='vnum'>13</sup>除了 從 天 降下 、 仍舊 在 天 的 人子 ， 沒 有人 升過 天 。</p><p class='vln'><sup class='vnum'>14</sup>摩西 在 曠野 怎樣 舉 蛇 ， 人子 也 必 照樣 被舉 起來 ，</p><p class='vln'><sup class='vnum'>15</sup>叫 一切 信 他 的 都 得 永生 （ 或 譯 ： 叫 一切 信 的 人 在 他 裡面 得 永生 ） 。</p><p class='vln'><sup class='vnum'>16</sup>「 神 愛 世人 ， 甚至 將 他 的 獨生 子 賜給 他們 ， 叫 一切 信 他 的 ， 不 致 滅亡 ， 反 得 永 生 。</p><p class='vln'><sup class='vnum'>17</sup>因為 神 差 他 的 兒子 降 世 ， 不是 要 定 世人 的 罪 （ 或 譯 ： 審判 世人 ； 下 同 ） ， 乃是 要 叫 世人 因 他 得救 。</p><p class='vln'><sup class='vnum'>18</sup>信 他 的 人 ， 不 被 定罪 ； 不 信 的 人 ， 罪 已經 定 了 ， 因為 他 不 信 神 獨生 子 的 名 。</p><p class='vln'><sup class='vnum'>19</sup>光 來到 世間 ， 世人 因 自己 的 行為 是 惡 的 ， 不 愛 光 ， 倒 愛 黑暗 ， 定 他 們 的 罪 就是 在 此 。</p><p class='vln'><sup class='vnum'>20</sup>凡 作 惡 的 便 恨 光 ， 並 不 來 就 光 ， 恐怕 他 的 行為 受 責備 。</p><p class='vln'><sup class='vnum'>21</sup>但 行 真理 的 必 來 就 光 ， 要 顯明 他 所 行 的 是 靠 神 而 行 。 」</p></div>
+              </details>
+              <div class="dbody"><p class='dpara'>「神愛世人，甚至將他的獨生子賜給他們，叫一切信他的，不致滅亡，反得永生。」耶穌這樣告訴他。賜下之前，經文先給出一幅圖：摩西在曠野怎樣舉蛇，人子也必照樣被舉起來，叫一切信他的都得永生。從天降下、仍舊在天的人子，是被舉起來的那一位。兒子被差來，並非為了審判定罪，而是要讓世人藉他得著拯救。</p><p class='dpara'>話從尼哥底母那一句「怎能有這事呢」開始。耶穌說，你是以色列人的先生，還不明白這事嗎；我們所說的是我們知道的，我們所見證的是我們見過的，你們卻不領受我們的見證。他然後說地上的事，你們尚且不信；若說天上的事，如何能信呢。除了從天降下、仍舊在天的人子，沒有人升過天。此後他才說到被舉起來，叫信他的得永生，並說到神愛世人、賜下獨生子，兒子降世不是要定罪，乃是要叫世人因他得救。</p><p class='dpara'>信他的人，不被定罪；不信的人，罪已經定了，因為他不信神獨生子的名。光來到世間，世人因自己的行為是惡的，不愛光，倒愛黑暗，定他們的罪就在於此。凡作惡的恨光，並不來就光，恐怕行為受責備。但行真理的必來就光，要顯明他所行的是靠神而行。這裡點名的回應，就是信他，以及來就光。</p><p class='dpara prayer'>神愛世人，甚至將他的獨生子賜給他們。叫一切信他的不致滅亡、反得永生，這話裡的「一切」，包括甚麼人呢？求你使我記得人子被舉起來，是要叫信他的得永生；也記得兒子被差來，原是要使人得救，定罪並非那次差遣的用意。</p></div>
+              <div class="dfoot">
+                <span class="dmoves">Craft: MM01_concrete_detail_entry, MM15_gift_without_imported_conflict, MM09_prayer_within_text_bounds</span>
+                <a class="dlink" href="/#/read/43/3">前往 OIA 釋經詳解 →</a>
+              </div>
+            </article>
+            
+            <article class="dcard" id="p17949" data-cat="love_mercy" data-search="羅馬書 5:6-14 romans 5:6-14 軟弱與死亡中彰顯的愛 恩約禮物與真實重擔 慈愛與恩約 因我們還軟弱的時候，基督就按所定的日期為罪人死。為義人死，是少有的；為仁人死，或者有敢做的。惟有基督在我們還作罪人的時候為我們死，神的愛就在此向我們顯明了。時刻是所定的日期，對象是仍軟弱的罪人，所給的是這一死，愛就在此向我們顯明，稱義也從他的血說起。 現在我們既靠著他的血稱義，就更要藉著他免去神的忿怒。因為我們作仇敵的時候，且藉著神兒子的死，得與神和好。這就如罪從一人入了世界，死又從罪來，於是死臨到眾人，因為眾人都犯了罪。沒有律法之先，罪已經在世上；但沒有律法，罪也不算罪。律法未到，死卻已經作王。然而從亞當到摩西，死就作了王，連那些不與亞當犯一樣罪過的，也在他的權下。 既已和好，就更要因他的生得救了。不但如此，我們既藉著我主耶穌基督得與神和好，也就藉著他以神為樂。然而從亞當到摩西死作了王，沒有律法，罪也不算罪，亞當乃是那以後要來之人的預像。神的愛在我們還作仇敵時已經顯明，而死作王的話沒有撤下，那以後要來之人只稱為預像。 我們作罪人又作仇敵之時，神的愛怎樣在基督的死裡顯明，而死仍從亞當作王到摩西？神的愛就在此顯明：基督按所定的日期為軟弱的罪人死，我們作仇敵時藉兒子的死與神和好，既和好更因他的生得救；死從亞當到摩西作王，亞當是要來者的預像。">
+              <figure class="dphoto"><img src="/devotion/img/d03.jpg" alt="穿透厚雲的恩典光柱" loading="lazy"></figure>
+              <div class="dhead">
+                <div class="dtitle-wrap">
+                  <span class="dnum">#03</span>
+                  <a class="dref" href="/#/read/45/5">羅馬書 5:6-14</a>
+                  <span class="dcat">慈愛與恩約</span>
+                </div>
+                <div class="dbadges">
+                  <span class="dbadge arch">恩約禮物與真實重擔</span>
+                  <span class="dbadge ok">T1–T4 PASS</span>
+                  <span class="dbadge">523 字</span>
+                </div>
+              </div>
+              <h2 class="dtitle">軟弱與死亡中彰顯的愛</h2>
+              <details class="vtoggle">
+                <summary><span class="chev">▸</span> 展開經文原文（羅馬書 5:6-14）</summary>
+                <div class="vtext"><p class='vln'><sup class='vnum'>6</sup>因 我們 還 軟弱的 時候 ， 基督 就 按 所 定的 日期 為 罪人 死 。</p><p class='vln'><sup class='vnum'>7</sup>為 義人 死 ， 是 少有 的 ； 為 仁人 死 ， 或者 有 敢 做 的 。</p><p class='vln'><sup class='vnum'>8</sup>惟 有 基督 在 我們 還 作 罪人 的 時候 為 我們 死 ， 　 神 的 愛 就 在此 向 我們 顯明 了 。</p><p class='vln'><sup class='vnum'>9</sup>現在 我們 既 靠著 他 的 血 稱義 ， 就 更 要 藉著 他 免去 　 神 的 忿怒 。</p><p class='vln'><sup class='vnum'>10</sup>因為 我們 作 仇敵 的 時候 ， 且 藉著 神 兒子 的 死 ， 得與 神 和好 ； 既已 和好 ， 就 更要 因 他 的 生 得救 了 。</p><p class='vln'><sup class='vnum'>11</sup>不 但 如此 ， 我們 既 藉著 我 主 耶穌 基督 得與 神 和好 ， 也 就 藉著 他 以 神 為樂 。</p><p class='vln'><sup class='vnum'>12</sup>這 就如 罪 是 從 一 人 入 了 世界 ， 死 又 是 從 罪 來 的 ； 於是 死 就 臨 到 眾 人 ， 因為 眾人 都 犯 了 罪 。</p><p class='vln'><sup class='vnum'>13</sup>沒有 律法 之先 ， 罪 已經 在 世上 ； 但 沒 有 律法 ， 罪 也 不 算 罪 。</p><p class='vln'><sup class='vnum'>14</sup>然而 從 亞當 到 摩西 ， 死 就 作 了 王 ， 連 那些 不 與 亞當 犯 一樣 罪過 的 ， 也 在 他 的 權下 。 亞當 乃是 那 以後 要來 之 人 的 預像 。</p></div>
+              </details>
+              <div class="dbody"><p class='dpara'>因我們還軟弱的時候，基督就按所定的日期為罪人死。為義人死，是少有的；為仁人死，或者有敢做的。惟有基督在我們還作罪人的時候為我們死，神的愛就在此向我們顯明了。時刻是所定的日期，對象是仍軟弱的罪人，所給的是這一死，愛就在此向我們顯明，稱義也從他的血說起。</p><p class='dpara'>現在我們既靠著他的血稱義，就更要藉著他免去神的忿怒。因為我們作仇敵的時候，且藉著神兒子的死，得與神和好。這就如罪從一人入了世界，死又從罪來，於是死臨到眾人，因為眾人都犯了罪。沒有律法之先，罪已經在世上；但沒有律法，罪也不算罪。律法未到，死卻已經作王。然而從亞當到摩西，死就作了王，連那些不與亞當犯一樣罪過的，也在他的權下。</p><p class='dpara'>既已和好，就更要因他的生得救了。不但如此，我們既藉著我主耶穌基督得與神和好，也就藉著他以神為樂。然而從亞當到摩西死作了王，沒有律法，罪也不算罪，亞當乃是那以後要來之人的預像。神的愛在我們還作仇敵時已經顯明，而死作王的話沒有撤下，那以後要來之人只稱為預像。</p><p class='dpara prayer'>我們作罪人又作仇敵之時，神的愛怎樣在基督的死裡顯明，而死仍從亞當作王到摩西？神的愛就在此顯明：基督按所定的日期為軟弱的罪人死，我們作仇敵時藉兒子的死與神和好，既和好更因他的生得救；死從亞當到摩西作王，亞當是要來者的預像。</p></div>
+              <div class="dfoot">
+                <span class="dmoves">Craft: MM03_follow_text_order, MM04_hold_unresolved_tension, MM09_prayer_within_text_bounds</span>
+                <a class="dlink" href="/#/read/45/5">前往 OIA 釋經詳解 →</a>
+              </div>
+            </article>
+            
+            <article class="dcard" id="p18116" data-cat="love_mercy" data-search="以弗所書 2:1-10 ephesians 2:1-10 本乎恩，原是他的工作 恩典次第展開 慈愛與恩約 經文先寫下一個具體的動作：「當我們死在過犯中的時候，便叫我們與基督一同活過來。」活過來不是自己爬起，是他叫我們與基督一同活。他又叫我們與基督耶穌一同復活，一同坐在天上。三個「一同」把活、復活、坐下，都放在基督耶穌裡。這賜予發生在死在過犯中的時候，恩慈是他在基督耶穌裡向我們所施的。 經文先說你們死在過犯罪惡之中，他叫你們活過來；那時行事為人隨從今世的風俗，順服空中掌權者的首領。我們從前也都在其中，放縱肉體的私慾，本為可怒之子。然而，神既有豐富的憐憫，因他愛我們的大愛，當我們死在過犯中，便叫我們與基督一同活過來，你們得救是本乎恩。他又叫我們與基督耶穌一同復活，一同坐在天上，為要把在基督耶穌裡所施的恩慈，顯明給後來的世代看。 這段話把「你們」和「我們」都放進來，又說我們從前和別人一樣。得救是本乎恩，也因著信；這並不是出於自己，乃是神所賜的，也不是出於行為，免得有人自誇。我們原是他的工作，在基督耶穌裡造成的，為要叫我們行善，就是神所預備叫我們行的。恩慈還要顯明給後來的世代看。 當我們死在過犯中，你仍使我們與基督同得生命。這得救既本乎恩、也因著信，又不是出於行為，我們今日怎樣記念這份所賜的？求你使我們收下你已經說出的：我們原是你的工作，在基督耶穌裡造成，為要行你所預備的善。">
+              <figure class="dphoto"><img src="/devotion/img/d04.jpg" alt="晨曦與群山" loading="lazy"></figure>
+              <div class="dhead">
+                <div class="dtitle-wrap">
+                  <span class="dnum">#04</span>
+                  <a class="dref" href="/#/read/49/2">以弗所書 2:1-10</a>
+                  <span class="dcat">慈愛與恩約</span>
+                </div>
+                <div class="dbadges">
+                  <span class="dbadge arch">恩典次第展開</span>
+                  <span class="dbadge ok">T1–T4 PASS</span>
+                  <span class="dbadge">537 字</span>
+                </div>
+              </div>
+              <h2 class="dtitle">本乎恩，原是他的工作</h2>
+              <details class="vtoggle">
+                <summary><span class="chev">▸</span> 展開經文原文（以弗所書 2:1-10）</summary>
+                <div class="vtext"><p class='vln'><sup class='vnum'>1</sup>你們 死 在 過犯 罪惡 之 中 ， 他 叫 你們 活 過來 。</p><p class='vln'><sup class='vnum'>2</sup>那時 ， 你們 在 其中 行事為人 ， 隨從 今 世 的 風俗 ， 順服 空中 掌權者 的 首領 ， 就是 現今 在 悖逆 之子 心中 運行 的 邪靈 。</p><p class='vln'><sup class='vnum'>3</sup>我們 從前 也 都 在 他們 中間 ， 放縱 肉體 的 私慾 ， 隨著 肉體 和 心 中 所 喜好 的 去 行 ， 本為 可怒 之子 ， 和 別人 一樣 。</p><p class='vln'><sup class='vnum'>4</sup>然而 ， 　神 既有 豐富 的 憐憫 ， 因 他 愛 我們 的 大 愛 ，</p><p class='vln'><sup class='vnum'>5</sup>當 我們 死 在 過犯中 的 時候 ， 便 叫 我們 與 基督 一同 活 過來 。 你們 得 救 是 本乎 恩 。</p><p class='vln'><sup class='vnum'>6</sup>他 又 叫 我們 與 基督 耶穌 一同 復活 ， 一同 坐 在 天上 ，</p><p class='vln'><sup class='vnum'>7</sup>要 將 他 極 豐富 的 恩典 ， 就是 他 在 基督 耶穌 裡 向 我們 所 施 的 恩慈 ， 顯明 給 後來 的 世代 看 。</p><p class='vln'><sup class='vnum'>8</sup>你們 得 救 是 本乎 恩 ， 也 因著 信 ； 這 並 不是 出於 自己 ， 乃是 神 所 賜 的 ；</p><p class='vln'><sup class='vnum'>9</sup>也 不是 出於 行為 ， 免得 有人 自誇 。</p><p class='vln'><sup class='vnum'>10</sup>我們 原 是 他 的 工作 ， 在 基督 耶穌 裡 造成 的 ， 為要 叫 我們 行 善 ， 就是 神 所 預備 叫 我們 行 的 。</p></div>
+              </details>
+              <div class="dbody"><p class='dpara'>經文先寫下一個具體的動作：「當我們死在過犯中的時候，便叫我們與基督一同活過來。」活過來不是自己爬起，是他叫我們與基督一同活。他又叫我們與基督耶穌一同復活，一同坐在天上。三個「一同」把活、復活、坐下，都放在基督耶穌裡。這賜予發生在死在過犯中的時候，恩慈是他在基督耶穌裡向我們所施的。</p><p class='dpara'>經文先說你們死在過犯罪惡之中，他叫你們活過來；那時行事為人隨從今世的風俗，順服空中掌權者的首領。我們從前也都在其中，放縱肉體的私慾，本為可怒之子。然而，神既有豐富的憐憫，因他愛我們的大愛，當我們死在過犯中，便叫我們與基督一同活過來，你們得救是本乎恩。他又叫我們與基督耶穌一同復活，一同坐在天上，為要把在基督耶穌裡所施的恩慈，顯明給後來的世代看。</p><p class='dpara'>這段話把「你們」和「我們」都放進來，又說我們從前和別人一樣。得救是本乎恩，也因著信；這並不是出於自己，乃是神所賜的，也不是出於行為，免得有人自誇。我們原是他的工作，在基督耶穌裡造成的，為要叫我們行善，就是神所預備叫我們行的。恩慈還要顯明給後來的世代看。</p><p class='dpara prayer'>當我們死在過犯中，你仍使我們與基督同得生命。這得救既本乎恩、也因著信，又不是出於行為，我們今日怎樣記念這份所賜的？求你使我們收下你已經說出的：我們原是你的工作，在基督耶穌裡造成，為要行你所預備的善。</p></div>
+              <div class="dfoot">
+                <span class="dmoves">Craft: MM01_concrete_detail_entry, MM15_gift_without_imported_conflict, MM09_prayer_within_text_bounds</span>
+                <a class="dlink" href="/#/read/49/2">前往 OIA 釋經詳解 →</a>
+              </div>
+            </article>
+            
+            <article class="dcard" id="p15154" data-cat="love_mercy" data-search="詩篇 31:1-6 psalms 31:1-6 在網羅中交託靈魂 恩約禮物與真實重擔 慈愛與恩約 大衛開口便說：「耶和華啊，我投靠你。」他所抓住的，是求主憑公義搭救，使自己永不羞愧；又求主側耳而聽，快快施行拯救，親自作堅固的磐石、拯救的保障。他接著把理由說清：因為耶和華是他的巖石、他的山寨，所以求主為自己名的緣故引導他、指點他。在這幾句裡，他所求的拯救，都繫在這位可投靠的主身上。 話鋒隨即轉到人為他暗設的網羅。那網是偷偷埋下的，與他公開的投靠相對；他仍求主救他脫離這為人暗設的網，給出的理由只是「因為你是我的保障」。危險還未過去，他卻說：「我將我的靈魂交在你手裡。」接著他恨惡那些信奉虛無之神的人，自己則聲明：我卻倚靠耶和華。羞愧之懼、隱密的陷阱、以及對假神的恨，都還留在這篇禱告裡。 第2至4節仍是一聲聲祈求：側耳、快快救、引導、脫離暗設的網羅。第5節卻改用完成的話說：「耶和華誠實的神啊，你救贖了我。」祈求與「你救贖了」並排，經文沒有說明眼前的網羅何時撤去。山寨與保障是祂，網羅是人所暗設；他恨惡虛無之神，同時說自己倚靠耶和華。已說出的救贖，與尚未停住的呼求，就這樣一同留在詩裡。 眼前這網，與「你救贖了」這句完成的話，要怎樣同時拿在手裡？當祈求還停在側耳、快快救、為你的名引導，已說出的救贖卻不收回。耶和華是巖石、山寨與保障，人也暗設了網羅；靈魂交在誠實的神手裡，你救贖了我，我卻倚靠耶和華。">
+              <figure class="dphoto"><img src="/devotion/img/d05.jpg" alt="靜水與微光" loading="lazy"></figure>
+              <div class="dhead">
+                <div class="dtitle-wrap">
+                  <span class="dnum">#05</span>
+                  <a class="dref" href="/#/read/19/31">詩篇 31:1-6</a>
+                  <span class="dcat">慈愛與恩約</span>
+                </div>
+                <div class="dbadges">
+                  <span class="dbadge arch">恩約禮物與真實重擔</span>
+                  <span class="dbadge ok">T1–T4 PASS</span>
+                  <span class="dbadge">549 字</span>
+                </div>
+              </div>
+              <h2 class="dtitle">在網羅中交託靈魂</h2>
+              <details class="vtoggle">
+                <summary><span class="chev">▸</span> 展開經文原文（詩篇 31:1-6）</summary>
+                <div class="vtext"><p class='vln'><sup class='vnum'>1</sup>（ 大 衛 的 詩 ， 交 與 伶 長 。 ） 耶 和 華 啊 ， 我 投 靠 你 ； 求 你 使 我 永 不 羞 愧 ； 憑 你 的 公 義 搭 救 我 ！</p><p class='vln'><sup class='vnum'>2</sup>求 你 側 耳 而 聽 ， 快 快 救 我 ！ 作 我 堅 固 的 磐 石 ， 拯 救 我 的 保 障 ！</p><p class='vln'><sup class='vnum'>3</sup>因為 你 是 我 的 巖石 ， 我 的 山寨 ； 所以 ， 求 你 為 你 名 的 緣故 引導 我 ， 指點 我 。</p><p class='vln'><sup class='vnum'>4</sup>求 你 救 我 脫離 人 為 我 暗設 的 網羅 ， 因為 你 是 我 的 保障 。</p><p class='vln'><sup class='vnum'>5</sup>我 將 我 的 靈魂 交 在 你 手 裡 ； 耶和華 誠實 的 神 啊 ， 你 救贖 了 我 。</p><p class='vln'><sup class='vnum'>6</sup>我 恨惡 那 信奉 虛無 之 神 的 人 ； 我 卻 倚靠 耶和華 。</p></div>
+              </details>
+              <div class="dbody"><p class='dpara'>大衛開口便說：「耶和華啊，我投靠你。」他所抓住的，是求主憑公義搭救，使自己永不羞愧；又求主側耳而聽，快快施行拯救，親自作堅固的磐石、拯救的保障。他接著把理由說清：因為耶和華是他的巖石、他的山寨，所以求主為自己名的緣故引導他、指點他。在這幾句裡，他所求的拯救，都繫在這位可投靠的主身上。</p><p class='dpara'>話鋒隨即轉到人為他暗設的網羅。那網是偷偷埋下的，與他公開的投靠相對；他仍求主救他脫離這為人暗設的網，給出的理由只是「因為你是我的保障」。危險還未過去，他卻說：「我將我的靈魂交在你手裡。」接著他恨惡那些信奉虛無之神的人，自己則聲明：我卻倚靠耶和華。羞愧之懼、隱密的陷阱、以及對假神的恨，都還留在這篇禱告裡。</p><p class='dpara'>第2至4節仍是一聲聲祈求：側耳、快快救、引導、脫離暗設的網羅。第5節卻改用完成的話說：「耶和華誠實的神啊，你救贖了我。」祈求與「你救贖了」並排，經文沒有說明眼前的網羅何時撤去。山寨與保障是祂，網羅是人所暗設；他恨惡虛無之神，同時說自己倚靠耶和華。已說出的救贖，與尚未停住的呼求，就這樣一同留在詩裡。</p><p class='dpara prayer'>眼前這網，與「你救贖了」這句完成的話，要怎樣同時拿在手裡？當祈求還停在側耳、快快救、為你的名引導，已說出的救贖卻不收回。耶和華是巖石、山寨與保障，人也暗設了網羅；靈魂交在誠實的神手裡，你救贖了我，我卻倚靠耶和華。</p></div>
+              <div class="dfoot">
+                <span class="dmoves">Craft: MM03_follow_text_order, MM04_hold_unresolved_tension, MM09_prayer_within_text_bounds</span>
+                <a class="dlink" href="/#/read/19/31">前往 OIA 釋經詳解 →</a>
+              </div>
+            </article>
+            
+            <article class="dcard" id="p17955" data-cat="human_struggle" data-search="羅馬書 7:13-25 romans 7:13-25 分裂自我的內在戰爭 人間實況與重擔 人間掙扎與實況 既然如此，他問那良善的是不是叫自己死，隨即說斷乎不是。叫他死的乃是罪；罪藉著那良善的叫他死，就顯出真是罪，又因誡命更顯出是惡極了。律法他曉得是屬乎靈的，自己卻是屬乎肉體，已經賣給罪了。他所做的自己不明白，所願意的並不做，所恨惡的倒去做。在這問答裡，身子與律法已經對上了。 若他所做的是自己不願意的，他就應承律法是善的。既是這樣，他就說那不是我做的，乃是住在我裡頭的罪做的。他知道在肉體之中沒有良善：立志為善由得他，行出來由不得他。故此，所願意的善反不做，所不願意的惡倒去做。再做那不願意的時，他仍說不是我，乃是住在裡頭的罪。他覺得有個律，願意為善的時候，便有惡與他同在。 按著裡面的意思，他喜歡神的律；肢體中另有個律，和心中的律交戰，把他擄去，叫他附從肢體中犯罪的律。他喊：我真是苦啊！誰能救我脫離這取死的身體呢？感謝神，靠著我們的主耶穌基督就能脫離了。話到這裡仍未併成一邊的順服：內心順服神的律，肉體卻順服罪的律。誰能救的那一問，與這兩邊同在的實情，都還擺在那裡。 這願善而行不出、心裡喜悅神的律、卻仍被肢體中的律擄去的人，今夜仍站在「誰能救我」那一問裡嗎？求你讓這苦與這感謝一同留著，不把肉體順服罪的律說成已經過去，只叫人誠實停在靠主耶穌基督能脫離、而內心與肉體尚未合成一邊的地方。">
+              <figure class="dphoto"><img src="/devotion/img/d06.jpg" alt="風浪與暗雲" loading="lazy"></figure>
+              <div class="dhead">
+                <div class="dtitle-wrap">
+                  <span class="dnum">#06</span>
+                  <a class="dref" href="/#/read/45/7">羅馬書 7:13-25</a>
+                  <span class="dcat">人間掙扎與實況</span>
+                </div>
+                <div class="dbadges">
+                  <span class="dbadge arch">人間實況與重擔</span>
+                  <span class="dbadge ok">T1–T4 PASS</span>
+                  <span class="dbadge">540 字</span>
+                </div>
+              </div>
+              <h2 class="dtitle">分裂自我的內在戰爭</h2>
+              <details class="vtoggle">
+                <summary><span class="chev">▸</span> 展開經文原文（羅馬書 7:13-25）</summary>
+                <div class="vtext"><p class='vln'><sup class='vnum'>13</sup>既然 如此 ， 那 良善 的 是 叫 我 死 嗎 ？ 斷乎 不是 ！ 叫 我 死 的 乃是 罪 。 但 罪 藉著 那 良善 的 叫 我 死 ， 就 顯出 真是 罪 ， 叫 罪 因著 誡命 更 顯出 是 惡 極 了 。</p><p class='vln'><sup class='vnum'>14</sup>我們 原 曉得 律法 是 屬乎 靈 的 ， 但 我 是 屬乎 肉體 的 ， 是 已經 賣 給 罪 了 。</p><p class='vln'><sup class='vnum'>15</sup>因為 我 所 做 的 ， 我 自己 不 明白 ； 我 所 願意 的 ， 我 並不 做 ； 我 所 恨惡 的 ， 我 倒 去 做 。</p><p class='vln'><sup class='vnum'>16</sup>若 我 所 做 的 ， 是 我 所 不 願意 的 ， 我 就 應 承 律法 是 善 的 。</p><p class='vln'><sup class='vnum'>17</sup>既 是 這樣 ， 就 不 是 我 做 的 ， 乃 是 住 在 我 裡頭 的 罪 做 的 。</p><p class='vln'><sup class='vnum'>18</sup>我 也 知道 ， 在 我 裡頭 ， 就 是 我 肉體 之中 ， 沒有 良善 。 因為 ， 立志 為 善 由 得 我 ， 只是 行 出來 由 不 得 我 。</p><p class='vln'><sup class='vnum'>19</sup>故 此 ， 我 所 願意 的 善 ， 我 反 不 做 ； 我 所 不 願意 的 惡 ， 我 倒 去 做 。</p><p class='vln'><sup class='vnum'>20</sup>若 我 去 做 所 不 願意 做 的 ， 就 不 是 我 做 的 ， 乃 是 住 在 我 裡頭 的 罪 做 的 。</p><p class='vln'><sup class='vnum'>21</sup>我 覺得 有 個 律 ， 就是 我 願意 為 善 的 時候 ， 便 有 惡 與 我 同在 。</p><p class='vln'><sup class='vnum'>22</sup>因為 按著 我 裡面 的 意思 （ 原文 是 人 ） ， 我 是 喜歡 神 的 律 ；</p><p class='vln'><sup class='vnum'>23</sup>但 我 覺得 肢體 中 另 有 個 律 和 我 心中 的 律 交戰 ， 把 我 擄去 ， 叫 我 附從 那 肢體 中 犯罪 的 律 。</p><p class='vln'><sup class='vnum'>24</sup>我 真是 苦 啊 ！ 誰 能 救 我 脫離 這 取死 的 身體 呢 ？</p><p class='vln'><sup class='vnum'>25</sup>感謝 神 ， 靠著 我們 的 主 耶穌 基督 就 能 脫離 了 。 這樣 看來 ， 我 以 內心 順服 神 的 律 ， 我 肉體 卻 順服 罪 的 律 了 。</p></div>
+              </details>
+              <div class="dbody"><p class='dpara'>既然如此，他問那良善的是不是叫自己死，隨即說斷乎不是。叫他死的乃是罪；罪藉著那良善的叫他死，就顯出真是罪，又因誡命更顯出是惡極了。律法他曉得是屬乎靈的，自己卻是屬乎肉體，已經賣給罪了。他所做的自己不明白，所願意的並不做，所恨惡的倒去做。在這問答裡，身子與律法已經對上了。</p><p class='dpara'>若他所做的是自己不願意的，他就應承律法是善的。既是這樣，他就說那不是我做的，乃是住在我裡頭的罪做的。他知道在肉體之中沒有良善：立志為善由得他，行出來由不得他。故此，所願意的善反不做，所不願意的惡倒去做。再做那不願意的時，他仍說不是我，乃是住在裡頭的罪。他覺得有個律，願意為善的時候，便有惡與他同在。</p><p class='dpara'>按著裡面的意思，他喜歡神的律；肢體中另有個律，和心中的律交戰，把他擄去，叫他附從肢體中犯罪的律。他喊：我真是苦啊！誰能救我脫離這取死的身體呢？感謝神，靠著我們的主耶穌基督就能脫離了。話到這裡仍未併成一邊的順服：內心順服神的律，肉體卻順服罪的律。誰能救的那一問，與這兩邊同在的實情，都還擺在那裡。</p><p class='dpara prayer'>這願善而行不出、心裡喜悅神的律、卻仍被肢體中的律擄去的人，今夜仍站在「誰能救我」那一問裡嗎？求你讓這苦與這感謝一同留著，不把肉體順服罪的律說成已經過去，只叫人誠實停在靠主耶穌基督能脫離、而內心與肉體尚未合成一邊的地方。</p></div>
+              <div class="dfoot">
+                <span class="dmoves">Craft: MM16_narrative_without_invented_fault, MM04_hold_unresolved_tension, MM11_let_silence_stand</span>
+                <a class="dlink" href="/#/read/45/7">前往 OIA 釋經詳解 →</a>
+              </div>
+            </article>
+            
+            <article class="dcard" id="p17136" data-cat="human_struggle" data-search="約拿書 4:4-11 jonah 4:4-11 蓖麻的蔭與未合上的愛惜 恩約禮物與真實重擔 人間掙扎與實況 「耶和華神安排一棵蓖麻，使其發生高過約拿，影兒遮蓋他的頭，救他脫離苦楚。」約拿因這棵蓖麻大大喜樂。所賜下的，是一棵高過他的植物、一片罩住頭頂的影兒，把他從當下的苦楚裡救出來；他的喜樂就落在這棵蓖麻上。這份遮蔽先臨到他的頭頂，他的大大喜樂也先為這棵蓖麻而發。 次日黎明，神卻安排一條蟲子咬這蓖麻，以致枯槁。日頭出來的時候，神安排炎熱的東風，日頭曝曬約拿的頭，使他發昏。他就為自己求死，說：「我死了比活著還好！」神對他說：「你因這棵蓖麻發怒合乎理嗎？」他說：「我發怒以至於死，都合乎理！」由黎明的蟲子，到日頭與炎熱的東風，他被帶到親自求死、並稱怒氣合理的話裡。 耶和華接著說：這蓖麻不是你栽種的，也不是你培養的，一夜發生，一夜乾死，你尚且愛惜；何況尼尼微大城，不能分辨左手右手的有十二萬多人，並有許多牲畜，我豈能不愛惜呢？約拿已說自己發怒以至於死都合乎理，問句落下之後，約拿沒有再開口。蓖麻的愛惜與全城人畜的愛惜並列於同一個問句，他的怒氣仍留在原處。 神所問的是：一夜發生又乾死的蓖麻，約拿尚且愛惜；尼尼微城中不能分辨左手右手的十二萬多人，還有許多牲畜，他豈能不愛惜？蔭曾遮頭，救他脫離苦楚，約拿也曾大大喜樂；隨後蟲子咬枯、東風曝曬，他求死，並說發怒以至於死都合乎理。">
+              <figure class="dphoto"><img src="/devotion/img/d07.jpg" alt="暗影中的綠葉" loading="lazy"></figure>
+              <div class="dhead">
+                <div class="dtitle-wrap">
+                  <span class="dnum">#07</span>
+                  <a class="dref" href="/#/read/32/4">約拿書 4:4-11</a>
+                  <span class="dcat">人間掙扎與實況</span>
+                </div>
+                <div class="dbadges">
+                  <span class="dbadge arch">恩約禮物與真實重擔</span>
+                  <span class="dbadge ok">T1–T4 PASS</span>
+                  <span class="dbadge">529 字</span>
+                </div>
+              </div>
+              <h2 class="dtitle">蓖麻的蔭與未合上的愛惜</h2>
+              <details class="vtoggle">
+                <summary><span class="chev">▸</span> 展開經文原文（約拿書 4:4-11）</summary>
+                <div class="vtext"><p class='vln'><sup class='vnum'>4</sup>耶和華 說 ： 「 你 這樣 發怒 合 乎 理 嗎 ？ 」</p><p class='vln'><sup class='vnum'>5</sup>於是 約拿 出 城 ， 坐 在 城 的 東邊 ， 在 那裡 為 自己 搭 了 一座 棚 ， 坐 在 棚 的 蔭 下 ， 要 看看 那 城 究竟 如何 。</p><p class='vln'><sup class='vnum'>6</sup>耶和華 神 安排 一 棵 蓖麻 ， 使 其 發生 高過 約拿 ， 影兒 遮蓋 他 的 頭 ， 救 他 脫離 苦楚 ； 約拿 因 這 棵 蓖麻 大大 喜樂 。</p><p class='vln'><sup class='vnum'>7</sup>次日 黎明 ， 神 卻 安排 一 條 蟲子 咬 這 蓖麻 ， 以致 枯槁 。</p><p class='vln'><sup class='vnum'>8</sup>日頭 出 來 的 時候 ， 神 安排 炎熱 的 東 風 ， 日頭 曝曬 約拿 的 頭 ， 使 他 發昏 ， 他 就 為 自己 求 死 ， 說 ： 「 我 死 了 比 活 著 還 好 ！ 」</p><p class='vln'><sup class='vnum'>9</sup>神 對 約拿 說 ： 「 你 因 這棵 蓖麻 發怒 合乎理 嗎 ？ 」 他 說 ： 「 我 發怒 以至 於死 ， 都 合乎理 ！ 」</p><p class='vln'><sup class='vnum'>10</sup>耶和華 說 ： 「 這 蓖麻 不是 你 栽種 的 ， 也 不是 你 培養 的 ； 一夜 發生 ， 一夜 乾死 ， 你 尚且 愛惜 ；</p><p class='vln'><sup class='vnum'>11</sup>何況 這 尼尼微 大 城 ， 其中 不能 分辨 左手 右手 的 有 十 二 萬 多 人 ， 並 有 許多 牲畜 ， 我 豈 能 不 愛惜 呢 ？ 」</p></div>
+              </details>
+              <div class="dbody"><p class='dpara'>「耶和華神安排一棵蓖麻，使其發生高過約拿，影兒遮蓋他的頭，救他脫離苦楚。」約拿因這棵蓖麻大大喜樂。所賜下的，是一棵高過他的植物、一片罩住頭頂的影兒，把他從當下的苦楚裡救出來；他的喜樂就落在這棵蓖麻上。這份遮蔽先臨到他的頭頂，他的大大喜樂也先為這棵蓖麻而發。</p><p class='dpara'>次日黎明，神卻安排一條蟲子咬這蓖麻，以致枯槁。日頭出來的時候，神安排炎熱的東風，日頭曝曬約拿的頭，使他發昏。他就為自己求死，說：「我死了比活著還好！」神對他說：「你因這棵蓖麻發怒合乎理嗎？」他說：「我發怒以至於死，都合乎理！」由黎明的蟲子，到日頭與炎熱的東風，他被帶到親自求死、並稱怒氣合理的話裡。</p><p class='dpara'>耶和華接著說：這蓖麻不是你栽種的，也不是你培養的，一夜發生，一夜乾死，你尚且愛惜；何況尼尼微大城，不能分辨左手右手的有十二萬多人，並有許多牲畜，我豈能不愛惜呢？約拿已說自己發怒以至於死都合乎理，問句落下之後，約拿沒有再開口。蓖麻的愛惜與全城人畜的愛惜並列於同一個問句，他的怒氣仍留在原處。</p><p class='dpara prayer'>神所問的是：一夜發生又乾死的蓖麻，約拿尚且愛惜；尼尼微城中不能分辨左手右手的十二萬多人，還有許多牲畜，他豈能不愛惜？蔭曾遮頭，救他脫離苦楚，約拿也曾大大喜樂；隨後蟲子咬枯、東風曝曬，他求死，並說發怒以至於死都合乎理。</p></div>
+              <div class="dfoot">
+                <span class="dmoves">Craft: MM03_follow_text_order, MM04_hold_unresolved_tension, MM09_prayer_within_text_bounds</span>
+                <a class="dlink" href="/#/read/32/4">前往 OIA 釋經詳解 →</a>
+              </div>
+            </article>
+            
+            <article class="dcard" id="p16689" data-cat="human_struggle" data-search="耶利米哀歌 3:1-3 lamentations 3:1-3 受循環忿怒折磨的人 清醒警戒 人間掙扎與實況 「我是因耶和華忿怒的杖，遭遇困苦的人。」開篇沒有別的圖像，只有這人與這杖。講者以強調的「我」開口，自稱為那遭遇困苦的人；這稱呼在詞義上亦可指戰士，卻在此被放在困苦裡。困苦怎樣遇見他，經文只給出一件器具：杖，而杖明確屬於耶和華的忿怒。人、杖、忿怒，一同構成這節所說的遭遇。 「他引導我，使我行在黑暗中，不行在光明裡。」杖之後，經文接著寫引導：同一位使他行路，所行的是黑暗，並且寫明不行在光明裡。黑暗與光明對舉，顯出方向被帶到沒有光的地方。然後才說：「他真是終日再三反手攻擊我。」杖換成手，手終日再三轉向攻擊，動作是重複的，不收到單獨的一次。這一切都對著這個「我」說出。 第三節開頭的「真是」，可讀成限制，也可讀成強調：或是痛苦只落在這一個「我」，或是要證實攻擊確實朝著他。經文沒有把這張力解開，也沒有寫下回頭的路。戰士一詞原帶著力量，這裡卻只剩遭遇困苦的人；杖、黑暗、終日再三的手，都停在進行之中。話到「反手攻擊我」即止，其後沒有再寫。 當他被引導行在黑暗、不行在光明裡，又被終日再三反手攻擊，這三節所留下的，是否就到此為止？求你使我誠實承認所聽見的三件事：忿怒的杖已經指出困苦，引導所給的是黑暗而不是光明，反手的攻擊終日再三，仍對著這一個我。">
+              <figure class="dphoto"><img src="/devotion/img/d08.jpg" alt="幽谷暮色" loading="lazy"></figure>
+              <div class="dhead">
+                <div class="dtitle-wrap">
+                  <span class="dnum">#08</span>
+                  <a class="dref" href="/#/read/25/3">耶利米哀歌 3:1-3</a>
+                  <span class="dcat">人間掙扎與實況</span>
+                </div>
+                <div class="dbadges">
+                  <span class="dbadge arch">清醒警戒</span>
+                  <span class="dbadge ok">T1–T4 PASS</span>
+                  <span class="dbadge">518 字</span>
+                </div>
+              </div>
+              <h2 class="dtitle">受循環忿怒折磨的人</h2>
+              <details class="vtoggle">
+                <summary><span class="chev">▸</span> 展開經文原文（耶利米哀歌 3:1-3）</summary>
+                <div class="vtext"><p class='vln'><sup class='vnum'>1</sup>我 是 因 耶和華 忿怒 的 杖 ， 遭遇 困苦 的 人 。</p><p class='vln'><sup class='vnum'>2</sup>他 引導 我 ， 使 我 行 在 黑暗 中 ， 不 行 在 光明 裡 。</p><p class='vln'><sup class='vnum'>3</sup>他 真 是 終 日 再 三 反 手 攻擊 我 。</p></div>
+              </details>
+              <div class="dbody"><p class='dpara'>「我是因耶和華忿怒的杖，遭遇困苦的人。」開篇沒有別的圖像，只有這人與這杖。講者以強調的「我」開口，自稱為那遭遇困苦的人；這稱呼在詞義上亦可指戰士，卻在此被放在困苦裡。困苦怎樣遇見他，經文只給出一件器具：杖，而杖明確屬於耶和華的忿怒。人、杖、忿怒，一同構成這節所說的遭遇。</p><p class='dpara'>「他引導我，使我行在黑暗中，不行在光明裡。」杖之後，經文接著寫引導：同一位使他行路，所行的是黑暗，並且寫明不行在光明裡。黑暗與光明對舉，顯出方向被帶到沒有光的地方。然後才說：「他真是終日再三反手攻擊我。」杖換成手，手終日再三轉向攻擊，動作是重複的，不收到單獨的一次。這一切都對著這個「我」說出。</p><p class='dpara'>第三節開頭的「真是」，可讀成限制，也可讀成強調：或是痛苦只落在這一個「我」，或是要證實攻擊確實朝著他。經文沒有把這張力解開，也沒有寫下回頭的路。戰士一詞原帶著力量，這裡卻只剩遭遇困苦的人；杖、黑暗、終日再三的手，都停在進行之中。話到「反手攻擊我」即止，其後沒有再寫。</p><p class='dpara prayer'>當他被引導行在黑暗、不行在光明裡，又被終日再三反手攻擊，這三節所留下的，是否就到此為止？求你使我誠實承認所聽見的三件事：忿怒的杖已經指出困苦，引導所給的是黑暗而不是光明，反手的攻擊終日再三，仍對著這一個我。</p></div>
+              <div class="dfoot">
+                <span class="dmoves">Craft: MM14_keep_warning_weight, MM03_follow_text_order, MM08_single_earned_question</span>
+                <a class="dlink" href="/#/read/25/3">前往 OIA 釋經詳解 →</a>
+              </div>
+            </article>
+            
+            <article class="dcard" id="p12888" data-cat="human_struggle" data-search="出埃及記 35:20-29 exodus 35:20-29 退去之後，甘心拿來 人間實況與重擔 人間掙扎與實況 以色列全會眾從摩西面前退去。人散去以後，凡心裡受感、甘心樂意的，都把耶和華的禮物拿來，用以做會幕和其中一切的使用，又用以做聖衣。連男帶女，各將胸前鍼、耳環、打印的戒指和手釧帶來獻上。凡有藍色、紫色、朱紅色線、細麻、山羊毛的，也都拿了來，染紅的公羊皮、海狗皮也在其中，禮物一件一件來到。 凡獻銀子和銅的都拿了來，凡有皂莢木可做使用的也拿了來。心中有智慧的婦女親手紡線，把所紡的藍色、紫色、朱紅色線和細麻拿來；凡有智慧、心裡受感的婦女就紡山羊毛。眾官長把紅瑪瑙和別樣寶石拿來，可以鑲嵌在以弗得與胸牌上，又拿香料做香，拿油點燈，做膏油。以色列人無論男女，凡甘心樂意的，都將禮物拿來，做耶和華藉摩西所吩咐的一切工。 禮物已經在手裡傳來傳去，會幕卻還未在這段經文裡立起來。甘心樂意與摩西所吩咐的工並排站著：人是自願拿來的，所做的卻是耶和華藉摩西吩咐的一切工。經文沒有記下神在這一刻說了甚麼，也沒有說哪一件禮物更重。紡線的手與捧寶石的手都停在「拿來」，工還在前頭。官長與婦女各按所寫的獻上，經文沒有替他們分高下。 這些被拿來的手，是因為心裡受感而甘心，還是只把吩咐做成了動作？主啊，求祢讓我們陪著這段還沒說完的奉獻停一停：金器、紡線、寶石都在，會幕仍未立成，甘心與吩咐還一同留著。求祢叫我們就停在這裡，不急著把工說成已經做成。">
+              <figure class="dphoto"><img src="/devotion/img/d09.jpg" alt="微光燭火" loading="lazy"></figure>
+              <div class="dhead">
+                <div class="dtitle-wrap">
+                  <span class="dnum">#09</span>
+                  <a class="dref" href="/#/read/2/35">出埃及記 35:20-29</a>
+                  <span class="dcat">人間掙扎與實況</span>
+                </div>
+                <div class="dbadges">
+                  <span class="dbadge arch">人間實況與重擔</span>
+                  <span class="dbadge ok">T1–T4 PASS</span>
+                  <span class="dbadge">554 字</span>
+                </div>
+              </div>
+              <h2 class="dtitle">退去之後，甘心拿來</h2>
+              <details class="vtoggle">
+                <summary><span class="chev">▸</span> 展開經文原文（出埃及記 35:20-29）</summary>
+                <div class="vtext"><p class='vln'><sup class='vnum'>20</sup>以色列 全 會眾 從 摩西 面前 退去 。</p><p class='vln'><sup class='vnum'>21</sup>凡 心 裡 受 感 和 甘心 樂意 的 都 拿 耶和華 的 禮物 來 ， 用 以 做 會 幕 和 其中 一切 的 使用 ， 又 用 以 做 聖 衣 。</p><p class='vln'><sup class='vnum'>22</sup>凡 心 裡 樂意 獻 禮物 的 ， 連 男 帶 女 ， 各 將 金 器 ， 就 是 胸前 鍼 、 耳 環 （ 或 譯 ： 鼻 環 ）、 打 印 的 戒指 ， 和 手 釧 帶來 獻給 耶和華 。</p><p class='vln'><sup class='vnum'>23</sup>凡 有 藍色 、 紫色 、 朱紅 色 線 ， 細麻 ， 山 羊 毛 ， 染 紅 的 公 羊 皮 ， 海 狗 皮 的 ， 都 拿 了 來 ；</p><p class='vln'><sup class='vnum'>24</sup>凡 獻 銀子 和 銅 給 耶和華 為 禮物 的 都 拿 了 來 ； 凡 有 皂莢 木 可 做 甚麼 使用 的 也 拿 了 來 。</p><p class='vln'><sup class='vnum'>25</sup>凡 心中 有 智慧 的 婦女 親手 紡 線 ， 把 所 紡 的 藍色 、 紫色 、 朱紅色 線 ， 和 細麻 都 拿 了 來 。</p><p class='vln'><sup class='vnum'>26</sup>凡 有 智慧 、 心裡 受感 的 婦女 就 紡 山羊毛 。</p><p class='vln'><sup class='vnum'>27</sup>眾 官長 把 紅瑪瑙 和 別樣 的 寶石 ， 可以 鑲嵌 在 以弗得 與 胸牌 上 的 ， 都 拿 了 來 ；</p><p class='vln'><sup class='vnum'>28</sup>又 拿 香料 做 香 ， 拿 油 點燈 ， 做 膏 油 。</p><p class='vln'><sup class='vnum'>29</sup>以色列 人 ， 無論 男 女 ， 凡 甘心 樂意 獻 禮物 給 耶和華 的 ， 都 將 禮物 拿來 ， 做 耶和華 藉 摩西 所 吩咐 的 一切 工 。</p></div>
+              </details>
+              <div class="dbody"><p class='dpara'>以色列全會眾從摩西面前退去。人散去以後，凡心裡受感、甘心樂意的，都把耶和華的禮物拿來，用以做會幕和其中一切的使用，又用以做聖衣。連男帶女，各將胸前鍼、耳環、打印的戒指和手釧帶來獻上。凡有藍色、紫色、朱紅色線、細麻、山羊毛的，也都拿了來，染紅的公羊皮、海狗皮也在其中，禮物一件一件來到。</p><p class='dpara'>凡獻銀子和銅的都拿了來，凡有皂莢木可做使用的也拿了來。心中有智慧的婦女親手紡線，把所紡的藍色、紫色、朱紅色線和細麻拿來；凡有智慧、心裡受感的婦女就紡山羊毛。眾官長把紅瑪瑙和別樣寶石拿來，可以鑲嵌在以弗得與胸牌上，又拿香料做香，拿油點燈，做膏油。以色列人無論男女，凡甘心樂意的，都將禮物拿來，做耶和華藉摩西所吩咐的一切工。</p><p class='dpara'>禮物已經在手裡傳來傳去，會幕卻還未在這段經文裡立起來。甘心樂意與摩西所吩咐的工並排站著：人是自願拿來的，所做的卻是耶和華藉摩西吩咐的一切工。經文沒有記下神在這一刻說了甚麼，也沒有說哪一件禮物更重。紡線的手與捧寶石的手都停在「拿來」，工還在前頭。官長與婦女各按所寫的獻上，經文沒有替他們分高下。</p><p class='dpara prayer'>這些被拿來的手，是因為心裡受感而甘心，還是只把吩咐做成了動作？主啊，求祢讓我們陪著這段還沒說完的奉獻停一停：金器、紡線、寶石都在，會幕仍未立成，甘心與吩咐還一同留著。求祢叫我們就停在這裡，不急著把工說成已經做成。</p></div>
+              <div class="dfoot">
+                <span class="dmoves">Craft: MM16_narrative_without_invented_fault, MM04_hold_unresolved_tension, MM11_let_silence_stand</span>
+                <a class="dlink" href="/#/read/2/35">前往 OIA 釋經詳解 →</a>
+              </div>
+            </article>
+            
+            <article class="dcard" id="p18145" data-cat="human_struggle" data-search="腓立比書 4:10-20 philippians 4:10-20 知足的祕訣與神的供應 人間實況與重擔 人間掙扎與實況 腓立比人託以巴弗提送來的禮物，已經交到保羅手中。他靠主大得喜樂，因為他們掛念他的心再一次活過來；他明說，這份心意原就在，只是先前沒有機會表達。想起福音初傳、人離開馬其頓之際，談及給與和領受，肯供給他的教會只有這一間；到了帖撒羅尼迦，他們仍一連兩回派人補上他的需用。禮物、路程、兩次差遣，都先被說了出來。 他表明這話不是出於缺了甚麼：任何景況裡他都能安於所知足的，那是他後來才學會的。卑微的日子他懂怎樣過，豐厚的日子也懂；吃飽或捱餓，多餘或不足，事情落到哪裡，祕訣就在哪裡。他又說，能力是那位加給他的，因此各樣事他都能承當。與他一同經歷患難，仍被說成一件美事。他所要的不是那份禮物，而是果子一點點加在他們的帳冊上；自己則樣樣齊備，還多出來，已經夠用。那份禮物被看成極美的香，是神收下並喜悅的祭。 話最後收到神面前：他的神必按自己榮耀裡的豐盛，在基督耶穌裡面，叫他們一切需用得以足夠。其後是頌讚，榮耀歸與我們的父神，直到永永遠遠，阿們。一邊是任何景況中的知足，一邊是力量來自加給的那一位，兩句並排放著，後面沒有再說明。果子仍寫著漸漸加多，患難仍被稱作美事，沒有改口說成已經結束。 主啊，卑賤與豐富、飢餓與飽足都在這段話裡同列，我可以怎樣如實地學那知足，而不把尚未說完的話講圓？求你使我陪著這份重量停留，不替它另加結局：靠著加給力量的那一位，也仍記得同受的日子，並把榮耀歸給父神，直到永永遠遠。">
+              <figure class="dphoto"><img src="/devotion/img/d10.jpg" alt="陽光下的金黃麥穗" loading="lazy"></figure>
+              <div class="dhead">
+                <div class="dtitle-wrap">
+                  <span class="dnum">#10</span>
+                  <a class="dref" href="/#/read/50/4">腓立比書 4:10-20</a>
+                  <span class="dcat">人間掙扎與實況</span>
+                </div>
+                <div class="dbadges">
+                  <span class="dbadge arch">人間實況與重擔</span>
+                  <span class="dbadge ok">T1–T4 PASS</span>
+                  <span class="dbadge">591 字</span>
+                </div>
+              </div>
+              <h2 class="dtitle">知足的祕訣與神的供應</h2>
+              <details class="vtoggle">
+                <summary><span class="chev">▸</span> 展開經文原文（腓立比書 4:10-20）</summary>
+                <div class="vtext"><p class='vln'><sup class='vnum'>10</sup>我 靠 主 大大 地 喜樂 ， 因為 你們 思念 我 的 心 如今 又 發生 ； 你們 向來 就 思念 我 ， 只是 沒得 機會 。</p><p class='vln'><sup class='vnum'>11</sup>我 並 不是 因 缺乏 說 這 話 ； 我 無論 在 甚麼 景況 都 可以 知足 ， 這 是 我 已經 學會 了 。</p><p class='vln'><sup class='vnum'>12</sup>我 知道 怎樣 處 卑賤 ， 也 知道 怎樣 處 豐富 ； 或 飽足 ， 或 飢餓 ； 或 有餘 ， 或 缺乏 ， 隨事 隨在 ， 我 都 得 了 祕訣 。</p><p class='vln'><sup class='vnum'>13</sup>我 靠著 那 加給 我 力量 的 ， 凡事 都 能 做 。</p><p class='vln'><sup class='vnum'>14</sup>然而 ， 你們 和 我 同 受 患難 原 是 美 事 。</p><p class='vln'><sup class='vnum'>15</sup>腓立比 人 哪 ， 你們 也 知道 我 初 傳 福音 離 了 馬其頓 的 時候 ， 論到 授受 的 事 ， 除了 你們 以外 ， 並 沒有 別的 教會 供給 我 。</p><p class='vln'><sup class='vnum'>16</sup>就是 我 在 帖撒羅尼迦 ， 你們 也 一次 兩次 地 打發 人 供給 我 的 需用 。</p><p class='vln'><sup class='vnum'>17</sup>我 並 不 求 甚麼 餽送 ， 所求 的 就是 你們 的 果子 漸漸 增多 ， 歸 在 你們 的 帳上 。</p><p class='vln'><sup class='vnum'>18</sup>但 我 樣樣 都 有 ， 並且 有 餘 。 我 已經 充足 ， 因 我 從 以巴弗提 受 了 你們 的 餽送 ， 當作 極美 的 香氣 ， 為 神 所 收納 、 所 喜悅 的 祭物 。</p><p class='vln'><sup class='vnum'>19</sup>我 的 神 必 照 他 榮耀 的 豐富 ， 在 基督 耶穌 裡 ， 使 你 們 一切 所需 用 的 都 充足 。</p><p class='vln'><sup class='vnum'>20</sup>願 榮耀 歸 給 我們 的 父 神 ， 直到 永 永遠遠 。 阿 們 ！</p></div>
+              </details>
+              <div class="dbody"><p class='dpara'>腓立比人託以巴弗提送來的禮物，已經交到保羅手中。他靠主大得喜樂，因為他們掛念他的心再一次活過來；他明說，這份心意原就在，只是先前沒有機會表達。想起福音初傳、人離開馬其頓之際，談及給與和領受，肯供給他的教會只有這一間；到了帖撒羅尼迦，他們仍一連兩回派人補上他的需用。禮物、路程、兩次差遣，都先被說了出來。</p><p class='dpara'>他表明這話不是出於缺了甚麼：任何景況裡他都能安於所知足的，那是他後來才學會的。卑微的日子他懂怎樣過，豐厚的日子也懂；吃飽或捱餓，多餘或不足，事情落到哪裡，祕訣就在哪裡。他又說，能力是那位加給他的，因此各樣事他都能承當。與他一同經歷患難，仍被說成一件美事。他所要的不是那份禮物，而是果子一點點加在他們的帳冊上；自己則樣樣齊備，還多出來，已經夠用。那份禮物被看成極美的香，是神收下並喜悅的祭。</p><p class='dpara'>話最後收到神面前：他的神必按自己榮耀裡的豐盛，在基督耶穌裡面，叫他們一切需用得以足夠。其後是頌讚，榮耀歸與我們的父神，直到永永遠遠，阿們。一邊是任何景況中的知足，一邊是力量來自加給的那一位，兩句並排放著，後面沒有再說明。果子仍寫著漸漸加多，患難仍被稱作美事，沒有改口說成已經結束。</p><p class='dpara prayer'>主啊，卑賤與豐富、飢餓與飽足都在這段話裡同列，我可以怎樣如實地學那知足，而不把尚未說完的話講圓？求你使我陪著這份重量停留，不替它另加結局：靠著加給力量的那一位，也仍記得同受的日子，並把榮耀歸給父神，直到永永遠遠。</p></div>
+              <div class="dfoot">
+                <span class="dmoves">Craft: MM16_narrative_without_invented_fault, MM04_hold_unresolved_tension, MM11_let_silence_stand</span>
+                <a class="dlink" href="/#/read/50/4">前往 OIA 釋經詳解 →</a>
+              </div>
+            </article>
+            
+            <article class="dcard" id="p12885" data-cat="structural_warning" data-search="出埃及記 35:1-3 exodus 35:1-3 安息聖日的吩咐與治死 清醒警戒 秩序、智慧與警戒 以色列全會眾被摩西招聚。摩西對他們說：「這是耶和華所吩咐的話，叫你們照著行。」六日要做工，第七日乃為聖日，當向耶和華守為安息聖日。凡這日之內做工的，必把他治死。當安息日，不可在你們一切的住處生火。吩咐從會眾說到一切住處，生火也在不可行之列。日子、做工與住處都寫在這話裡。全會眾所領的就是這吩咐。 摩西先招聚以色列全會眾，把耶和華所吩咐的話傳開，叫他們照著行。吩咐接著定下秩序：六日要做工，第七日乃為聖日，當向耶和華守為安息聖日。做工與這聖日的安息被放在相對的位置。話隨即寫明後果：凡這日之內做工的，必把他治死。死刑顯明這聖日乃是耶和華吩咐的界線，違背的人按這話要被治死。最後才說到住處：當安息日，不可在你們一切的住處生火，私密的居所也在這吩咐之內。 經文把刑罰留在原處：凡這日之內做工的，必把他治死。這裡沒有寫下寬減，也沒有寫下做了工以後可以如何回轉。六日要做工，是吩咐裡先行說明的界線；第七日仍是聖日，仍當向耶和華守為安息。生火的禁令也沒有例外條款，乃是不可在你們一切的住處生火。吩咐說到這裡為止，嚴重性照樣留著。 凡這日之內做工的，必把他治死；當安息日，也不可在一切住處生火。我在這吩咐面前，所聽見的究竟是這兩句本身，還是我已把它們聽輕了？求你使我對所聽見的誠實，不另加經文沒有寫下的結局，也不把治死與不可生火說成較輕的話。">
+              <figure class="dphoto"><img src="/devotion/img/d11.jpg" alt="如鏡安息晨湖" loading="lazy"></figure>
+              <div class="dhead">
+                <div class="dtitle-wrap">
+                  <span class="dnum">#11</span>
+                  <a class="dref" href="/#/read/2/35">出埃及記 35:1-3</a>
+                  <span class="dcat">秩序、智慧與警戒</span>
+                </div>
+                <div class="dbadges">
+                  <span class="dbadge arch">清醒警戒</span>
+                  <span class="dbadge ok">T1–T4 PASS</span>
+                  <span class="dbadge">561 字</span>
+                </div>
+              </div>
+              <h2 class="dtitle">安息聖日的吩咐與治死</h2>
+              <details class="vtoggle">
+                <summary><span class="chev">▸</span> 展開經文原文（出埃及記 35:1-3）</summary>
+                <div class="vtext"><p class='vln'><sup class='vnum'>1</sup>摩西 招聚 以色列 全 會眾 ， 對 他們 說 ： 「 這是 耶和華 所 吩咐 的 話 ， 叫 你們 照著 行 ：</p><p class='vln'><sup class='vnum'>2</sup>六 日 要 做 工 ， 第七 日 乃 為 聖日 ， 當 向 耶和華 守 為 安息 聖日 。 凡 這日 之內 做 工 的 ， 必 把 他 治死 。</p><p class='vln'><sup class='vnum'>3</sup>當 安息 日 ， 不可 在 你們 一切 的 住處 生 火 。 」</p></div>
+              </details>
+              <div class="dbody"><p class='dpara'>以色列全會眾被摩西招聚。摩西對他們說：「這是耶和華所吩咐的話，叫你們照著行。」六日要做工，第七日乃為聖日，當向耶和華守為安息聖日。凡這日之內做工的，必把他治死。當安息日，不可在你們一切的住處生火。吩咐從會眾說到一切住處，生火也在不可行之列。日子、做工與住處都寫在這話裡。全會眾所領的就是這吩咐。</p><p class='dpara'>摩西先招聚以色列全會眾，把耶和華所吩咐的話傳開，叫他們照著行。吩咐接著定下秩序：六日要做工，第七日乃為聖日，當向耶和華守為安息聖日。做工與這聖日的安息被放在相對的位置。話隨即寫明後果：凡這日之內做工的，必把他治死。死刑顯明這聖日乃是耶和華吩咐的界線，違背的人按這話要被治死。最後才說到住處：當安息日，不可在你們一切的住處生火，私密的居所也在這吩咐之內。</p><p class='dpara'>經文把刑罰留在原處：凡這日之內做工的，必把他治死。這裡沒有寫下寬減，也沒有寫下做了工以後可以如何回轉。六日要做工，是吩咐裡先行說明的界線；第七日仍是聖日，仍當向耶和華守為安息。生火的禁令也沒有例外條款，乃是不可在你們一切的住處生火。吩咐說到這裡為止，嚴重性照樣留著。</p><p class='dpara prayer'>凡這日之內做工的，必把他治死；當安息日，也不可在一切住處生火。我在這吩咐面前，所聽見的究竟是這兩句本身，還是我已把它們聽輕了？求你使我對所聽見的誠實，不另加經文沒有寫下的結局，也不把治死與不可生火說成較輕的話。</p></div>
+              <div class="dfoot">
+                <span class="dmoves">Craft: MM14_keep_warning_weight, MM03_follow_text_order, MM08_single_earned_question</span>
+                <a class="dlink" href="/#/read/2/35">前往 OIA 釋經詳解 →</a>
+              </div>
+            </article>
+            
+            <article class="dcard" id="p12891" data-cat="structural_warning" data-search="出埃及記 36:8-13 exodus 36:8-13 十幅幔子連成一個帳幕 靜默秩序與尺度 秩序、智慧與警戒 他們中間，凡心裡有智慧做工的，用十幅幔子做帳幕。這幔子是比撒列用撚的細麻，和藍色、紫色、朱紅色線製造的，並用巧匠的手工繡上基路伯。每幅幔子長二十八肘，寬四肘，都是完全一樣的尺寸。十幅還未相連，眼前先是同一種撚的細麻、三種線色，以及彼此相同的長與寬；基路伯繡在各幅之上，長與寬先被一一寫定。 他使這五幅幔子幅幅相連，又使那五幅幔子幅幅相連。在這相連的幔子末幅邊上做藍色的鈕扣，在那相連的幔子末幅邊上也照樣做。這邊五十個鈕扣，那邊五十個鈕扣，都是兩兩相對；又做五十個金鉤，使幔子相連，這才成了一個帳幕。建造照此次序進行：先兩組各五幅，再在末幅對扣，最後以金鉤接合。 十幅幔子先是分開的。兩組各五幅相連之後，末幅邊上各有五十個藍色鈕扣，兩兩相對，再以五十個金鉤扣上。經文到這裡才說，這才成了一個帳幕。所謂一個，是這些扣合作完之後的稱呼。金鉤不是另起一段裝飾，它出現在相連的位置上，幔子才從十幅變成一個帳幕。 比撒列用撚的細麻與三色線繡上基路伯，每幅長二十八肘、寬四肘；末幅邊上藍色鈕扣各五十，兩兩相對，金鉤也是五十。我可會按這次序細看？求你使我記念這些所記的規格，直到十幅幔子相連，這才成了一個帳幕。">
+              <figure class="dphoto"><img src="/devotion/img/d12.jpg" alt="希伯來聖經古卷" loading="lazy"></figure>
+              <div class="dhead">
+                <div class="dtitle-wrap">
+                  <span class="dnum">#12</span>
+                  <a class="dref" href="/#/read/2/36">出埃及記 36:8-13</a>
+                  <span class="dcat">秩序、智慧與警戒</span>
+                </div>
+                <div class="dbadges">
+                  <span class="dbadge arch">靜默秩序與尺度</span>
+                  <span class="dbadge ok">T1–T4 PASS</span>
+                  <span class="dbadge">494 字</span>
+                </div>
+              </div>
+              <h2 class="dtitle">十幅幔子連成一個帳幕</h2>
+              <details class="vtoggle">
+                <summary><span class="chev">▸</span> 展開經文原文（出埃及記 36:8-13）</summary>
+                <div class="vtext"><p class='vln'><sup class='vnum'>8</sup>他們 中間 ， 凡 心裡 有 智慧 做 工 的 ， 用 十幅 幔子 做 帳幕 。 這 幔子 是 比撒列 用 撚的 細麻 和 藍色 、 紫色 、 朱紅色 線 製造 的 ， 並 用 巧匠 的 手工 繡上 基路伯 。</p><p class='vln'><sup class='vnum'>9</sup>每幅 幔子 長 二十 八 肘 ， 寬 四 肘 ， 都是 一樣 的 尺寸 。</p><p class='vln'><sup class='vnum'>10</sup>他 使 這五幅 幔子 幅 幅 相連 ， 又 使 那五幅 幔子 幅 幅 相連 ；</p><p class='vln'><sup class='vnum'>11</sup>在 這 相連 的 幔子 末幅 邊上 做 藍色 的 鈕扣 ， 在 那 相連的 幔子 末幅 邊上 也 照樣 做 ；</p><p class='vln'><sup class='vnum'>12</sup>在 這 相連的 幔子 上 做 五十個 鈕扣 ， 在 那 相連的 幔子 上 也 做 五十個 鈕扣 ， 都是 兩兩 相對 ；</p><p class='vln'><sup class='vnum'>13</sup>又 做 五十個 金 鉤 ， 使 幔子 相連 。 這 才 成了 一個 帳幕 。</p></div>
+              </details>
+              <div class="dbody"><p class='dpara'>他們中間，凡心裡有智慧做工的，用十幅幔子做帳幕。這幔子是比撒列用撚的細麻，和藍色、紫色、朱紅色線製造的，並用巧匠的手工繡上基路伯。每幅幔子長二十八肘，寬四肘，都是完全一樣的尺寸。十幅還未相連，眼前先是同一種撚的細麻、三種線色，以及彼此相同的長與寬；基路伯繡在各幅之上，長與寬先被一一寫定。</p><p class='dpara'>他使這五幅幔子幅幅相連，又使那五幅幔子幅幅相連。在這相連的幔子末幅邊上做藍色的鈕扣，在那相連的幔子末幅邊上也照樣做。這邊五十個鈕扣，那邊五十個鈕扣，都是兩兩相對；又做五十個金鉤，使幔子相連，這才成了一個帳幕。建造照此次序進行：先兩組各五幅，再在末幅對扣，最後以金鉤接合。</p><p class='dpara'>十幅幔子先是分開的。兩組各五幅相連之後，末幅邊上各有五十個藍色鈕扣，兩兩相對，再以五十個金鉤扣上。經文到這裡才說，這才成了一個帳幕。所謂一個，是這些扣合作完之後的稱呼。金鉤不是另起一段裝飾，它出現在相連的位置上，幔子才從十幅變成一個帳幕。</p><p class='dpara prayer'>比撒列用撚的細麻與三色線繡上基路伯，每幅長二十八肘、寬四肘；末幅邊上藍色鈕扣各五十，兩兩相對，金鉤也是五十。我可會按這次序細看？求你使我記念這些所記的規格，直到十幅幔子相連，這才成了一個帳幕。</p></div>
+              <div class="dfoot">
+                <span class="dmoves">Craft: MM13_detail_before_abstraction, MM07_quiet_understatement, MM09_prayer_within_text_bounds</span>
+                <a class="dlink" href="/#/read/2/36">前往 OIA 釋經詳解 →</a>
+              </div>
+            </article>
+            
+            <article class="dcard" id="p15801" data-cat="structural_warning" data-search="箴言 3:27-35 proverbs 3:27-35 手上的善與耶和華的審判 清醒警戒 秩序、智慧與警戒 一連五個「不可」，都落在手上與鄰舍之間。你手若有行善的力量，不可推辭，就當向那應得的人施行。你那裡若有現成的，不可對鄰舍說：「去吧，明天再來，我必給你。」鄰舍既在你附近安居，你不可設計害他。人未曾加害與你，不可無故與他相爭；不可嫉妒強暴的人，也不可選擇他所行的路。 三十二節才打開「因為」：乖僻人為耶和華所憎惡，正直人為他所親密。憎惡與親密並排，前面的禁令便歸到這兩條不能並立的路上。三十三節把審判寫到家庭與居所：耶和華咒詛惡人的家庭，賜福與義人的居所。三十四節接著說，他譏誚那好譏誚的人，賜恩給謙卑的人；譏誚與賜恩都按經文所寫，落在好譏誚的人與謙卑的人身上。 三十五節才寫到結局：智慧人必承受尊榮；愚昧人高升，也成為羞辱。人即使高升，仍成為羞辱，並沒有改成安穩。尊榮只歸智慧人，沒有分給愚昧人。惡人家庭的咒詛、對好譏誚者的譏誚，都留在經文寫下的位置。警告之後沒有另加回家的步驟，嚴重也沒有被說輕。 我手中若有現成的善，還會對那應得的鄰舍說「明天再來」嗎？耶和華啊，求你使我誠實面對所聽見的：不可推辭行善，不可設計加害，不可無故相爭，不可嫉妒強暴的路；也使我不敢把尊榮說成愚昧人高升之後仍能保住的東西。">
+              <figure class="dphoto"><img src="/devotion/img/d13.jpg" alt="陽光山谷道路" loading="lazy"></figure>
+              <div class="dhead">
+                <div class="dtitle-wrap">
+                  <span class="dnum">#13</span>
+                  <a class="dref" href="/#/read/20/3">箴言 3:27-35</a>
+                  <span class="dcat">秩序、智慧與警戒</span>
+                </div>
+                <div class="dbadges">
+                  <span class="dbadge arch">清醒警戒</span>
+                  <span class="dbadge ok">T1–T4 PASS</span>
+                  <span class="dbadge">498 字</span>
+                </div>
+              </div>
+              <h2 class="dtitle">手上的善與耶和華的審判</h2>
+              <details class="vtoggle">
+                <summary><span class="chev">▸</span> 展開經文原文（箴言 3:27-35）</summary>
+                <div class="vtext"><p class='vln'><sup class='vnum'>27</sup>你 手 若 有 行善 的 力量 ， 不可 推辭 ， 就當 向 那 應得 的 人 施行 。</p><p class='vln'><sup class='vnum'>28</sup>你 那裡 若 有 現成 的 ， 不可 對 鄰舍 說 ： 去吧 ， 明天 再 來 ， 我 必 給 你 。</p><p class='vln'><sup class='vnum'>29</sup>你 的 鄰舍 既 在 你 附近 安 居 ， 你 不可 設計 害 他 。</p><p class='vln'><sup class='vnum'>30</sup>人 未曾 加 害 與 你 ， 不可 無故 與 他 相爭 。</p><p class='vln'><sup class='vnum'>31</sup>不可 嫉妒 強暴 的 人 ， 也 不可 選擇 他 所行 的 路 。</p><p class='vln'><sup class='vnum'>32</sup>因為 ， 乖僻 人 為 耶和華 所 憎惡 ； 正直 人 為 他 所 親密 。</p><p class='vln'><sup class='vnum'>33</sup>耶和華 咒詛 惡人 的 家庭 ， 賜福 與 義人 的 居所 。</p><p class='vln'><sup class='vnum'>34</sup>他 譏誚 那 好 譏誚 的 人 ， 賜 恩 給 謙卑 的 人 。</p><p class='vln'><sup class='vnum'>35</sup>智慧 人 必 承受 尊榮 ； 愚昧 人 高升 也 成為 羞辱 。</p></div>
+              </details>
+              <div class="dbody"><p class='dpara'>一連五個「不可」，都落在手上與鄰舍之間。你手若有行善的力量，不可推辭，就當向那應得的人施行。你那裡若有現成的，不可對鄰舍說：「去吧，明天再來，我必給你。」鄰舍既在你附近安居，你不可設計害他。人未曾加害與你，不可無故與他相爭；不可嫉妒強暴的人，也不可選擇他所行的路。</p><p class='dpara'>三十二節才打開「因為」：乖僻人為耶和華所憎惡，正直人為他所親密。憎惡與親密並排，前面的禁令便歸到這兩條不能並立的路上。三十三節把審判寫到家庭與居所：耶和華咒詛惡人的家庭，賜福與義人的居所。三十四節接著說，他譏誚那好譏誚的人，賜恩給謙卑的人；譏誚與賜恩都按經文所寫，落在好譏誚的人與謙卑的人身上。</p><p class='dpara'>三十五節才寫到結局：智慧人必承受尊榮；愚昧人高升，也成為羞辱。人即使高升，仍成為羞辱，並沒有改成安穩。尊榮只歸智慧人，沒有分給愚昧人。惡人家庭的咒詛、對好譏誚者的譏誚，都留在經文寫下的位置。警告之後沒有另加回家的步驟，嚴重也沒有被說輕。</p><p class='dpara prayer'>我手中若有現成的善，還會對那應得的鄰舍說「明天再來」嗎？耶和華啊，求你使我誠實面對所聽見的：不可推辭行善，不可設計加害，不可無故相爭，不可嫉妒強暴的路；也使我不敢把尊榮說成愚昧人高升之後仍能保住的東西。</p></div>
+              <div class="dfoot">
+                <span class="dmoves">Craft: MM14_keep_warning_weight, MM03_follow_text_order, MM08_single_earned_question</span>
+                <a class="dlink" href="/#/read/20/3">前往 OIA 釋經詳解 →</a>
+              </div>
+            </article>
+            
+            <article class="dcard" id="p16110" data-cat="structural_warning" data-search="以賽亞書 1:1-6 isaiah 1:1-6 盟約的控訴與未癒合的身子 清醒警戒 秩序、智慧與警戒 當烏西雅、約坦、亞哈斯、希西家作猶大王的時候，亞摩斯的兒子以賽亞得默示，論到猶大和耶路撒冷。天哪，要聽；地啊，側耳而聽。耶和華說：我養育兒女，將他們養大，他們竟悖逆我。牛認識主人，驢認識主人的槽；以色列卻不認識，我的民卻不留意。悖逆落在被養大的兒女身上，認識卻停在牛與驢那一邊。 嗐！犯罪的國民，擔著罪孽的百姓；行惡的種類，敗壞的兒女！他們離棄耶和華，藐視以色列的聖者，與他生疏，往後退步。離棄、藐視、生疏、退步，是這段所陳明的緣故。你們為甚麼屢次悖逆，還要受責打嗎？你們已經滿頭疼痛，全心發昏。病徵由頭與心開展，從腳掌到頭頂沒有一處完全的，盡是傷口、青腫，與新打的傷痕，傷口尚新，責打並未停在舊日。 都沒有收口，沒有纏裹，也沒有用膏滋潤。從腳掌到頭頂，傷口、青腫與新打的傷痕都敞著，沒有收口的人，也沒有膏。你們為甚麼屢次悖逆，還要受責打嗎？問句停在那裡，責打與悖逆並立，沒有寫下歸回，也沒有把傷口說成已經纏裹。天與地聽見的，仍是未癒的身子。 你們為甚麼屢次悖逆，身上已滿頭疼痛、全心發昏，從腳掌到頭頂沒有一處完全，卻仍要再受責打嗎？求耶和華使我誠實承認剛剛所聽見的這話：兒女悖逆，民不認識主人的槽，傷口沒有收口，沒有纏裹，也沒有用膏滋潤。">
+              <figure class="dphoto"><img src="/devotion/img/d14.jpg" alt="猶大曠野乾地" loading="lazy"></figure>
+              <div class="dhead">
+                <div class="dtitle-wrap">
+                  <span class="dnum">#14</span>
+                  <a class="dref" href="/#/read/23/1">以賽亞書 1:1-6</a>
+                  <span class="dcat">秩序、智慧與警戒</span>
+                </div>
+                <div class="dbadges">
+                  <span class="dbadge arch">清醒警戒</span>
+                  <span class="dbadge ok">T1–T4 PASS</span>
+                  <span class="dbadge">517 字</span>
+                </div>
+              </div>
+              <h2 class="dtitle">盟約的控訴與未癒合的身子</h2>
+              <details class="vtoggle">
+                <summary><span class="chev">▸</span> 展開經文原文（以賽亞書 1:1-6）</summary>
+                <div class="vtext"><p class='vln'><sup class='vnum'>1</sup>當 烏西雅 、 約坦 、 亞哈斯 、 希西家 作 猶大 王 的 時候 ， 亞摩斯 的 兒子 以賽亞 得 默示 ， 論到 猶大 和 耶路撒冷 。</p><p class='vln'><sup class='vnum'>2</sup>天 哪 ， 要 聽 ！ 地 啊 ， 側耳 而 聽 ！ 因為 耶和華 說 ： 我 養育 兒女 ， 將 他們 養大 ， 他們 竟 悖逆 我 。</p><p class='vln'><sup class='vnum'>3</sup>牛 認識 主人 ， 驢 認識 主人 的 槽 ， 以色列 卻 不 認識 ； 我 的 民 卻 不 留意 。</p><p class='vln'><sup class='vnum'>4</sup>嗐 ！ 犯罪 的 國民 ， 擔著 罪孽 的 百姓 ； 行惡 的 種類 ， 敗壞 的 兒女 ！ 他們 離棄 耶和華 ， 藐視 以色列 的 聖者 ， 與他 生疏 ， 往後 退步 。</p><p class='vln'><sup class='vnum'>5</sup>你們 為 甚麼 屢次 悖逆 ， 還要 受責打 嗎 ？ 你們 已經 滿 頭 疼痛 ， 全 心 發昏 。</p><p class='vln'><sup class='vnum'>6</sup>從腳 掌 到 頭頂 ， 沒有 一處 完全 的 ， 盡是 傷口 、 青腫 ， 與新 打 的 傷痕 ， 都 沒有 收口 ， 沒有 纏裹 ， 也 沒有 用 膏 滋潤 。</p></div>
+              </details>
+              <div class="dbody"><p class='dpara'>當烏西雅、約坦、亞哈斯、希西家作猶大王的時候，亞摩斯的兒子以賽亞得默示，論到猶大和耶路撒冷。天哪，要聽；地啊，側耳而聽。耶和華說：我養育兒女，將他們養大，他們竟悖逆我。牛認識主人，驢認識主人的槽；以色列卻不認識，我的民卻不留意。悖逆落在被養大的兒女身上，認識卻停在牛與驢那一邊。</p><p class='dpara'>嗐！犯罪的國民，擔著罪孽的百姓；行惡的種類，敗壞的兒女！他們離棄耶和華，藐視以色列的聖者，與他生疏，往後退步。離棄、藐視、生疏、退步，是這段所陳明的緣故。你們為甚麼屢次悖逆，還要受責打嗎？你們已經滿頭疼痛，全心發昏。病徵由頭與心開展，從腳掌到頭頂沒有一處完全的，盡是傷口、青腫，與新打的傷痕，傷口尚新，責打並未停在舊日。</p><p class='dpara'>都沒有收口，沒有纏裹，也沒有用膏滋潤。從腳掌到頭頂，傷口、青腫與新打的傷痕都敞著，沒有收口的人，也沒有膏。你們為甚麼屢次悖逆，還要受責打嗎？問句停在那裡，責打與悖逆並立，沒有寫下歸回，也沒有把傷口說成已經纏裹。天與地聽見的，仍是未癒的身子。</p><p class='dpara prayer'>你們為甚麼屢次悖逆，身上已滿頭疼痛、全心發昏，從腳掌到頭頂沒有一處完全，卻仍要再受責打嗎？求耶和華使我誠實承認剛剛所聽見的這話：兒女悖逆，民不認識主人的槽，傷口沒有收口，沒有纏裹，也沒有用膏滋潤。</p></div>
+              <div class="dfoot">
+                <span class="dmoves">Craft: MM14_keep_warning_weight, MM03_follow_text_order, MM08_single_earned_question</span>
+                <a class="dlink" href="/#/read/23/1">前往 OIA 釋經詳解 →</a>
+              </div>
+            </article>
+            
+            <article class="dcard" id="p18278" data-cat="structural_warning" data-search="雅各書 3:1-12 james 3:1-12 舌頭所帶的更重判斷 清醒警戒 秩序、智慧與警戒 我的弟兄們，不要多人作師傅，因為曉得我們要受更重的判斷。我們在許多事上都有過失；若有人在話語上沒有過失，他就是完全人，也能勒住自己的全身。嚼環放在馬嘴裡，便能調動牠的全身；船雖甚大，被大風催逼，小小的舵卻隨掌舵的意思轉動。舌頭在百體裡也是最小的，卻能說大話。看哪，最小的火能點著最大的樹林。 這樣，舌頭就是火。在我們百體中，舌頭是個罪惡的世界，能污穢全身，也能把生命的輪子點起來，並且是從地獄裡點著的。走獸、飛禽、昆蟲、水族，本來都可以制伏，也已經被人制伏了；惟獨舌頭沒有人能制伏，是不止息的惡物，滿了害死人的毒氣。同一條舌頭，頌讚那為主、為父的，又咒詛照著神形像被造的人，頌讚和咒詛從一個口裡出來。 我的弟兄們，這是不應當的！泉源從一個眼裡能發出甜苦兩樣的水嗎？無花果樹能生橄欖嗎？葡萄樹能結無花果嗎？鹹水裡也不能發出甜水來。一個口裡若同時出來頌讚和咒詛，這些問句已把它放在甜苦混出、樹木亂結的那一邊。惟獨舌頭沒有人能制伏，這句仍立在問句旁邊。 同一個口既頌讚那為主、為父的，又咒詛照著神形像被造的人，我還能稱這事為應當的嗎？我的主啊，求你使我誠實面對所聽見的：作師傅要受更重的判斷，舌頭是火，是不止息的惡物，滿了害死人的毒氣。甜苦兩樣不能並出。">
+              <figure class="dphoto"><img src="/devotion/img/d15.jpg" alt="航行於金霧中的帆船" loading="lazy"></figure>
+              <div class="dhead">
+                <div class="dtitle-wrap">
+                  <span class="dnum">#15</span>
+                  <a class="dref" href="/#/read/59/3">雅各書 3:1-12</a>
+                  <span class="dcat">秩序、智慧與警戒</span>
+                </div>
+                <div class="dbadges">
+                  <span class="dbadge arch">清醒警戒</span>
+                  <span class="dbadge ok">T1–T4 PASS</span>
+                  <span class="dbadge">521 字</span>
+                </div>
+              </div>
+              <h2 class="dtitle">舌頭所帶的更重判斷</h2>
+              <details class="vtoggle">
+                <summary><span class="chev">▸</span> 展開經文原文（雅各書 3:1-12）</summary>
+                <div class="vtext"><p class='vln'><sup class='vnum'>1</sup>我的 弟兄們 ， 不 要 多人 作 師傅 ， 因為 曉得 我們 要 受 更重 的 判斷 。</p><p class='vln'><sup class='vnum'>2</sup>原 來 我們 在 許多 事 上 都 有 過 失 ； 若 有 人 在 話語 上 沒有 過 失 ， 他 就 是 完全 人 ， 也 能 勒住 自己 的 全 身 。</p><p class='vln'><sup class='vnum'>3</sup>我們 若 把 嚼環 放 在 馬 嘴 裡 ， 叫 牠 順服 ， 就 能 調動 牠 的 全 身 。</p><p class='vln'><sup class='vnum'>4</sup>看哪 ， 船隻 雖然 甚大 ， 又 被 大 風 催逼 ， 只用 小小 的 舵 ， 就 隨 著 掌舵 的 意思 轉動 。</p><p class='vln'><sup class='vnum'>5</sup>這樣 ， 舌頭 在 百體 裡 也 是 最小 的 ， 卻 能 說 大話 。 看哪 ， 最小 的 火 能 點著 最大 的 樹林 。</p><p class='vln'><sup class='vnum'>6</sup>舌頭 就 是 火 ， 在 我們 百體 中 ， 舌頭 是 個 罪惡 的 世界 ， 能 污穢 全 身 ， 也 能 把 生命 的 輪子 點 起來 ， 並且 是 從 地獄 裡 點著 的 。</p><p class='vln'><sup class='vnum'>7</sup>各 類 的 走獸 、 飛禽 、 昆蟲 、 水族 ， 本來 都 可以 制伏 ， 也 已經 被 人 制伏 了 ；</p><p class='vln'><sup class='vnum'>8</sup>惟獨 舌頭 沒有 人 能 制伏 ， 是 不止 息 的 惡物 ， 滿了 害死 人 的 毒氣 。</p><p class='vln'><sup class='vnum'>9</sup>我們 用 舌頭 頌讚 那 為 主 、 為 父 的 ， 又 用 舌頭 咒詛 那 照著 　 神 形像 被 造 的 人 。</p><p class='vln'><sup class='vnum'>10</sup>頌讚 和 咒詛 從 一個 口 裡 出來 ！ 我 的 弟兄們 ， 這 是 不 應當 的 ！</p><p class='vln'><sup class='vnum'>11</sup>泉源 從 一個 眼 裡 能 發出 甜 苦 兩樣 的 水 嗎 ？</p><p class='vln'><sup class='vnum'>12</sup>我 的 弟兄們 ， 無花果樹 能 生 橄欖 嗎 ？ 葡萄樹 能結 無花果 嗎 ？ 鹹水 裡 也 不能 發出 甜水 來 。</p></div>
+              </details>
+              <div class="dbody"><p class='dpara'>我的弟兄們，不要多人作師傅，因為曉得我們要受更重的判斷。我們在許多事上都有過失；若有人在話語上沒有過失，他就是完全人，也能勒住自己的全身。嚼環放在馬嘴裡，便能調動牠的全身；船雖甚大，被大風催逼，小小的舵卻隨掌舵的意思轉動。舌頭在百體裡也是最小的，卻能說大話。看哪，最小的火能點著最大的樹林。</p><p class='dpara'>這樣，舌頭就是火。在我們百體中，舌頭是個罪惡的世界，能污穢全身，也能把生命的輪子點起來，並且是從地獄裡點著的。走獸、飛禽、昆蟲、水族，本來都可以制伏，也已經被人制伏了；惟獨舌頭沒有人能制伏，是不止息的惡物，滿了害死人的毒氣。同一條舌頭，頌讚那為主、為父的，又咒詛照著神形像被造的人，頌讚和咒詛從一個口裡出來。</p><p class='dpara'>我的弟兄們，這是不應當的！泉源從一個眼裡能發出甜苦兩樣的水嗎？無花果樹能生橄欖嗎？葡萄樹能結無花果嗎？鹹水裡也不能發出甜水來。一個口裡若同時出來頌讚和咒詛，這些問句已把它放在甜苦混出、樹木亂結的那一邊。惟獨舌頭沒有人能制伏，這句仍立在問句旁邊。</p><p class='dpara prayer'>同一個口既頌讚那為主、為父的，又咒詛照著神形像被造的人，我還能稱這事為應當的嗎？我的主啊，求你使我誠實面對所聽見的：作師傅要受更重的判斷，舌頭是火，是不止息的惡物，滿了害死人的毒氣。甜苦兩樣不能並出。</p></div>
+              <div class="dfoot">
+                <span class="dmoves">Craft: MM14_keep_warning_weight, MM03_follow_text_order, MM08_single_earned_question</span>
+                <a class="dlink" href="/#/read/59/3">前往 OIA 釋經詳解 →</a>
+              </div>
+            </article>
+            
+  </div>
+    <div class="empty" id="emptyBox" style="display:none">找不到符合條件的靈修。</div>
+  </section>
+
+  <section class="dev-menu-box" aria-label="靈修文章分頁選單">
+    <div class="dev-pager" id="devPager"></div>
+    <div class="dev-filter-bar">
+      <div class="controls">
+    <div class="pills" id="catPills">
+      <button class="pill on" data-cat="all">全部 15 篇</button>
+      <button class="pill" data-cat="love_mercy">慈愛與恩約</button>
+      <button class="pill" data-cat="human_struggle">人間掙扎與實況</button>
+      <button class="pill" data-cat="structural_warning">秩序、智慧與警戒</button>
+    </div>
+    <input class="search-in" id="qIn" type="search" placeholder="篩選 15 篇靈修（書卷、標題）…">
+  </div>
+    </div>
+  </section>
+
+  <!-- P164_SOAP_START -->
+  <section id="bibSoapCard" style="background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px 18px;margin-bottom:16px">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+      <div style="font-weight:800;font-size:15px">✍️ 今日靈修短記 / SOAP 默想</div>
+      <span id="bibSoapStatus" style="font-size:12px;color:var(--mut)">本地即時保存・免登入可用</span>
+    </div>
+    <textarea id="bibSoapIn" rows="3" placeholder="寫低今日最觸動你嘅一句經文、領受或祈禱…" style="width:100%;padding:10px 12px;border-radius:11px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-family:inherit;font-size:14px;resize:vertical;outline:none"></textarea>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:9px">
+      <button type="button" id="bibSoapSave" style="padding:7px 14px;border-radius:10px;border:none;background:var(--pri);color:#fff;font-weight:700;font-size:13px;cursor:pointer">💾 儲存今日筆記</button>
+      <div style="display:flex;gap:8px;align-items:center">
+        <a href="/me/" style="font-size:12.5px;color:var(--pri);font-weight:700;text-decoration:none">查看全部筆記 →</a>
+        <button type="button" onclick="window.BibleomeShell&&window.BibleomeShell.openAccountDrawer()" style="padding:5px 10px;border-radius:9px;border:1px solid var(--bd);background:var(--bg2);color:var(--tx);font-size:12px;font-weight:700;cursor:pointer">☁️ 跨裝置同步</button>
+      </div>
+    </div>
+  </section>
+  <script>
+  (function(){
+    var d = new Date();
+    var today = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    var key = 'soap:' + today;
+    var inp = document.getElementById('bibSoapIn');
+    var st = document.getElementById('bibSoapStatus');
+    function loadNote(){
+      if (!window.BibleomeAuth) return;
+      var list = window.BibleomeAuth.getLocalNotes() || [];
+      var hit = list.find(function(x){ return x.client_key === key && !x.deleted; });
+      if (hit && hit.content) { inp.value = hit.content; st.textContent = '已載入今日筆記 (' + today + ')'; }
+    }
+    window.addEventListener('DOMContentLoaded', loadNote);
+    document.getElementById('bibSoapSave').addEventListener('click', function(){
+      var val = (inp.value || '').trim();
+      if (!val) { st.textContent = '請先輸入內容'; return; }
+      if (window.BibleomeAuth) {
+        window.BibleomeAuth.saveLocalNote(key, val, { title: '今日靈修 SOAP · ' + today, kind: 'soap', url: '/devotion/' });
+        st.textContent = '✅ 已儲存至本機 (' + today + ')';
+        window.BibleomeAuth.syncNow().then(function(){ st.textContent = '✅ 已儲存並同步至雲端'; }).catch(function(){});
+      }
+    });
+  })();
+  </script>
+  <!-- P164_SOAP_END -->
+  <!-- P163_HUB_START -->
+  <section id="pastoralHub" class="phub" aria-label="牧養靈修探索工具">
+
+    <article class="pcard p-plan" id="cardPlan365">
+      <div class="pcard-head">
+        <div>
+          <h2 class="pcard-title">📅 今日 365 日節期靈修</h2>
+          <p class="pcard-sub">按香港教會 12 個月節期與靈修節奏排定之全年 365 日零重複讀經計畫（接駁即時 API）</p>
+        </div>
+        <div class="plan-nav">
+          <button type="button" class="pbtn sm" id="planPrev">← 前一日</button>
+          <button type="button" class="pbtn sm" id="planToday">今日</button>
+          <button type="button" class="pbtn sm" id="planNext">下一日 →</button>
+          <button type="button" class="pbtn sm" id="planMonthToggle">📆 全年 12 月總覽 ▼</button>
+        </div>
+      </div>
+      <div id="planBody"><div class="pstate">載入今日節期靈修中…</div></div>
+      <div id="planMonthWrap" class="plan-month-wrap" style="display:none">
+        <div id="planMonths" class="plan-months"></div>
+        <div id="planMonthGrid" class="plan-month-grid"></div>
+      </div>
+    </article>
+
+    <article class="pcard p-struggle" id="cardStruggles">
+      <div class="pcard-head">
+        <div>
+          <h2 class="pcard-title">🕊️ 按心情／處境搵經文</h2>
+          <p class="pcard-sub" id="struggleCaption">30 類香港現代生命處境 × 360 條實證牧養經文配對 × 4 分鐘查經片</p>
+        </div>
+        <span class="pbadge pri">30 類處境 · 360 配對</span>
+      </div>
+      <div id="emoBar" class="emo-bar" aria-label="按心情篩選"></div>
+      <div id="slugBar" class="slug-bar" aria-label="選擇現代處境"></div>
+      <div id="struggleResults"><div class="pstate">載入處境經文中…</div></div>
+    </article>
+
+    <article class="pcard p-links" id="cardLinks">
+      <div class="pcard-head">
+        <div>
+          <h2 class="pcard-title">🕊️ 牧養共鳴經文</h2>
+          <p class="pcard-sub" id="linksCaption">活人版 TSK：從 3,621 篇香港靈修共讀統計抽出之強關聯經文（含跨舊新約呼應）</p>
+        </div>
+        <span class="pbadge pro">402 條牧養共讀邊 · 獨立零污染層</span>
+      </div>
+      <div class="links-ctrl">
+        <select id="pBookSel" class="pselect" aria-label="選擇書卷"></select>
+        <select id="pChSel" class="pselect" aria-label="選擇章數"></select>
+      </div>
+      <div id="hotLinkChips" class="hot-chips"></div>
+      <div id="linksResults"><div class="pstate">查詢牧養共鳴經文中…</div></div>
+      <div class="pnote">
+        <span>🛡️ 零污染隔離聲明：此處共鳴關聯源自當代香港靈修共讀統計（獨立表 <code>pastoral_cooccurrence</code>），與 Bibleome 原有 34.5 萬條學術 TSK 交叉引用嚴格分開，亦不保留任何靈修原文。</span>
+      </div>
+    </article>
+
+  </section>
+
+  <section class="hero">
+    <h1>🕊️ 紮根 OIA 釋經的每日靈修</h1>
+    <p>每篇靈修均由 Bibleome 已驗證之 OIA v10 釋經燃料，經 <b>lamellar-pack-tacit v1.1</b>（原生 N 語言無內容滲透隱性知識甲）轉譯成平實溫潤的牧養散文：不強塞外來神學、不套企業清單、不說教、每篇均經四道確定性硬檢（T1–T4）與 180 萬組 12-gram 零明文防抄襲鎖。</p>
+    <div class="method-strip">
+        <span class="mchip ok">15 篇跨文體精選 · 橫跨 12 卷書</span>
+        <span class="mchip pri">無內容滲透隱性甲 v1.1（中文盲測 10/10 全勝）</span>
+        <span class="mchip gold">T1–T4 四道確定性硬檢 · 0 撞句／0 AI 腔</span>
+        </div>
+    <!-- P163_JUMP_START -->
+    <div class="phub-jump">
+      <a href="#cardPlan365">📅 今日 365 日節期靈修</a>
+      <a href="#cardStruggles">🕊️ 按心情／處境搵經文</a>
+      <a href="#cardLinks">🕊️ 牧養共鳴經文</a>
+      <a href="#devEssaySec">📖 15 篇 OIA 靈修散文</a>
+    </div>
+    <!-- P163_JUMP_END -->
+  </section>
+</main>
+
+<script>
+function toggleTheme(){
+  var isLight = document.documentElement.classList.toggle("light");
+  localStorage.setItem("bib_theme", isLight ? "light" : "dark");
+}
+(function(){
+  var curCat = "all";
+  var curPage = 1;
+  var qIn = document.getElementById("qIn");
+  var listEl = document.getElementById("devList");
+  var cards = Array.from(listEl.querySelectorAll(".dcard"));
+  var empty = document.getElementById("emptyBox");
+  var pagerEl = document.getElementById("devPager");
+
+  function renderPager(totalPages, filtered){
+    if (!pagerEl) return;
+    if (filtered.length === 0) { pagerEl.style.display = "none"; return; }
+    pagerEl.style.display = "flex";
+    var info = `第 ${curPage} / ${totalPages} 篇`;
+    var navHtml =
+      '<div class="dev-pager-top">' +
+        '<span class="dev-pinfo">📖 ' + info + '</span>' +
+        '<div class="dev-nav-pair">' +
+          '<button type="button" class="dpbtn" data-p="' + (curPage - 1) + '"' + (curPage <= 1 ? ' disabled' : '') + '>← 上一篇</button>' +
+          '<button type="button" class="dpbtn" data-p="' + (curPage + 1) + '"' + (curPage >= totalPages ? ' disabled' : '') + '>下一篇 →</button>' +
+        '</div>' +
+      '</div>';
+    var numsHtml = '<div class="dev-pnums">';
+    for (var p = 1; p <= totalPages; p++) {
+      numsHtml += '<button type="button" class="dpbtn' + (p === curPage ? ' on' : '') + '" data-p="' + p + '">' + p + '</button>';
+    }
+    numsHtml += '</div>';
+    pagerEl.innerHTML = navHtml + (totalPages > 1 ? numsHtml : '');
+  }
+
+  function applyFilter(scrollTop){
+    var q = (qIn.value || "").trim().toLowerCase();
+    var filtered = cards.filter(function(c){
+      var okCat = curCat === "all" || c.dataset.cat === curCat;
+      var okQ = !q || (c.dataset.search || "").toLowerCase().indexOf(q) !== -1;
+      return okCat && okQ;
+    });
+    var totalPages = Math.max(1, filtered.length);
+    if (curPage > totalPages) curPage = totalPages;
+    if (curPage < 1) curPage = 1;
+
+    var activeCard = filtered.length ? filtered[curPage - 1] : null;
+    cards.forEach(function(c){
+      c.style.display = (c === activeCard) ? "" : "none";
+    });
+    if (activeCard) {
+      var im = activeCard.querySelector(".dphoto img");
+      if (im && im.loading === "lazy") im.loading = "eager";
+    }
+    empty.style.display = filtered.length === 0 ? "" : "none";
+    renderPager(totalPages, filtered);
+
+    if (scrollTop) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }
+
+  if (pagerEl) {
+    pagerEl.addEventListener("click", function(e){
+      var btn = e.target.closest(".dpbtn");
+      if (!btn || btn.disabled) return;
+      var np = parseInt(btn.dataset.p, 10);
+      if (!isNaN(np) && np !== curPage) {
+        curPage = np;
+        applyFilter(true);
+      }
+    });
+  }
+
+  document.getElementById("catPills").addEventListener("click", function(e){
+    var btn = e.target.closest(".pill");
+    if (!btn) return;
+    curCat = btn.dataset.cat;
+    curPage = 1;
+    document.querySelectorAll("#catPills .pill").forEach(function(b){ b.classList.toggle("on", b === btn); });
+    applyFilter(false);
+  });
+  qIn.addEventListener("input", function(){ curPage = 1; applyFilter(false); });
+  applyFilter(false);
+})();
+</script>
+<script src="/app/auth-sync.js?v=20261208d" defer></script><script src="/app/app-shell.js?v=20261214u9" defer></script><script src="/devotion/pastoral-hub.js?v=20261209a" defer></script></body>
+</html>

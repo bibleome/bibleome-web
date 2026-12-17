@@ -1,0 +1,1263 @@
+<!DOCTYPE html><html lang="zh-Hant-HK"><head>
+<!-- lang 屬性要跟站——影響字型揀選、斷行、螢幕閱讀器。i18n.js 未載到就已經要啱，
+     所以喺呢度用一段極短嘅 inline script 搞掂（同 theme 嗰段一樣嘅做法）。 -->
+<script>if(/(^|\.)bibleome\.com$/.test(location.hostname)&&!/^zh\./.test(location.hostname)
+  ||new URLSearchParams(location.search).get("lang")==="en")
+  document.documentElement.lang="en";</script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bibleome</title><link rel="alternate" hreflang="en" href="https://bibleome.com/"><link rel="alternate" hreflang="zh-Hant" href="https://zh.bibleome.com/"><link rel="alternate" hreflang="x-default" href="https://bibleome.com/"><link rel="icon" href="/favicon-light.svg" type="image/svg+xml" media="(prefers-color-scheme: light)"><link rel="icon" href="/favicon-dark.svg" type="image/svg+xml" media="(prefers-color-scheme: dark)"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/logo.png"><link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#0f1218"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="stylesheet" href="/app/app-shell.css?v=20261215d"><meta property="og:image" content="https://bibleome.com/logo.png"><link rel="stylesheet" href="/app/style.css?v=20261215c">
+<script>(function(){var t=localStorage.getItem("bib_theme")||"auto";var d=t==="dark"||(t==="auto"&&!matchMedia("(prefers-color-scheme: light)").matches);if(!d)document.documentElement.classList.add("light");})();</script>
+<style>
+/* ── 單頁 shell（UI-6a）：Omnibox + Lens + Canvas + Panel ── */
+.shellbar{position:sticky;top:0;z-index:60;background:var(--bgt);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);padding:9px 0}
+.shellbar .wrap{display:flex;gap:10px;align-items:center}
+.sbrand{display:inline-flex;align-items:center;gap:7px;font-weight:850;font-size:17px;color:var(--ink);text-decoration:none;white-space:nowrap;cursor:pointer}
+.sbrand img{width:26px;height:26px;border-radius:6px;flex:none;display:block}
+.sbrand .logo-l{display:none}
+html.light .sbrand .logo-d{display:none}
+html.light .sbrand .logo-l{display:block}
+.sbrand span{color:var(--accent)}
+.ombox{flex:1;position:relative;min-width:0}
+#omni{width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:999px;
+  color:var(--ink);padding:9px 15px;font-size:15px;outline:none}
+#omni:focus{border-color:var(--accent)}
+#omnisug{position:absolute;left:0;right:0;top:44px;background:var(--pop);border:1px solid var(--line);
+  border-radius:12px;box-shadow:0 10px 34px var(--shadow);z-index:80;display:none;overflow:hidden;max-height:60vh;overflow-y:auto}
+.sug{padding:9px 14px;cursor:pointer;font-size:14px;display:flex;gap:9px;align-items:center}
+.sug:hover,.sug.on{background:var(--bg2)}
+.sug .k,.item>.k{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:6px;
+  padding:0 6px;white-space:nowrap;margin-right:6px}
+/* ［語義］同［字面］要一眼分得出——唔係同一種證據 */
+.k.ksem{color:var(--ai);border-color:var(--ai)}
+.k.kori{color:var(--accent2);border-color:var(--accent2)}
+.k.ktop{color:var(--warn);border-color:var(--warn)}
+.sug.sem{background:rgba(164,121,226,.05)}
+.lensbar{display:flex;gap:6px;padding:8px 0;flex-wrap:wrap}
+.lens{padding:6px 13px;border-radius:999px;border:1px solid var(--line);background:var(--bg2);
+  color:var(--muted);cursor:pointer;font-size:13.5px;font-weight:700;user-select:none;white-space:nowrap}
+.lens.on{border-color:var(--accent);color:var(--accent);background:rgba(91,140,255,.10)}
+.lens.soon{opacity:.5}
+#canvas{min-height:50vh}
+/* 浮動方塊（2026-08-11 用戶要求）：三粒掣（迴響／常被引用／查經材料）統一入呢度。
+   手機唔再係近全屏 bottom sheet——改做貼底嘅**浮動卡**，高度約 42vh，
+   讀緊嘅經文仍然見到上半屏，唔會被遮晒。撳頂部可以拉大／縮細。 */
+#pstack{position:fixed;z-index:100;background:var(--pop);border:1px solid var(--line);
+  display:flex;flex-direction:column;box-shadow:0 12px 44px var(--shadow);
+  transition:transform .22s ease,height .22s ease}
+@media(min-width:1101px){#pstack{top:0;right:0;bottom:0;width:420px;border-radius:0;transform:translateX(102%)}
+  #pstack.up{transform:none}}
+@media(max-width:1100px){
+  #pstack{left:8px;right:8px;bottom:8px;height:42vh;border-radius:16px;transform:translateY(calc(100% + 14px))}
+  #pstack.up{transform:none}
+}
+.phead{display:flex;align-items:center;gap:2px;padding:6px 8px 6px 14px;border-bottom:1px solid var(--line);
+  flex:none;cursor:pointer;user-select:none}
+.phead b{flex:1;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  margin-right:8px}
+/* 「拉大／縮細」同「閂」兩粒掣本來得 9px 距離、又冇任何分界，喺手機一撳就撳錯
+   （2026-08-11 用戶報告）。而家：①每粒獨立 44×40 觸控區（Material／HIG 建議最少 44px）
+   ②中間有一條實線分隔 ③撳落去有回饋，知道自己撳中邊粒。 */
+.phead .x,.phead .bk,.phead .sz{color:var(--muted);cursor:pointer;font-size:19px;user-select:none;
+  display:flex;align-items:center;justify-content:center;width:44px;height:40px;
+  border-radius:10px;flex:none;line-height:1}
+.phead .x:active,.phead .sz:active,.phead .bk:active{background:var(--bg2);color:var(--ink)}
+@media(hover:hover){.phead .x:hover,.phead .sz:hover,.phead .bk:hover{background:var(--bg2);color:var(--ink)}}
+/* 分界線：喺「閂」左邊。閂咗個方塊係唯一唔可以撤銷嘅操作，所以要同其他掣分開嚟睇 */
+.phead .sepx{width:1px;height:22px;background:var(--line);flex:none;margin:0 5px}
+.phead .grip{position:absolute;top:5px;left:50%;transform:translateX(-50%);width:38px;height:4px;
+  border-radius:2px;background:var(--line)}
+@media(min-width:1101px){.phead .grip,.phead .sz,.phead .sepx{display:none}}
+#pbody{padding:12px 14px;overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch}
+/* 零狀態：星圖背景 + 一條輸入框（Google 首頁形態）*/
+#zero{text-align:center;padding:30px 0 10px}
+#zero h1{font-size:clamp(22px,4.4vw,36px);font-weight:850;letter-spacing:-.5px}
+#zneb{width:100%;height:auto;display:block;border-radius:14px;background:#05080e;cursor:pointer}
+.zwrap{position:relative;margin-top:14px}
+.zcap{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:11.5px;color:var(--muted);
+  pointer-events:none;text-shadow:0 1px 6px #000}
+.zchips{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin:14px 0}
+.zchip{padding:6px 13px;border-radius:999px;border:1px solid var(--line);background:var(--bg2);
+  cursor:pointer;font-size:13.5px}
+.zchip:hover{border-color:var(--accent);color:var(--accent)}
+/* 設定選項（由舊 /settings/ 整頁搬入浮動方塊，UI-6c①）*/
+.opts{display:flex;flex-direction:column;gap:9px;margin:12px 0 4px}
+.opt{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:11px;cursor:pointer;
+  border:1px solid var(--line);background:var(--bg2);transition:border-color .12s}
+.opt:hover{border-color:var(--accent)}
+.opt.on{border-color:var(--accent2);background:var(--card)}
+.opt input{accent-color:var(--accent2);width:17px;height:17px;flex:none;cursor:pointer}
+.opt .lb{font-weight:700;font-size:14.5px}
+.opt .ds{font-size:12.5px;color:var(--muted)}
+.swatch{margin-left:auto;display:flex;gap:3px;flex:none}
+.swatch i{width:13px;height:22px;border-radius:3px;border:1px solid var(--line)}
+</style></head><body>
+
+<div class="shellbar"><div class="wrap">
+  <a class="sbrand" onclick="go('#/')"><img class="logo-d" src="/favicon-dark.svg" alt=""><img class="logo-l" src="/favicon-light.svg" alt="">Bible<span>ome</span></a>
+  <div class="ombox">
+    <input id="omni" type="search" enterkeyhint="search" autocomplete="off" placeholder="">
+    <div id="omnisug" class="uni-sug-box"></div>
+  </div>
+  <a class="lens" style="text-decoration:none" href="/docs/" title="Documentation · Guide · Overview · Methodology · Tacit Craft">📄 Docs</a>
+  <a class="lens" style="text-decoration:none" href="https://zh.bibleome.com/" onclick="this.href='https://zh.bibleome.com/'+(location.hash||'')" title="切換至繁體中文版 (zh.bibleome.com)">🌐 繁中</a>
+  <span class="lens" id="quickThemeBtn" onclick="quickToggleTheme()" title="切換深／淺色">🌓</span>
+</div></div>
+
+<div class="wrap">
+  <div class="lensbar" id="lensbar"></div>
+  <div id="canvas"></div>
+</div>
+
+<div id="pstack">
+  <div class="phead" onclick="panelToggleSize(event)"><span class="grip"></span>
+    <span class="bk" id="pback" onclick="event.stopPropagation();panelBack()" style="display:none">‹</span>
+    <b id="ptitle">上下文</b>
+    <span class="sz" id="psize" title="拉大／縮細">⌃</span>
+    <span class="sepx"></span>
+    <span class="x" title="閂" onclick="event.stopPropagation();panelClose()">✕</span></div>
+  <div id="pbody"></div>
+</div>
+
+<!-- i18n 一定要喺所有 view 之前載：T() 喺 module 頂層嘅 const 就會用到 -->
+<script src="/app/i18n.js?v=1787267769"></script>
+<script src="/app/msgs-en.js?v=20261216m3"></script>
+<script src="/app/common.js?v=20261216m2"></script>
+<script src="/app/view-read.js?v=20261216m3"></script>
+<script src="/app/view-group.js?v=20261214c"></script>
+<script src="/app/view-topic.js?v=1787267769"></script>
+<script src="/app/unified-search.js?v=20261215e"></script>
+<script>
+// ════════ UI-6a：App Shell ════════
+// 設計：Omnibox（一條輸入食晒所有意圖）+ Lens（同一段經文四個鏡頭）+ Canvas + Panel stack。
+// 「頁」降級做「鏡頭」——內容行先，功能跟後；換鏡頭唔會跌狀態。
+// 舊 /read/ /group/ /topic/ 照樣行得（UI-6c 先落 redirect），所以呢個 shell 上線係加嘢唔係拆嘢。
+let BKS=[], LENS='read';
+// 書卷顯示名（shell 版）。同 view-read 嘅 bkName 同一件事，但 shell 唔 import module，
+// 所以呢度要有一份——**唯一**一份，其他地方一律叫佢，唔好再喺 template 度寫 .zh。
+function shBk(b){ if(!b) return ''; return (LANG==='en')?(b.en||b.zh):(b.zh||b.en); }
+
+// ── Panel stack：read 用側欄、group 用 modal，本質同一樣嘢，統一做可 push/pop 嘅 stack ──
+const PS=[];
+function panelPush(html,title){
+  PS.push({html,title:title||'上下文'});
+  renderPanel();
+}
+function renderPanel(){
+  const t=PS[PS.length-1]; if(!t) return;
+  $('#ptitle').textContent=t.title;
+  $('#pbody').innerHTML=t.html;
+  $('#pbody').scrollTop=0;
+  $('#pback').style.display=PS.length>1?'block':'none';
+  $('#pstack').classList.add('up');   // 刻意唔鎖背景捲動：浮動方塊要同經文一齊睇
+}
+function panelBack(){ PS.pop(); PS.length?renderPanel():panelClose(); }
+// 浮動方塊預設細（約 42vh，唔遮住經文）；撳個頭或者箭嘴可以拉大到 86vh。
+// ⚠️ 用 inline style 而唔係 CSS class：實測 `#pstack.tall{height:86vh}` 條規則
+// 喺 CSSOM 揾得到、class 都上咗，但 computed height 冇變（仍然 42vh）。
+// 唔值得為咗查個 CSS 層疊之謎再花時間——inline style 一定贏，行為可預測。
+function panelToggleSize(e){
+  const p=$('#pstack');
+  const tall = p.dataset.tall!=='1';
+  p.dataset.tall = tall?'1':'0';
+  // ⚠️ 唔用 height：實測連 `style.setProperty('height','86vh','important')` 都
+  // 撐唔大個盒（computed 一直停喺 42vh）。改用 top —— 上下都釘死，高度由兩者推導出嚟，
+  // 唔經 height 呢條路，行為即刻正常。
+  if(tall){ p.style.top='64px'; p.style.height='auto'; }
+  else    { p.style.top=''; p.style.height=''; }
+  $('#psize').textContent = tall ? '⌄' : '⌃';
+}
+function panelClose(){ PS.length=0;
+  const p=$('#pstack');
+  p.classList.remove('up'); p.dataset.tall='0'; p.style.height=''; p.style.top='';
+  $('#psize').textContent='⌃'; document.body.style.overflow=''; }
+// view module 嘅 panel 接口：同一個訊號連續開，當替換唔當堆疊
+let PLAST=null;
+function panelSet(html,title){
+  if(PS.length && PLAST===title){ PS[PS.length-1].html=html; renderPanel(); }
+  else { PLAST=title; panelPush(html,title); }
+}
+
+// ── Router：hash 就係狀態，URL 照舊可以分享／bookmark ──
+// #/               零狀態（星圖 + 輸入框）
+// #/read/45/8      讀經（?v= 用 :v 後綴）
+// #/topic?q=聖靈   專題（UI-6b 遷入前先出提示 + 舊頁入口）
+function go(h){ if(location.hash===h) route(); else location.hash=h; }
+addEventListener('hashchange', route);
+// ⚠️ 路由 token：搜尋頁嘅語義／原文段係 await 之後先寫落 DOM，
+// 期間如果轉咗 query，舊嗰個 promise 一樣會揾到新頁面嘅 #semwrap/#ogwrap 然後寫落去——
+// 實測搵完「禱告」再搵「喜樂」，喜樂頁嘅原文段出咗撒下 7:27（禱告嘅結果）。
+// 每次 route 遞增，await 之後對唔上就唔好寫。
+let ROUTE_TOK=0;
+
+async function renderUnifiedSearchBody(targetEl, kw, rtok){
+  const isEn = (LANG==='en');
+  if(!kw){ targetEl.innerHTML='<p class="note">'+(isEn?'Enter a keyword to search across 31,102 verses.':'請輸入關鍵詞以搜尋全經 31,102 節。')+'</p>'; return; }
+  targetEl.innerHTML='<div class="loading">'+(isEn?'Searching…':'搵緊…')+'</div>';
+  let d; try{ d=await api('/search?q='+encodeURIComponent(kw)+'&limit=100'); }
+  catch(e){ targetEl.innerHTML=`<div class="warnbox">${isEn?'Not found: ':'搵唔到：'}${esc(e.message)}</div>`; return; }
+  if(rtok!==ROUTE_TOK) return;
+  const pickTxt = (it) => {
+    const t = it.text || '';
+    return (t && !/[\u4e00-\u9fff]/.test(t)) ? t : (it.plain || t);
+  };
+  const hlSafe = (text, term) => {
+    const s = esc(text || '');
+    const t = (term || '').trim();
+    if(!t) return s;
+    const re = new RegExp(esc(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), isEn ? 'gi' : 'g');
+    return s.replace(re, '<mark class="xhl">$&</mark>');
+  };
+  const litLbl = isEn ? 'Literal' : '字面';
+  const semLbl = isEn ? 'Semantic' : '語義';
+  const oriLbl = isEn ? 'Original' : '原文';
+  const row=(it,kind,extra)=>`<div class="item" style="cursor:pointer"
+      onclick="go('#/read/${it.b}/${it.c}?v=${it.v}')">
+      <span class="k ${kind==='sem'?'ksem':''}">${kind==='lit'?litLbl:semLbl}</span>
+      <span class="ref">${esc(it.ref)}</span>${extra||''}
+      <div class="vtext">${kind==='lit'?hlSafe(pickTxt(it), d.kw || kw)
+          :hlTerms(pickTxt(it), [commonPart(kw, pickTxt(it))])}</div></div>`;
+  const introHtml = isEn
+    ? `<p class="note">Three search tracks at once: <b>[Literal]</b> exact wording (${d.n} verses${d.more?', showing top 100':''}), <b>[Semantic]</b> similar meaning in different words, and <b>[Original]</b> same Hebrew/Greek lemma rendered differently.</p>`
+    : `<p class="note">一次過三種搵法：<b>［字面］</b>精確出現呢串字（${d.n} 節${d.more?'，只列頭 100':''}）、<b>［語義］</b>意思相近但用字唔同、<b>［原文］</b>同一個原文字但和合本改用咗第二個中文詞。</p>`;
+  targetEl.innerHTML=`
+    <div id="kgwrap"></div>
+    ${introHtml}
+    ${(d.items||[]).map(it=>row(it,'lit')).join('')
+      ||(`<p class="note">${isEn?'No literal verse matches — see semantic results below.':'冇經文字面出現呢串字——睇下面語義結果。'}</p>`)}
+    <div id="semwrap"><p class="note" style="margin-top:14px">${isEn?'Computing semantic matches…':'語義搜尋計算緊…'}</p></div>
+    <div id="ogwrap"><p class="note" style="margin-top:14px">${isEn?'Scanning original-language lemmas…':'原文反查計算緊…'}</p></div>`;
+  // 順便查詢聖經地名／人物知識圖譜（非阻塞）
+  if(kw.length>=2 && kw.length<=24){
+    fetch(`/api/kg/search?q=${encodeURIComponent(kw)}&limit=4&lang=${encodeURIComponent(isEn?'en':'zh-HK')}`)
+      .then(r=>r.ok?r.json():null).then(kg=>{
+        if(rtok!==ROUTE_TOK || !kg || !(kg.items||[]).length) return;
+        const kwEl=$('#kgwrap'); if(!kwEl) return;
+        const kgRaw = kg.items.filter(x=>x.kind==='place'||x.kind==='person');
+        const kl = kw.toLowerCase();
+        const topP = kgRaw.find(x=>((isEn?(x.name_en||x.name):(x.name_zh||x.name))||'').toLowerCase()===kl && (x.mention_count||0)>=30);
+        const cards = kgRaw.filter(x=>{
+          if(!topP || x.node_id===topP.node_id) return true;
+          const cnt=x.mention_count||0;
+          const nm=((isEn?(x.name_en||x.name):(x.name_zh||x.name))||'').toLowerCase();
+          if(!nm.includes(kl)) return false;
+          if(nm===kl && cnt<Math.max(10, topP.mention_count*0.05)) return false;
+          if(cnt<=5 && topP.mention_count>=50) return false;
+          return true;
+        }).slice(0,4).map(it=>{
+          const isP = it.kind==='place';
+          const nm = isEn?(it.name_en||it.name):(it.name_zh||it.name);
+          const url = isP ? `/map/?place=${encodeURIComponent(it.node_id)}&q=${encodeURIComponent(nm)}`
+                          : `/character/?id=${encodeURIComponent(it.node_id)}`;
+          return `<a class="ux-chip" style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px" href="${url}"><span>${isP?'🗺️':'👤'}</span><b>${esc(nm)}</b><span style="opacity:.72;font-weight:600">${isP?(isEn?'Map':'地圖'):(isEn?'Profile':'人物')} · ${it.mention_count||0}</span></a>`;
+        }).join('');
+        if(cards) kwEl.innerHTML=`<div class="ux-pill-row" style="margin:0 0 12px">${cards}</div>`;
+      }).catch(()=>{});
+  }
+  const seen=new Set((d.items||[]).map(it=>it.b+'-'+it.c+'-'+it.v));
+  let sm; try{ sm=await api('/search/semantic?q='+encodeURIComponent(kw)+'&limit=25&nolit=1'); }
+  catch(e){ sm=null; }
+  if(rtok!==ROUTE_TOK) return;
+  const semEl=$('#semwrap');
+  if(semEl){
+    if(!sm) semEl.innerHTML=`<p class="note" style="margin-top:14px">${isEn?'Semantic search is temporarily unavailable.':'語義搜尋暫時用唔到。'}</p>`;
+    else{
+      const rest=(sm.items||[]).filter(it=>!seen.has(it.b+'-'+it.c+'-'+it.v));
+      rest.forEach(it=>seen.add(it.b+'-'+it.c+'-'+it.v));
+      semEl.innerHTML=`<h3 style="margin-top:18px">${isEn?`[Semantic] Similar meaning, different wording (${rest.length})`:`［語義］意思相近，用字唔同（${rest.length}）`}</h3>
+        <p class="note">${isEn?'Matched by vector similarity across 31,102 verses.':'向量比對出嚟。標黃＝同你打嗰個詞嘅共通字。'}</p>
+        ${rest.map(it=>row(it,'sem',`<span class="mono" style="color:var(--muted)"> cos ${it.cos}</span>`)).join('')
+          ||(`<p class="note">${isEn?'No additional semantic matches found.':'冇其他語義相近嘅經文。'}</p>`)}`;
+    }
+  }
+  let og; try{ og=await api('/original/quick?q='+encodeURIComponent(kw)+'&limit=25'); }
+  catch(e){ og=null; }
+  if(rtok!==ROUTE_TOK) return;
+  const ogEl=$('#ogwrap');
+  if(ogEl){
+    const t=og&&og.top;
+    if(!t||!(og.items||[]).length)
+      ogEl.innerHTML=`<p class="note" style="margin-top:14px">${isEn?'No additional original-lemma cross-renderings found.':'搵唔到對應嘅原文字。'}</p>`;
+    else ogEl.innerHTML=`<h3 style="margin-top:18px">${isEn?`[Original] Same original word rendered differently (${og.items.length})`:`［原文］同一個原文字，和合本用咗第二個中文詞（${og.items.length}）`}</h3>
+      <p class="note"><span class="gk" style="font-size:18px">${esc(t.orig)}</span>
+        <span class="mono">${esc(t.translit)} · ${esc(t.strong)}</span>　
+        ${isEn
+          ? `Appears in <b>${t.n_verses}</b> verses total, including <b style="color:var(--accent2)">${t.n_other}</b> without "${esc(kw)}".`
+          : `全經 <b>${t.n_verses}</b> 節，其中 <b style="color:var(--accent2)">${t.n_other}</b> 節冇寫「${esc(kw)}」。標黃＝呢個原文字喺該節譯咗做邊個中文詞。`}
+        <span class="lnk" style="display:inline" onclick="go('#/orig?q=${encodeURIComponent(kw).replace(/'/g,'%27')}')">
+          ${isEn?'Try another lemma →':'換第二個原文字 →'}</span></p>
+      ${og.items.map(it=>`<div class="item" style="cursor:pointer"
+          onclick="go('#/read/${it.b}/${it.c}?v=${it.v}')">
+          <span class="k kori">${oriLbl}</span><span class="ref">${esc(it.ref)}</span>
+          <div class="vtext">${hlTerms(pickTxt(it), it.hl||[])}</div></div>`).join('')}`;
+  }
+}
+
+async function route(){
+  const rtok=++ROUTE_TOK;
+  if(window.BibleomeUnified) window.BibleomeUnified.stopAnswerPoll();
+  const h=location.hash||'#/';
+  const [path,qsr]=h.slice(1).split('?');
+  const seg=path.split('/').filter(Boolean);
+  const p=new URLSearchParams(qsr||'');
+  panelClose();
+  document.body.classList.toggle('is-home', !seg.length);
+  if(seg.length) document.body.classList.remove('scrolled-past-hero');
+  if(!seg.length){ LENS='zero'; readUnmount(); drawLens(); return zeroState(); }
+  const cv=$('#canvas');
+  // 2026-08-18 用戶要求：**刪除讀經鏡頭**，所有入口直接去查經。
+  //   #/read/b/c 冇廢除——舊書籤、舊連結、外部分享唔可以死（同 #/group/ 一樣嘅處理），
+  //   但一律 render 查經模式。咁做嘅好處：成個 app 二十幾處 go('#/read/…')
+  //   唔使逐個改，改一個路由就全部落到查經——改得越少，drift 風險越低。
+  if(seg[0]==='read' || seg[0]==='study'){
+    const mode = 'study';
+    LENS='study'; unmountOthers('read'); drawLens();
+    const b=+seg[1]||45, c=+seg[2]||1, v=p.get('v'), tr=p.get('tr');
+    document.title=T('查經')+' | Bibleome';
+    if(readMounted(cv)){ readSetMode(mode); await readGoto(b,c,tr,v); }
+    else await readMount(cv,{b,c,tr,v,mode,panel:panelSet,title:t=>{PLAST=t;},
+      onNav:(b,c,tr)=>history.replaceState(0,'',`#/${readMode()==='study'?'study':'read'}/${b}/${c}`
+        +(tr&&tr!=='cut'?`?tr=${tr}`:''))});
+    if(window.BibleomeShell){ const bkObj=BKS.find(x=>x.no===b); window.BibleomeShell.recordRecentStudy(b, c, (shBk(bkObj)||'')+' '+c, ''); }
+    drawLens(); return;
+  }
+  // 舊 #/group/b/c 連結唔可以死——導去合併咗嘅查經模式
+  if(seg[0]==='group'){
+    const b=+seg[1]||+p.get('b')||43, c=+seg[2]||+p.get('c')||1;
+    return go(`#/study/${b}/${c}`+(p.get('v')?`?v=${p.get('v')}`:''));
+  }
+  if(seg[0]==='q' || seg[0]==='search' || seg[0]==='canvas'){
+    const isEn = (LANG==='en');
+    const q = (p.get('q')||'').trim();
+    const slug = (p.get('slug')||'').trim();
+    let tab = p.get('tab') || (seg[0]==='search' ? 'search' : (seg[0]==='canvas' ? 'canvas' : ''));
+    let askFlag = p.get('ask') === '1';
+    if(!tab){
+      if(window.BibleomeUnified && q){
+        const cls = window.BibleomeUnified.classifyIntent(q, BKS);
+        tab = (cls.tab === 'study') ? 'search' : cls.tab;
+        if(!p.has('ask')) askFlag = !!cls.autoAsk;
+      } else {
+        tab = 'search';
+      }
+    }
+    LENS = tab; unmountOthers(null); drawLens();
+    if(q && $('#omni').value.trim()!==q) $('#omni').value=q;
+    document.title = (q ? `「${q}」` : (isEn?'Search':'搜尋')) + ' | Bibleome';
+    const tabLabels = isEn
+      ? [['answer','🧠 Evidence Q&A'],['oia','💡 OIA Insights'],['search','📖 Scripture & Orig'],['canvas','🧩 Context Canvas']]
+      : [['answer','🧠 循證問答'],['oia','💡 OIA 洞見'],['search','📖 經文與原文'],['canvas','🧩 處境積木']];
+    const switchTab = (nt) => {
+      const sp = new URLSearchParams();
+      if(q) sp.set('q', q);
+      sp.set('tab', nt);
+      if(nt==='answer' && slug) sp.set('slug', slug);
+      if(nt==='answer' && askFlag) sp.set('ask', '1');
+      go('#/q?' + sp.toString());
+    };
+    window._uniSwitchTab = switchTab;
+    cv.innerHTML = `
+      <div class="uni-q-shell">
+        <div class="uni-q-hdr">
+          <h1 class="uni-q-title">🔍 ${esc(q || (isEn?'Unified Search':'全站統一搜尋'))}</h1>
+        </div>
+        <div class="uni-tabs" role="tablist">
+          ${tabLabels.map(([id, lbl]) => `<button type="button" role="tab" aria-selected="${tab===id?'true':'false'}" class="uni-tab ${tab===id?'on':''}" onclick="window._uniSwitchTab('${id}')">${lbl}</button>`).join('')}
+        </div>
+        ${tab!=='answer' && q ? `
+          <div class="uni-ans-nudge">
+            <span>🧠 ${isEn ? `Want a 6-layer evidence dossier & closed-book thesis for "${esc(q)}"?` : `想看「${esc(q)}」的 31,102 節六層證據卷宗與閉卷立論？`}</span>
+            <button type="button" onclick="window._uniSwitchTab('answer')">${isEn ? 'Open Evidence Q&A →' : '切至循證問答 →'}</button>
+          </div>` : ''}
+        <div id="uniTabBody"></div>
+      </div>`;
+    const bodyEl = $('#uniTabBody');
+    if(tab === 'answer'){
+      if(window.BibleomeUnified){
+        await window.BibleomeUnified.renderAnswerEmbed(bodyEl, q, { slug, autoAsk: askFlag });
+      } else {
+        bodyEl.innerHTML = '<div class="loading">Loading…</div>';
+      }
+      drawLens(); return;
+    }
+    if(tab === 'oia'){
+      if(window.BibleomeUnified && window.BibleomeUnified.renderOiaInsightsEmbed){
+        await window.BibleomeUnified.renderOiaInsightsEmbed(bodyEl, q);
+      } else {
+        bodyEl.innerHTML = '<div class="loading">Loading…</div>';
+      }
+      drawLens(); return;
+    }
+    if(tab === 'canvas'){
+      if(window.BibleomeCanvas) await window.BibleomeCanvas.renderAiCanvas(bodyEl, q);
+      else bodyEl.innerHTML = '<div class="loading">Loading…</div>';
+      drawLens(); return;
+    }
+    // tab === 'search' (Literal + Semantic + Original)
+    await renderUnifiedSearchBody(bodyEl, q, rtok);
+    drawLens(); return;
+  }
+  if(seg[0]==='orig'){
+    LENS='orig'; unmountOthers(null); drawLens();
+    document.title='原文反查 | Bibleome';
+    const kw=p.get('q')||'', st=p.get('strong')||'';
+    if(kw && $('#omni').value.trim()!==kw) $('#omni').value=kw;
+    if(st) return origVerses(st, kw);
+    cv.innerHTML='<div class="loading">掃緊全經…</div>';
+    let d; try{ d=await api('/original?q='+encodeURIComponent(kw)); }
+    catch(e){ cv.innerHTML=`<div class="warnbox">出錯：${esc(e.message)}</div>`; return; }
+    cv.innerHTML=`<h1 style="font-size:22px;font-weight:850;margin:12px 0 4px">📜 「${esc(kw)}」背後嘅原文</h1>
+      <p class="note">和合本用「${esc(kw)}」呢個詞嘅 ${d.n_verses} 節入面，
+        ${d.by==='align'?'逐字對齊指住以下原文字':'以下原文字出現得特別密集'}。<b>撳一個</b>睇佢全部經文——
+        包括和合本<b>改用咗第二個中文詞</b>嗰啲（字面搜尋捉唔到嗰批）。</p>
+      ${(d.items||[]).map(it=>`<div class="item" style="cursor:pointer"
+          onclick="go('#/orig?strong=${encodeURIComponent(it.strong||'').replace(/'/g,'%27')}&q=${encodeURIComponent(kw).replace(/'/g,'%27')}')">
+          <span class="gk" style="font-size:19px">${esc(it.orig)}</span>
+          <span class="mono" style="margin-left:8px">${esc(it.translit)}</span>
+          <span class="k" style="margin-left:8px">${it.lang}</span>
+          <span class="mono" style="color:var(--muted)"> ${it.strong}</span>
+          <div class="note" style="margin-top:4px">全經 <b>${it.n_verses}</b> 節用呢個字；
+            其中 <b style="color:var(--accent2)">${it.n_other}</b> 節和合本冇寫「${esc(kw)}」
+            <span class="mono">· ${it.share!=null?`對齊 ${Math.round(it.share*100)}%`:`關聯度 ${it.lift}`}</span></div></div>`).join('')
+        ||`<p class="note">搵唔到對應嘅原文字。可能係「${esc(kw)}」唔係翻譯自單一原文詞，
+             或者出現次數太少。</p>`}`;
+    drawLens(); return;
+  }
+  if(seg[0]==='topic'){
+    LENS='topic'; unmountOthers('topic'); drawLens();
+    document.title=T('專題')+' | Bibleome';
+    const q=p.get('q');
+    // omnibox 就係專題嘅輸入框——同步返個值，用家先知而家搵緊乜
+    if(q && $('#omni').value.trim()!==q) $('#omni').value=q;
+    if(topicMounted(cv)){ if(q) await topicGoto(q); }
+    else await topicMount(cv,{q,embedded:true,panel:panelSet,
+      onNav:t=>history.replaceState(0,'','#/topic?q='+encodeURIComponent(t))});
+    drawLens(); return;
+  }
+  // 共鳴：專題本身已經係全經比對，所以「共鳴」鏡頭 = 專題帶住本段經文做 query
+  if(seg[0]==='resonance'){ return go('#/topic'+(p.get('b')?`?q=${encodeURIComponent(p.get('ref')||'')}`:'')); }
+  if(seg[0]==='brief'){
+    LENS='brief'; unmountOthers(null); drawLens();
+    document.title='備課 | Bibleome';
+    return briefView();
+  }
+  // 設定係浮動方塊唔係頁，但要有自己個 route——舊 /settings/ 書籤先接得返
+  if(seg[0]==='settings'){
+    LENS='zero'; readUnmount(); drawLens();
+    document.title='設定 | Bibleome';
+    await zeroState(); openSettings(); return;
+  }
+  if(seg[0]==='nebula'){
+    const isEn = (LANG==='en');
+    LENS='nebula'; unmountOthers(null); drawLens();
+    document.title=(isEn?'66-Book Nebula':'66 卷星雲總覽')+' | Bibleome';
+    cv.innerHTML=`
+      <div style="max-width:1040px;margin:16px auto 34px">
+        <div style="background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+            <div>
+              <h2 style="margin:0;font-size:20px;font-weight:850">🌌 ${isEn?'66-Book Semantic Nebula':'66 卷語義星雲總覽'}</h2>
+              <div class="note" style="font-size:13px;margin-top:4px">${isEn?'31,002 verses projected by semantic similarity (UMAP) — click any star to inspect its verse and jump to study.':'31,002 節經文按語義相似度攤開於二維星圖（UMAP）——撳任何一粒星即時查看經文並跳去查經。'}</div>
+            </div>
+            <button type="button" class="btn" onclick="go('#/')">← ${isEn?'Home':'返首頁'}</button>
+          </div>
+          <div class="zwrap" id="znebwrap" style="display:block">
+            <canvas id="zneb" width="1400" height="620"></canvas>
+            <div class="zcap" id="zcap">${T('載入 31,002 節語義座標…')}</div>
+          </div>
+        </div>
+      </div>`;
+    drawNebula();
+    return;
+  }
+  LENS=seg[0]; unmountOthers(null); drawLens();
+  cv.innerHTML=`<div class="warnbox" style="margin-top:14px">
+    <b>搵唔到「${esc(seg[0])}」呢個鏡頭。</b>
+    <span class="lnk" style="display:inline" onclick="go('#/')">返首頁 →</span></div>`;
+}
+
+// 換鏡頭一定要 unmount 其他 view：唔係嘅話舊 module 個 host 仲指住 canvas，
+// 下次 goto 會靜靜地 render 落一個已經冇咗嘅節點——白畫面兼零報錯。
+function unmountOthers(keep){
+  if(keep!=='read') readUnmount();
+  if(keep!=='group') groupUnmount();
+  if(keep!=='topic') topicUnmount();
+}
+
+// 而家喺邊卷邊章——邊個鏡頭 active 就問邊個，用嚟做 lens 之間嘅狀態傳遞
+function here(){ return readActive() || groupState() || null; }
+
+// 原文字 → 全部經文。other=和合本改用咗第二個中文詞，正正係字面搜尋捉唔到嗰批
+// OV 保住而家睇緊嗰個字嘅結果：一字多譯地圖撳卷名就即刻篩經文，唔使再打一次 API
+// （API 一次已經攞晒 200 節返嚟，逐卷再問一次純粹係浪費）。
+let OV=null;
+async function origVerses(strong, kw){
+  const cv=$('#canvas');
+  cv.innerHTML='<div class="loading">載入中…</div>';
+  const tok=ROUTE_TOK;
+  let d; try{ d=await api(`/original/verses?strong=${encodeURIComponent(strong)}&zh=${encodeURIComponent(kw||'')}&limit=200`); }
+  catch(e){ cv.innerHTML=`<div class="warnbox">出錯：${esc(e.message)}</div>`; return; }
+  if(tok!==ROUTE_TOK) return;
+  OV={d, kw, strong, book:0};
+  cv.innerHTML=`<div class="lnk" onclick="go('#/orig?q=${encodeURIComponent(kw||'').replace(/'/g,'%27')}')">‹ 返候選原文字</div>
+    <h1 style="font-size:24px;font-weight:850;margin:8px 0 2px">
+      <span class="gk">${esc(d.orig)}</span>
+      <span class="mono" style="font-size:14px">${esc(d.translit)} · ${esc(d.strong)}</span></h1>
+    <p class="note">全經 <b>${d.n}</b> 節${d.more?'+（只列頭 200）':''}用呢個原文字。
+      ${kw?`其中 <b style="color:var(--accent2)">${d.n_other}</b> 節和合本冇用「${esc(kw)}」——
+        呢批用字面搜尋<b>永遠搵唔到</b>。`:''}</p>
+    <div id="lxxwrap"></div>
+    <div id="bmwrap"></div>
+    <div id="ovlist"></div>`;
+  ovList();
+  ovLxxBridge(strong, tok);
+  ovBookmap(strong, tok);      // 地圖要掃字級對齊，慢啲——經文即刻出，地圖後補
+}
+
+// 經文列表（受卷書篩選影響嗰部分）。同 origVerses 分開，係因為撳卷名要重畫呢一橛
+function ovList(){
+  const {d, kw, book}=OV;
+  const row=it=>`<div class="item" style="cursor:pointer" onclick="go('#/read/${it.b}/${it.c}?v=${it.v}')">
+      ${it.other?'<span class="k ksem">改用別詞</span>':''}
+      <span class="ref">${esc(it.ref)}</span>
+      <div class="vtext">${hlTerms(it.text, (it.hl||[]).concat(kw?[kw]:[]))}</div></div>`;
+  const items=(d.items||[]).filter(i=>!book||i.b===book);
+  const others=items.filter(i=>i.other), same=items.filter(i=>!i.other);
+  const bk=book?BKS.find(x=>x.no===book):null;
+  const el=$('#ovlist'); if(!el) return;
+  el.innerHTML=`
+    ${book?`<div class="bmfilt">只睇 <b>${esc(bk?bk.zh:'')}</b>（${items.length} 節${
+        d.more?'，喺頭 200 節之內':''}）
+      <span class="lnk" style="display:inline" onclick="ovBook(0)">睇返全部 →</span></div>`:''}
+    ${others.length?`<h3>和合本改用咗第二個中文詞（${others.length}）</h3>`+others.map(row).join(''):''}
+    ${same.length?`<h3 style="margin-top:16px">和合本用「${esc(kw||'')}」（${same.length}）</h3>`+same.map(row).join(''):''}
+    ${items.length?'':'<p class="note">呢卷喺頭 200 節入面冇經文。</p>'}`;
+}
+
+// 撳卷名 → 淨係睇嗰卷。再撳同一卷 = 取消篩選（唔使搵「清除」掣）
+function ovBook(b){
+  if(!OV) return;
+  OV.book = (OV.book===b) ? 0 : b;
+  ovList();
+  $$('.bmo,.bmbk').forEach(e=>e.classList.toggle('on', +e.dataset.b===OV.book && OV.book>0));
+  const t=$('#ovlist'); if(t) t.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+// 一字多譯地圖：同一個原文字喺唔同卷點譯。
+// 命名鐵律（同一譯多字、I-2b 一樣）：只講「呢卷主要譯做 X，其他卷主要譯做 Y」
+// 呢個事實，**唔可以**寫成「譯錯」「不一致」「應該統一」——和合本各卷本來就
+// 唔同人譯，用詞唔同好多時係文體判斷。判斷交返俾讀者。
+
+// 🌉 Project 169 MN5: LXX Cross-Testament Lexical Bridge & Word Family widget
+async function ovLxxBridge(strong, tok){
+  const el = $('#lxxwrap');
+  if(!el || !strong) return;
+  try{
+    const lg = (window.LANG && String(window.LANG).startsWith('en')) || location.hostname==='bibleome.com' ? 'en' : 'zh-HK';
+    const isEn = lg === 'en';
+    const r = await fetch(`/api/lexicon/${encodeURIComponent(strong)}/lxx-bridge?lang=${encodeURIComponent(lg)}`);
+    if(!r.ok) return;
+    const d = await r.json();
+    if(tok !== ROUTE_TOK) return;
+    const brs = d.lxx_bridges || [];
+    const sibs = d.siblings || [];
+    const mots = d.motifs || [];
+    if(!brs.length && !sibs.length && !mots.length) return;
+    const brHtml = brs.slice(0,8).map(b =>
+      `<span class="modebtn" style="cursor:pointer;font-size:12px;padding:4px 9px" onclick="go('#/orig?strong=${encodeURIComponent(b.target_strong).replace(/'/g,'%27')}')" title="${esc(b.lxx_refs || b.match_tier)}"><b>${esc(b.target_strong)}</b> ${esc(b.lemma)} <span style="opacity:.75">${esc(b.gloss_en)}</span></span>`
+    ).join('');
+    const sibHtml = sibs.slice(0,6).map(s =>
+      `<span class="modebtn" style="cursor:pointer;font-size:11.5px;padding:3px 8px;opacity:.9" onclick="go('#/orig?strong=${encodeURIComponent(s.strong_no).replace(/'/g,'%27')}')">${esc(s.strong_no)} ${esc(s.lemma)} (${esc(s.gloss_en)})</span>`
+    ).join('');
+    const motHtml = mots.slice(0,4).map(m =>
+      `<a class="modebtn" style="text-decoration:none;font-size:12px;padding:4px 10px;background:rgba(43,108,176,.11);border-color:rgba(43,108,176,.4);color:#2b6cb0;font-weight:750" href="/motifs/?id=${m.motif_id}">🧵 ${esc(m.title)} →</a>`
+    ).join('');
+    el.innerHTML = `<div style="margin:12px 0;padding:12px 14px;border:1px solid rgba(43,108,176,.32);border-radius:11px;background:var(--bg2)">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px">
+        <b style="font-size:14px">🌉 ${isEn ? 'Septuagint (LXX) Cross-Testament Bridge & Canonical Motifs' : '七十士譯本（LXX）跨約詞橋與正典母題'}</b>
+        <a class="lnk" style="font-size:12px" href="/motifs/?strong=${encodeURIComponent(strong)}">${isEn ? 'Open in Meaning Network →' : '在意思聯網查看 →'}</a>
+      </div>
+      ${brHtml ? `<div style="margin-top:6px"><div class="note" style="margin:0 0 5px;font-size:12px">${isEn ? 'Cross-Testament LXX Equivalents (click to jump):' : '對應跨約原文詞（點擊直接跳轉）：'}</div><div style="display:flex;flex-wrap:wrap;gap:6px">${brHtml}</div></div>` : ''}
+      ${sibHtml ? `<div style="margin-top:8px"><div class="note" style="margin:0 0 5px;font-size:12px">${isEn ? 'Same-Root Word Family:' : '同源詞族：'}</div><div style="display:flex;flex-wrap:wrap;gap:5px">${sibHtml}</div></div>` : ''}
+      ${motHtml ? `<div style="margin-top:8px"><div class="note" style="margin:0 0 5px;font-size:12px">${isEn ? 'Canonical Meaning Arcs featuring this word:' : '此字所屬正典意思聯網主線：'}</div><div style="display:flex;flex-wrap:wrap;gap:6px">${motHtml}</div></div>` : ''}
+    </div>`;
+  }catch(_){}
+}
+
+async function ovBookmap(strong, tok){
+  let d; try{ d=await api(`/original/bookmap?strong=${encodeURIComponent(strong)}&limit=40`); }
+  catch(e){ return; }                    // 地圖係加料，掛咗就唔出，唔好連經文都拖冧
+  if(tok!==ROUTE_TOK) return;
+  const el=$('#bmwrap');
+  // n_books=0：英文站（和合本選詞貼落英文介面冇意思）或者呢個字未有字級對齊
+  if(!el || !d || !d.n_books) return;
+  const mx=Math.max(...d.glosses.map(g=>g.n), 1);
+  const bar=g=>`<div class="bmbar"><span class="bz">${esc(g.zh)}</span>
+      <span class="bb"><i style="width:${Math.round(g.n/mx*100)}%"></i></span>
+      <span class="bn mono">${g.n}</span></div>`;
+  const out=o=>`<div class="bmo" data-b="${o.b}" onclick="ovBook(${o.b})">
+      <div><b class="bmbk">${esc(o.name)}</b> 主要譯做
+        <b style="color:var(--accent2)">${esc(o.zh)}</b>
+        <span class="mono">${o.n}/${o.n_book}（${Math.round(o.share_in*100)}%）</span></div>
+      <div class="note">${o.only_here
+        ? `呢個譯法幾乎<b>淨係喺呢卷出現</b>${o.rest_top?`；其他卷主要譯做「${esc(o.rest_top)}」`:''}`
+        : `其他卷主要譯做「<b>${esc(o.rest_top||'—')}</b>」，得 ${Math.round(o.share_out*100)}% 用「${esc(o.zh)}」`}
+      </div></div>`;
+  el.innerHTML=`
+    <h3 style="margin-top:22px">🗺️ 一字多譯地圖</h3>
+    <p class="note">字級對齊捉到呢個原文字 <b>${d.n_align}</b> 次，散落 <b>${d.n_books}</b> 卷。
+      全經最常譯做「<b>${esc(d.top)}</b>」。撳卷名 = 上面淨係列嗰卷嘅經文。</p>
+    <div class="bmwrap2">${d.glosses.map(bar).join('')}</div>
+    ${d.outliers.length?`<h4 style="margin:16px 0 2px">呢幾卷系統性換咗個詞</h4>
+      <p class="note">唔係「邊卷唔同」——係<b>全經一路都咁譯、偏偏呢卷換咗</b>
+        （卷內佔比高 × 其他卷佔比低）。</p>
+      ${d.outliers.map(out).join('')}`:''}
+    <details class="bmdet"><summary>逐卷用詞（${d.n_books} 卷）</summary>
+      ${d.books.map(b=>`<div class="bmbook">
+        <span class="bmbk" data-b="${b.b}" onclick="ovBook(${b.b})">${esc(b.name)}</span>
+        <span class="mono">${b.n}</span>
+        ${b.glosses.map(g=>`<span class="bmg">${esc(g.zh)}<i>${g.n}</i></span>`).join('')}
+      </div>`).join('')}</details>
+    <div class="warnbox" style="margin-top:12px">
+      呢度講嘅係<b>「唔同卷揀咗唔同中文詞」呢個事實</b>，唔係話邊卷譯錯。
+      和合本本來就係唔同人分卷譯，用詞唔同好多時係文體判斷（敘事 vs 詩歌 vs 律法）。
+      有冇神學分別，係你解經嘅工作，工具唔會替你答。</div>`;
+}
+
+// 搜尋結果入面標黃命中字
+function hlKw(plain, kw){
+  if(!kw) return esc(plain);
+  return esc(plain).split(esc(kw)).join(`<mark class="xhl">${esc(kw)}</mark>`);
+}
+
+function quickToggleTheme(){
+  const next = document.documentElement.classList.contains('light') ? 'dark' : 'light';
+  try{ localStorage.setItem('bibleome_theme', next); }catch(_){}
+  setTheme(next);
+}
+async function openStudyContext(){
+  const st=here();
+  const data = (typeof readState==='function' && readState() && readState().data) || null;
+  const pid = data && data.passages && data.passages[0] ? data.passages[0].id : null;
+  if(!pid){ panelSet(`<p class="note">${LANG==='en'?'Open any passage to view its Map, Family Tree, Timeline & Theology links.':'請先打開任一經文段落以載入地圖、家譜、時間線與神學聯動。'}</p>`, LANG==='en'?'🗺️ Context & Theology':'🗺️ 時空與神學'); return; }
+  panelSet(`<div class="loading">${LANG==='en'?'Loading context…':'載入本段時空與神學聯動…'}</div>`, LANG==='en'?'🗺️ Context & Theology':'🗺️ 時空與神學');
+  try{
+    const res = await window.BibleomeCanvas.renderPassageContextHTML(pid);
+    panelSet(res.html, LANG==='en'?'🗺️ Context & Theology':'🗺️ 時空與神學');
+  }catch(e){
+    panelSet(`<div class="warnbox">${esc(e.message)}</div>`, LANG==='en'?'🗺️ Context & Theology':'🗺️ 時空與神學');
+  }
+}
+function openWorkspaceTools(){
+  const st=here();
+  const bkNameTxt = st ? esc(shBk(BKS.find(x=>x.no===st.b)))+' '+st.c : '';
+  panelSet(`
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <button class="bib-btn primary" onclick="panelClose();go('#/brief')">🖨 ${LANG==='en'?'Prep & Sermon Audit (/brief)':'備課模式・驗講章 (/brief)'}</button>
+      <button class="bib-btn" onclick="if(window.BibleomeAuth){window.BibleomeAuth.saveLocalBookmark({client_key:'bm:'+location.pathname+location.hash,meta:{title:document.title,url:location.pathname+location.hash}});this.textContent='⭐ '+(LANG==='en'?'Bookmarked!':'已收藏！');}">⭐ ${LANG==='en'?'Bookmark This Passage':'收藏本段經文'} ${bkNameTxt}</button>
+      <button class="bib-btn" onclick="panelClose();if(window.BibleomeShell)window.BibleomeShell.openAccountDrawer()">☁️ ${LANG==='en'?'Account & Cloud Sync':'帳號與跨裝置同步'}</button>
+      <button class="bib-btn" onclick="openSettings()">⚙️ ${LANG==='en'?'Appearance & Theme Settings':'外觀、深淺色與提示設定'}</button>
+    </div>`, LANG==='en'?'⋯ Workspace Tools':'⋯ 工作台工具');
+}
+function drawLens(){
+  const st=here();
+  if(LENS==='zero'){ $('#lensbar').innerHTML=''; return; }
+  const isEn = (LANG==='en');
+  if(LENS==='study' && st){
+    $('#lensbar').innerHTML = `
+      <span class="lens" onclick="openStudyContext()">🗺️ ${isEn?'Map · Tree · Theology':'時空與神學'}</span>
+      <span class="lens" onclick="openWorkspaceTools()">⋯ ${isEn?'Tools':'工具'}</span>
+      <span class="lens" style="border:0;background:none;color:var(--muted);cursor:default;margin-left:auto">${esc(shBk(BKS.find(x=>x.no===st.b)))} ${st.c}</span>`;
+    return;
+  }
+  const L=[['study','📖 '+T('查經')]];
+  $('#lensbar').innerHTML = L.map(([k,n])=>
+    `<span class="lens ${LENS===k?'on':''}" onclick="switchLens('${k}')">${n}</span>`).join('')
+    + (st?`<span class="lens" style="border:0;background:none;color:var(--muted);cursor:default">${esc(shBk(BKS.find(x=>x.no===st.b)))} ${st.c}</span>`:'');
+}
+// Lens 切換帶住位置——單頁化嘅核心得益：讀緊羅 8 撳「查」= 羅 8 嘅查經材料
+function switchLens(k){
+  const st=here();
+  // 'read' 保留做防守——第三方連結／舊 code 叫到就導去查經，唔好靜靜咁乜都唔做
+  if(k==='read'||k==='study') return go(st?`#/study/${st.b}/${st.c}`:'#/study/1/1?v=1');
+  if(k==='topic'){
+    // 由經文入專題：用該卷書名做起點 query，好過交白卷
+    const t=topicState();
+    if(t&&t.q) return go('#/topic?q='+encodeURIComponent(t.q));
+    return go('#/topic');
+  }
+  go(`#/${k}`);
+}
+
+// ── Omnibox：一條輸入食晒所有意圖 ──
+// 分流規則（由確定到模糊）：經文引用 → 內建主題 → 原文字 → 自然語言語意搜尋
+const THEMES=['救恩','聖靈','國度','審判','憐憫慈愛','律法','約','羔羊救贖'];
+let OMTOK=0, OMLIT=null, OMSEM=null, OMORI=null;
+const SEMCACHE=new Map();          // 語義 query cache——每次都 embed 會好快食爆 rate limit
+
+// Omnibox 分流。三種嘢排住嚟：
+//   明確意圖（經文引用「羅8」／書卷／內建主題）→ 一定行先
+//   ［字面］/api/search  —— 精確子字串，答「呢句喺邊」
+//   ［語義］/api/search/semantic —— 向量相似，答「仲有邊啲講緊同一件事」
+// 打「喜樂」：字面出有「喜樂」二字嗰啲，語義補返「快樂／歡喜／歡樂」。
+function omniSuggest(){
+  const s=$('#omni').value.trim(), box=$('#omnisug');
+  if(!s){ box.style.display='none'; OMLIT=OMSEM=OMORI=null; return; }
+  const out=[];
+  const r=parseRefStr(BKS,s);
+  if(r) out.push({k:'經文',t:r.label,go:`#/read/${r.b}/${r.c}`+(r.v?`?v=${r.v}`:'')});
+  const abbr=resolveBook(BKS,s);
+  if(abbr&&!r) out.push({k:'書卷',t:shBk(abbr),go:`#/read/${abbr.no}/1`});
+  const sl=s.toLowerCase();
+  BKS.filter(b=>b.no!==(abbr||{}).no && (
+      b.zh.startsWith(s) ||
+      (b.en||'').toLowerCase().startsWith(sl) ||
+      (b.osis||'').toLowerCase().startsWith(sl)
+    )).slice(0,4)
+     .forEach(b=>out.push({k:'書卷',t:shBk(b),go:`#/read/${b.no}/1`}));
+  THEMES.filter(t=>t.includes(s)).forEach(t=>out.push({k:'主題',t,go:`#/topic?q=${encodeURIComponent(t)}`}));
+  // ［原文］入口。刻意**唔**即時 query：中文→原文係共現掃描（~270ms），
+  // 每個 keystroke 打一次太笨。所以呢度淨係擺個入口，撳咗先計。
+  if(/[\u0370-\u03ff\u1f00-\u1fff\u0590-\u05ff]/.test(s))
+    out.push({k:'原文',t:`睇「${s}」喺原文出現嘅經文`,go:`#/orig?q=${encodeURIComponent(s)}`});
+  else if(/^[GH]\d{1,4}$/i.test(s))
+    out.push({k:'原文',t:`Strong's ${s.toUpperCase()}`,go:`#/orig?strong=${s.toUpperCase()}`});
+  // 中文詞唔喺呢度靜態加［原文］入口——下面 async 攞到真經文之後
+  // 會喺 drawSug 補上（連埋「睇晒」嗰條），避免同一個入口出兩次。
+  // ⚠️ 作廢舊請求一定要喺**早退之前**做。原本個 early-return 擺喺 ++OMTOK 前面，
+  // 上一個 query 嘅 pending 回應 tok 檢查照樣過，之後靜靜哋蓋過新輸入——
+  // 實測打完「喜樂」再打「羅8」，第一條建議變咗士師記 9:13（講喜樂嗰節）。
+  OMLIT=OMSEM=OMORI=null;
+  const tok=++OMTOK;
+  clearTimeout(window._omL); clearTimeout(window._omS); clearTimeout(window._omO);
+  drawSug(out, s, r);
+  if(s.length<2 || r) return;
+  window._omL=setTimeout(async()=>{
+    let d; try{ d=await api('/search?q='+encodeURIComponent(s)+'&limit=6'); }catch(e){ return; }
+    if(tok!==OMTOK) return;
+    OMLIT={kw:d.kw, items:d.items||[], more:d.more};
+    drawSug(out, s, r);
+  }, 200);
+  window._omS=setTimeout(async()=>{
+    let d=SEMCACHE.get(s);
+    if(!d){
+      try{ d=await api('/search/semantic?q='+encodeURIComponent(s)+'&limit=5&nolit=1'); }
+      catch(e){ return; }                       // Ollama 掛咗／超配額：靜靜哋唔出語義，字面照用
+      SEMCACHE.set(s,d); if(SEMCACHE.size>60) SEMCACHE.delete(SEMCACHE.keys().next().value);
+    }
+    if(tok!==OMTOK) return;
+    OMSEM=d;
+    drawSug(out, s, r);
+  }, 650);
+  // ［原文］：純 SQL 冇 rate limit，但共現掃描 ~270ms，所以排最後先打
+  if(/^[\u4e00-\u9fff]{1,6}$/.test(s)) window._omO=setTimeout(async()=>{
+    let d; try{ d=await api('/original/quick?q='+encodeURIComponent(s)+'&limit=4'); }
+    catch(e){ return; }
+    if(tok!==OMTOK) return;
+    OMORI=d;
+    drawSug(out, s, r);
+  }, 900);
+}
+// 命中位置前後各留少少字，唔好由句頭截（成句都係「所以，你們禱告要這樣說…」冇用）
+function snip(plain, kw){
+  if(!kw) return plain.slice(0,28);
+  const i=plain.indexOf(kw);
+  if(i<0) return plain.slice(0,28);
+  const a=Math.max(0,i-6), b=Math.min(plain.length, i+kw.length+10);
+  return (a>0?'…':'')+plain.slice(a,b)+(b<plain.length?'…':'');
+}
+function drawSug(out, s, isRef){
+  const box=$('#omnisug'), rows=out.slice(), tail=[];
+  const seen=new Set();
+  // ⚠️ 每類要有**獨立配額**。原本淨係一個總 slice(0,12)，
+  // 字面 6 + 語義 5 一夠數，［原文］就得返 1 行（實測「恩典」正正係咁）——
+  // 而原文嗰批先係字面／語義都捉唔到嘅嘢，唔可以俾佢哋擠走。
+  if(OMLIT){
+    OMLIT.items.slice(0,5).forEach(it=>{
+      seen.add(it.b+'-'+it.c+'-'+it.v);
+      rows.push({k:'字面',ref:it.ref,txt:snip(it.plain,OMLIT.kw),hl:[OMLIT.kw],
+                 go:`#/read/${it.b}/${it.c}?v=${it.v}`});
+    });
+  }
+  if(OMSEM){
+    // 服務端 nolit=1 已經隔走字面命中；呢度再擋一次係防止兩邊 kw 正規化有落差
+    OMSEM.items.filter(it=>!seen.has(it.b+'-'+it.c+'-'+it.v)).slice(0,4).forEach(it=>{
+      seen.add(it.b+'-'+it.c+'-'+it.v);
+      // 語義冇字面命中，只可以標同 query 共通嘅字（喜樂 ↔ 快樂 → 樂）；冇共通字就唔標
+      // 同字面一樣，要以命中字為中心截——由句頭截嘅話個 mark 好易被切走
+      const cp=commonPart(s,it.text);
+      rows.push({k:'語義',ref:it.ref,txt:snip(it.text,cp),hl:[cp],
+                 go:`#/read/${it.b}/${it.c}?v=${it.v}`});
+    });
+  }
+  if(OMORI && (OMORI.items||[]).length){
+    // 原文命中：和合本用咗第二個中文詞，所以字面／語義都未必捉到。
+    // 標籤要順便講明係邊個原文字，唔係就會變成「點解出呢節？」
+    OMORI.items.filter(it=>!seen.has(it.b+'-'+it.c+'-'+it.v)).slice(0,4).forEach(it=>{
+      if(0) return;
+      seen.add(it.b+'-'+it.c+'-'+it.v);
+      // hl 由 API 帶落嚟＝呢個原文字喺呢節譯咗做邊個中文詞（路 1:30 →「恩」）
+      // ⚠️ 一定要以 hl 為中心截。實測路 1:30 個「恩」喺第 23 個字，
+      // 原本 slice(0,22) 啱啱切走咗佢——API 標到但畫面完全睇唔到。
+      rows.push({k:'原文',ref:it.ref,txt:snip(it.text,(it.hl||[])[0]),hl:it.hl||[],
+                 tag:`【${it.orig}】`, go:`#/read/${it.b}/${it.c}?v=${it.v}`});
+    });
+    // 唔再開第二條「睇晒」——字面／語義／原文統一入同一個結果頁（2026-08-11 用戶要求）
+  }
+  if(!isRef && s.length>=2 && (OMLIT||OMSEM))
+    tail.push({k:'全部',t:`睇晒「${s}」嘅搜尋結果（字面 · 語義 · 原文）`,
+               go:`#/search?q=${encodeURIComponent(s)}`});
+  // 專題入口**永遠**擺喺最低（2026-08-11 用戶要求）。
+  // 三種搜尋都係「呢個詞喺邊度出現」，專題答嘅係「呢個題目喺全經點分佈」——
+  // 唔同層次嘅問題，所以唔同結果幾多都要留返條路。tail 唔受 slice 影響。
+  if(!isRef && s.length>=1)
+    tail.push({k:'專題',t:`用「${s}」睇 66 卷主題分佈（語義熱圖）`,
+               go:`#/topic?q=${encodeURIComponent(s)}`});
+  if(!isRef && s.length>=2){
+    rows.unshift({k:LANG==='en'?'✨ AI':'✨ 畫布', t:(LANG==='en'?'Build AI Study Canvas for: ':'用 AI 意圖畫布拼裝專屬頁：')+`「${s}」`, go:`#/canvas?q=${encodeURIComponent(s)}`});
+    const isHash = s.startsWith('#');
+    const hq = isHash ? s.slice(1).trim() : s;
+    const hUrl = isHash && hq ? `/hashtags/?tags=${encodeURIComponent(hq)}` : `/hashtags/?q=${encodeURIComponent(s)}`;
+    tail.push({k:T('處境'),t:`🏷️ ${T('用處境分析搵相關應用同洞見')}：「${s}」`,go:hUrl});
+  }
+  // ⚠️ 入口列（睇晒…）唔可以俾 slice 切走。之前一律 rows.slice(0,14)，
+  // 結果字面 6 + 語義 5 + 原文 4 一夠數，「睇晒背後原文」就靜靜哋消失——
+  // 用家永遠見唔到入全視圖嗰道門（e2e 揀錯咗行先揪到）。
+  // 每類已經各自截好（書卷/引用 + 字面 5 + 語義 4 + 原文 4），呢度唔再截類別，
+  // 只做一個好闊嘅安全上限；dropdown 本身有 max-height 60vh 可以捲。
+  const list=rows.slice(0,20).concat(tail);
+  if(!list.length){ box.style.display='none'; return; }
+  box.innerHTML=list.map((o,i)=>{
+    // 有 ref/txt 就係經文行（要 highlight 命中字）；淨有 t 就係入口／書卷行
+    const body = o.txt!=null
+      ? `<span class="ref" style="margin-right:6px">${esc(o.ref)}</span>${hlTerms(o.txt,o.hl)}`
+        + (o.tag?`　<span class="gk">${esc(o.tag)}</span>`:'')
+      : esc(o.t);
+    return `<div class="sug ${i===0?'on':''} ${o.k==='語義'?'sem':''}" data-go="${esc(o.go)}">
+       <span class="k ${o.k==='語義'?'ksem':''}${o.k==='原文'?'kori':''}${o.k==='專題'?'ktop':''}">${o.k}</span><span>${body}</span></div>`;
+  }).join('');
+  box.style.display='block';
+}
+function omniPick(h){
+  if(!h) return;
+  const box=$('#omnisug'); if(box) box.style.display='none';
+  const o=$('#omni'); if(o) o.blur();
+  if(h.startsWith('/')){ location.href=h; return; }
+  go(h);
+}
+function bindOmniSug(){
+  const box=$('#omnisug');
+  if(!box || box._bound) return;
+  box._bound=true;
+  // 手機：撳建議會先令 input blur → 鍵盤收起 → 版面一跳，click 到唔到行。
+  // 舊做法係 pointerdown + preventDefault，喺 blur 之前搶先揀。desktop 冇事，
+  // 但手機一掂就即刻跳——連 list 都碌唔到，因為 preventDefault 連原生捲動一齊封埋。
+  // 2026-08-21 改：pointerdown 淨係記低「撳咗邊行 + 起點座標」，唔做任何嘢；
+  // 到 pointerup 先決定係「撳」定「滑」。手指郁超過 THRESH，或者瀏覽器接手做
+  // 捲動（會派 pointercancel），就當捲動處理，唔跳頁。
+  // 用記低嗰行而唔用 pointerup 嘅 e.target：就算鍵盤收起令版面跳咗，
+  // 仍然揀中你最初撳嗰行——原本個 blur 問題一樣解到。
+  const THRESH=10;
+  let last=0, sx=0, sy=0, srow=null, moved=false;
+  const fire=row=>{
+    if(!row) return;
+    const now=Date.now(); if(now-last<400) return; last=now;
+    omniPick(row.getAttribute('data-go'));
+  };
+  box.addEventListener('pointerdown', e=>{
+    srow=e.target.closest('.sug'); sx=e.clientX; sy=e.clientY; moved=false;
+    // 滑鼠唔會捲動，可以照封 blur；觸控一定要留返原生捲動，唔准 preventDefault
+    if(e.pointerType==='mouse' && srow) e.preventDefault();
+  });
+  box.addEventListener('pointermove', e=>{
+    if(srow && (Math.abs(e.clientX-sx)>THRESH || Math.abs(e.clientY-sy)>THRESH)) moved=true;
+  });
+  box.addEventListener('pointercancel', ()=>{ srow=null; moved=false; });
+  box.addEventListener('pointerup', e=>{
+    const row=srow; srow=null;
+    if(!row || moved) return;          // 滑過＝碌 list，唔算揀
+    e.preventDefault(); e.stopPropagation();
+    fire(row);
+  });
+  box.addEventListener('click', e=>{   // e2e 用 .click()；真觸控走上面條路，靠 400ms 去重
+    const row=e.target.closest('.sug'); if(!row) return;
+    e.preventDefault(); e.stopPropagation();
+    fire(row);
+  });
+}
+function omniGo(){
+  const first=$('#omnisug').querySelector('.sug');
+  if(first){ omniPick(first.getAttribute('data-go')); return; }
+  // 冇任何建議先落搜尋結果頁（唔係專題）——用家打成句嘢，第一意圖係「搵呢句喺邊」
+  const s=$('#omni').value.trim(); if(s) go(`#/search?q=${encodeURIComponent(s)}`);
+}
+
+// ── UI-6c①：舊 /settings/（75 行獨立頁）整頁收入浮動方塊 ──
+const THEME_OPTS=[
+  ['auto', '跟隨系統','同你部機嘅深色／淺色設定一致',['var(--bg)','#0b1018','#f6f8fc']],
+  ['dark', '深色',    '長時間讀經、夜晚用',          ['#0b1018','#16202f','#e9eef7']],
+  ['light','淺色',    '光線充足、打印前預覽',        ['#f6f8fc','#ffffff','#141c28']],
+];
+function settingsHTML(){
+  const cur=getTheme();
+  return `<h3 style="margin-top:0">外觀</h3>
+    <p class="note">揀「跟隨系統」嘅話，你部機轉夜間模式呢度即刻跟住轉。</p>
+    <div class="opts">${THEME_OPTS.map(([v,lb,ds,sw])=>`
+      <label class="opt${cur===v?' on':''}" onclick="pickTheme('${v}')">
+        <input type="radio" name="theme" value="${v}" ${cur===v?'checked':''}>
+        <span><span class="lb">${lb}</span><br><span class="ds">${ds}</span></span>
+        <span class="swatch">${sw.map(c=>`<i style="background:${c}"></i>`).join('')}</span>
+      </label>`).join('')}</div>
+    <p class="note">星圖<b>維持深色</b>——要黑底先見到星，係圖表本身嘅需要，唔係漏咗改。</p>
+    <h3 style="margin-top:18px">提示訊息</h3>
+    <p class="note">查經模式第一次到訪會解釋訊號燈係咩，睇過就唔再出。</p>
+    <button class="btn" onclick="resetHints(this)">重新顯示入門提示</button>
+    <h3 style="margin-top:18px">工具</h3>
+    <p class="note">唔常用、唔屬讀經流程嘅嘢擺喺呢度，唔佔導航位。</p>
+    <button class="btn" onclick="panelClose();go('#/brief')">🖨 備課（研經簡報 · 驗講章）</button>
+    <p class="note" style="margin-top:10px">引擎 demo 已由導航移走，內容仲喺度：
+      <a class="lnk" style="display:inline" href="/demo/">/demo/ →</a></p>
+    <p class="note" style="margin-top:14px">設定只存喺你部機（localStorage），唔會上傳，換部機要重新設定。</p>`;
+}
+function openSettings(){ PLAST='⚙️ 設定'; panelSet(settingsHTML(),'⚙️ 設定'); }
+function pickTheme(v){ setTheme(v); if(PS.length) panelSet(settingsHTML(),'⚙️ 設定'); }
+function resetHints(btn){
+  Object.keys(localStorage).filter(k=>k.startsWith('bib_hint_')).forEach(k=>localStorage.removeItem(k));
+  btn.textContent='已重設 ✓'; setTimeout(()=>btn.textContent='重新顯示入門提示',1800);
+}
+// 揀咗「跟隨系統」，部機轉主題要即刻跟——唔使 reload
+matchMedia('(prefers-color-scheme: light)').addEventListener('change',()=>{
+  if(getTheme()==='auto') applyTheme('auto');
+});
+
+// ── UI-6c②：備課（舊 /brief/）遷入 shell ──
+// 兩個工具**成本完全唔同**，所以待遇唔同：
+//   驗講章  = 純 embedding 檢索，冇 LLM → 2026-08-11 解封，即用即有
+//   研經簡報 = 真係 call opus → 保留登入牆，但要**事先講明**，唔好撳完先話你知
+//   （舊頁係撳完先彈「需要登入」，而站台冇登入 UI ⇒ 上線到而家 llm_jobs 0 筆）
+function briefView(){
+  const st=here();
+  const bk=(st&&st.b)||45, ch=(st&&st.c)||8;
+  $('#canvas').innerHTML=`
+    <h1 style="font-size:22px;font-weight:850;margin:12px 0 4px">🖨 備課</h1>
+    <p class="note">為傳道人／查經組長而設。</p>
+    <div style="display:flex;gap:8px;margin:10px 0">
+      <button class="btn pri" id="bt2" onclick="briefTab(2)">驗講章</button>
+      <button class="btn" id="bt1" onclick="briefTab(1)">研經簡報</button></div>
+
+    <div id="bp2">
+      <p class="note">貼低講章草稿，每段同全經 31,002 節比對，出「經文語義支持度」。
+        <b>唔使登入</b>——呢個工具冇用 LLM，純檢索。</p>
+      <textarea id="sermon" rows="9" placeholder="貼低你嘅講章草稿（段落之間用空行分隔）……"></textarea>
+      <button class="btn pri" style="margin-top:8px" onclick="briefAudit()">驗講章</button>
+      <div id="bo2"></div>
+    </div>
+
+    <div id="bp1" style="display:none">
+      <div class="warnbox" style="margin-bottom:10px"><b>呢個工具而家開唔到。</b>
+        研經簡報要 call LLM（成本高），所以擺喺帳號後面——但站台暫時未開放註冊，
+        撳落去只會回「須登入」。<b>唔想你白撳，所以事先講明。</b><br>
+        <span class="note">計劃中：planning IA-8「AI點講」會落實按需生成＋配額機制，
+        呢個工具跟同一套走。喺嗰之前，用<b>查經模式</b>嘅訊號燈同 OIA 材料備課——
+        果啲全部係預計好嘅真數據，唔使登入。</span></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;opacity:.5">
+        <select id="bbk" disabled style="padding:9px;background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:9px"></select>
+        <input id="bch" type="number" value="${ch}" disabled style="width:80px">
+        <input id="bv0" type="number" value="1" disabled style="width:80px">
+        <input id="bv1" type="number" value="11" disabled style="width:80px">
+        <button class="btn" disabled>生成簡報</button>
+      </div>
+      <p class="note" style="margin-top:10px">
+        <span class="lnk" style="display:inline" onclick="go('#/study/${bk}/${ch}')">
+          👥 開返 ${esc((BKS.find(x=>x.no===bk)||{}).zh||'')} ${ch} 嘅查經材料 →</span></p>
+    </div>`;
+  const sel=$('#bbk');
+  if(sel) sel.innerHTML=BKS.map(b=>`<option value="${b.no}" ${b.no===bk?'selected':''}>${b.zh}</option>`).join('');
+}
+function briefTab(n){
+  $('#bp1').style.display=n===1?'':'none'; $('#bp2').style.display=n===2?'':'none';
+  $('#bt1').className='btn'+(n===1?' pri':''); $('#bt2').className='btn'+(n===2?' pri':'');
+}
+async function briefAudit(){
+  const out=$('#bo2'), text=$('#sermon').value.trim();
+  if(text.length<30){ out.innerHTML='<div class="warnbox">請貼多啲內容（至少 30 字）。</div>'; return; }
+  out.innerHTML='<div class="loading">逐段同全經比對緊…</div>';
+  let r; try{ r=await apiPost('/sermon/audit',{text}); }
+  catch(e){ out.innerHTML=`<div class="warnbox">${esc(e.message)}</div>`; return; }
+  out.innerHTML=`<h3 style="margin-top:16px">結果</h3>
+    <p class="note">${esc(r.summary)}。「支持度低」＝喺聖經搵唔到語義上貼題嘅經文
+      （唔等於錯，但值得再諗）。</p>
+    ${r.paragraphs.map((p,i)=>`
+    <div class="${p.grounded?'scripture':'refusal'}" style="margin:10px 0">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px">
+        <b>第 ${i+1} 段</b>
+        <span class="mono">${p.grounded?'✅ ':'⚠️ '}${esc(p.verdict)}　top1=${p.top1} margin=${p.margin}</span></div>
+      <div class="vtext" style="margin:6px 0">${esc(p.para)}</div>
+      <div class="mono">最貼近經文：</div>
+      ${p.support.map(s=>`<div class="item" style="cursor:pointer;font-size:13px"
+        onclick="briefOpen('${esc(s.ref)}')"><span class="ref">${esc(s.ref)}</span>
+        <span class="mono"> cos ${s.cos}</span> ${esc(s.text)}</div>`).join('')}
+      ${renderCitations(p.citations)}
+    </div>`).join('')}
+    <div class="warnbox">呢個工具量度嘅係「經文語義支持度」，唔係神學正確性。
+      講章嘅價值唔止於經文密度——但如果一段完全搵唔到支持，值得再檢視。</div>`;
+}
+// 單頁化嘅得益：驗講章嗰啲支持經文，撳落去直接入讀經（舊頁只係死文字）
+function briefOpen(ref){
+  const r=parseRefStr(BKS,ref);
+  if(r) go(`#/read/${r.b}/${r.c}`+(r.v?`?v=${r.v}`:''));
+}
+
+// ── 極簡首頁（Project 164 Screen ①：AI 意圖框＋續讀卡＋66 卷選卷器，零按鈕牆）──
+let HOME_TESTAMENT = 'OT';
+function renderBookPickerGrid(testament){
+  HOME_TESTAMENT = testament;
+  const grid = document.getElementById('homeBookGrid');
+  if(!grid || !BKS.length) return;
+  const arr = BKS.filter(b => testament==='OT' ? b.no<=39 : b.no>=40);
+  grid.innerHTML = arr.map(b =>
+    `<button type="button" class="ux-bk-pill" onclick="go('#/study/${b.no}/1')">${esc(shBk(b))}</button>`
+  ).join('');
+  document.querySelectorAll('.ux-t-btn').forEach(btn => btn.classList.toggle('on', btn.dataset.t===testament));
+}
+let _heroObs = null;
+function submitHeroCanvas(ev){
+  if(ev) ev.preventDefault();
+  const inp = document.getElementById('heroAiIn');
+  const q = (inp ? inp.value : '').trim();
+  if(!q) return;
+  if(window.BibleomeUnified){
+    window.BibleomeUnified.navigate(q, { bks: BKS });
+    return;
+  }
+  const ref = (typeof parseRefStr==='function') ? parseRefStr(BKS, q) : null;
+  if(ref && q.length <= 16){
+    go(`#/study/${ref.b}/${ref.c}`+(ref.v?`?v=${ref.v}`:''));
+    return;
+  }
+  go(`#/q?q=${encodeURIComponent(q)}`);
+}
+async function zeroState(){
+  const isEn = (LANG==='en');
+  const last = (window.BibleomeShell && window.BibleomeShell.getLastStudy()) || {b:45, c:8, ref: isEn?'Romans 8':'羅馬書 8'};
+  const lastBk = BKS.find(x=>x.no===last.b);
+  const lastRef = lastBk ? `${shBk(lastBk)} ${last.c}` : (last.ref || (isEn?'Romans 8':'羅馬書 8'));
+  const chips = isEn
+    ? [
+        ['🧠 What is wisdom?', '#/q?q=' + encodeURIComponent('What is wisdom?') + '&tab=answer&ask=1'],
+        ['⚖️ Faith vs works?', '#/q?q=' + encodeURIComponent('Are we justified by faith or by works?') + '&tab=answer&ask=1'],
+        ['🏷️ #Work & Integrity', '#/q?q=' + encodeURIComponent('Dealing with workplace betrayal') + '&tab=canvas'],
+        ['📖 Romans 8:1', '#/study/45/8?v=1']
+      ]
+    : [
+        ['🧠 什麼是智慧？', '#/q?q=' + encodeURIComponent('什麼是智慧？') + '&tab=answer&ask=1'],
+        ['⚖️ 信心還是行為稱義？', '#/q?q=' + encodeURIComponent('人稱義是因著信心，還是因著行為？') + '&tab=answer&ask=1'],
+        ['🏷️ #面對不公', '#/q?q=' + encodeURIComponent('最近職場被人設局好唔甘心') + '&tab=canvas'],
+        ['📖 羅馬書 8:1', '#/study/45/8?v=1']
+      ];
+  $('#canvas').innerHTML=`
+    <style>
+      .ux-home{max-width:760px;margin:18px auto 34px;display:flex;flex-direction:column;gap:16px}
+      .ux-hero-box{background:var(--ux-surface,var(--card));border:1.5px solid var(--ux-accent,#2d55b8);border-radius:20px;padding:20px 20px 18px;box-shadow:0 8px 28px rgba(45,85,184,.09);position:relative}
+      .ux-hero-k{font-size:12px;font-weight:800;color:var(--ux-accent,#2d55b8);letter-spacing:.04em;margin-bottom:6px}
+      .ux-hero-h{font-size:clamp(21px,3.6vw,28px);font-weight:850;margin:0 0 12px;letter-spacing:-.02em;color:var(--ux-ink,var(--ink))}
+      .ux-hero-wrap{position:relative}
+      .ux-hero-form{display:flex;gap:8px;align-items:center}
+      .ux-hero-form input{flex:1;min-width:0;padding:12px 15px;border-radius:13px;border:1px solid var(--ux-line,var(--line));background:var(--ux-surface2,var(--bg2));color:var(--ux-ink,var(--ink));font-size:15px;outline:none}
+      .ux-hero-form input:focus{border-color:var(--ux-accent,#2d55b8)}
+      .ux-hero-form button{padding:12px 18px;border-radius:13px;border:none;background:var(--ux-accent,#2d55b8);color:#fff;font-weight:800;font-size:14.5px;cursor:pointer;white-space:nowrap}
+      .ux-resume{display:flex;justify-content:space-between;align-items:center;gap:12px;text-decoration:none;color:inherit;background:var(--ux-surface,var(--card));border:1px solid var(--ux-line,var(--line));border-radius:16px;padding:15px 18px;transition:border-color .15s}
+      .ux-resume:hover{border-color:var(--ux-accent,var(--accent))}
+      .ux-picker{background:var(--ux-surface,var(--card));border:1px solid var(--ux-line,var(--line));border-radius:16px;padding:16px 18px}
+      .ux-picker-hdr{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+      .ux-t-tabs{display:inline-flex;background:var(--ux-surface2,var(--bg2));padding:3px;border-radius:10px;gap:3px}
+      .ux-t-btn{border:none;background:transparent;color:var(--ux-muted,var(--muted));font-weight:800;font-size:12.5px;padding:5px 12px;border-radius:8px;cursor:pointer}
+      .ux-t-btn.on{background:var(--ux-surface,var(--card));color:var(--ux-accent,var(--accent));box-shadow:0 1px 3px rgba(0,0,0,.1)}
+      .ux-bk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:7px}
+      .ux-bk-pill{padding:8px 6px;border-radius:10px;border:1px solid var(--ux-line,var(--line));background:var(--ux-surface2,var(--bg2));color:var(--ux-ink,var(--ink));font-size:13px;font-weight:700;cursor:pointer;text-align:center;transition:border-color .12s}
+      .ux-bk-pill:hover{border-color:var(--ux-accent,var(--accent));color:var(--ux-accent,var(--accent))}
+      .ux-home-foot{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding-top:4px}
+    </style>
+    <div class="ux-home">
+      <section class="ux-hero-box" id="uxHeroBox">
+        <div class="ux-hero-k">🔍 ${isEn?'UNIFIED SEARCH · SCRIPTURE · EVIDENCE Q&A · CONTEXT CANVAS':'全站統一入口 · 查經文 · 循證問答 · 處境積木'}</div>
+        <h1 class="ux-hero-h">${isEn?'Search Scripture, ask a question, or explore a life moment':'想查經文、問難題，定帶住處境而來？'}</h1>
+        <div class="ux-hero-wrap">
+          <form class="ux-hero-form" onsubmit="submitHeroCanvas(event)">
+            <input id="heroAiIn" type="search" enterkeyhint="search" autocomplete="off" placeholder="${isEn?'e.g. Rom 8:1, What is wisdom?, workplace betrayal, H2617…':'輸入經文（羅8:1）、提問（婚前性行為可以嗎？）、原文或處境…'}">
+            <button type="submit">${isEn?'Go →':'搜尋 →'}</button>
+          </form>
+          <div id="heroSug" class="uni-sug-box"></div>
+        </div>
+        <div class="ux-pill-row" style="margin-top:11px">
+          ${chips.map(([lbl, href]) => `<button type="button" class="ux-chip" onclick="go('${href}')">${esc(lbl)}</button>`).join('')}
+        </div>
+      </section>
+
+      <a class="ux-resume" href="#/study/${last.b}/${last.c}">
+        <div>
+          <div style="font-size:11.5px;font-weight:800;color:var(--ux-accent,var(--accent));margin-bottom:3px">📖 ${isEn?'CONTINUE STUDYING':'上次閱讀 · 續讀卡'}</div>
+          <div style="font-size:17px;font-weight:850">${esc(lastRef)}</div>
+          <div style="font-size:12.5px;color:var(--ux-muted,var(--muted));margin-top:2px">${isEn?'Resume OIA notes, original terms & context':'一秒接續上次查經、原文與時空脈絡'}</div>
+        </div>
+        <span class="ux-cta" style="flex:none">${isEn?'Resume →':'繼續 →'}</span>
+      </a>
+
+      <section class="ux-picker">
+        <div class="ux-picker-hdr">
+          <div style="font-weight:800;font-size:15px">📚 ${isEn?'66 Books':'66 卷選卷'}</div>
+          <div class="ux-t-tabs">
+            <button type="button" class="ux-t-btn on" data-t="OT" onclick="renderBookPickerGrid('OT')">${isEn?'OT (39)':'舊約 (39)'}</button>
+            <button type="button" class="ux-t-btn" data-t="NT" onclick="renderBookPickerGrid('NT')">${isEn?'NT (27)':'新約 (27)'}</button>
+          </div>
+        </div>
+        <div class="ux-bk-grid" id="homeBookGrid"></div>
+      </section>
+
+      <div class="ux-home-foot">
+        <a class="ux-chip" href="/answer/">🧠 ${isEn?'Verified Q&A Encyclopedia':'循證問答百科庫'}</a>
+        <button class="ux-chip" id="znebbtn" onclick="showNebula()">🌌 ${isEn?'31,002-Verse Semantic Nebula':'31,002 節全經語義星圖'}</button>
+        <a class="ux-chip" href="/explore/">🧭 ${isEn?'6 Visual Atlases':'探索六大圖譜'}</a>
+        <a class="ux-chip" href="/docs/">📄 ${isEn?'Documentation':'文件中心'}</a>
+        <a class="ux-chip" href="https://bibleome.org/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px" title="${isEn?'Bibleome Open Source Portal (bibleome.org)':'Bibleome 開源官網 (bibleome.org)'}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span>bibleome.org · ${isEn?'Open Source':'開源官網'}</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>
+      </div>
+      <div class="zwrap" id="znebwrap" style="display:none">
+        <canvas id="zneb" width="1400" height="560"></canvas>
+        <div class="zcap" id="zcap">${T('載入 31,002 節語義座標…')}</div>
+      </div>
+    </div>`;
+  renderBookPickerGrid(HOME_TESTAMENT);
+  if(window.BibleomeUnified){
+    window.BibleomeUnified.attachLiveSuggest($('#heroAiIn'), $('#heroSug'));
+  }
+  if(_heroObs){ _heroObs.disconnect(); _heroObs = null; }
+  const heroBox = document.getElementById('uxHeroBox');
+  if(heroBox && 'IntersectionObserver' in window){
+    _heroObs = new IntersectionObserver((entries) => {
+      if(!document.body.classList.contains('is-home')) return;
+      document.body.classList.toggle('scrolled-past-hero', !entries[0].isIntersecting);
+    }, { threshold: 0.05 });
+    _heroObs.observe(heroBox);
+  }
+}
+
+function showNebula(){
+  const b=$('#znebbtn'); if(b) b.style.display='none';
+  const w=$('#znebwrap'); if(w) w.style.display='block';
+  drawNebula();
+}
+
+let NEB=null;                                  // 解碼過嘅座標 cache，返返零狀態唔使再落
+async function drawNebula(){
+  const cv=$('#zneb'), cx=cv&&cv.getContext('2d'); if(!cx) return;
+  let XY,BK,RF,N,shown=0;
+  try{
+    if(NEB){ ({XY,BK,RF,N}=NEB); }
+    else{
+    // 座標行原生二進制（uint16 LE）。舊版係 base64 字串，前端要逐 byte 砌 typed array——
+    // 嗰個 pattern 同混淆 malware loader 一模一樣，2026-08-10 中過 Safe Browsing 紅屏。
+    const [m,buf]=await Promise.all([api('/coords.meta'), binFetch('/coords.bin')]);
+    N=m.n; BK=m.books; RF=m.refs_meta;
+    const u16=new Uint16Array(buf);
+    XY=new Float32Array(N*2);
+    for(let i=0;i<N*2;i++) XY[i]=(u16[i]/65535)*2-1;
+    NEB={XY,BK,RF,N};
+    }
+  }catch(e){ const w=$('#znebwrap');
+    if(w) w.innerHTML=`<div class="warnbox">${T('星圖載入失敗，試下 refresh。')}</div>`; return; }
+  const hue=b=>(b-1)/66*310;
+  const P=i=>[(XY[i*2]+1)/2*cv.width*0.94+cv.width*0.03,(XY[i*2+1]+1)/2*cv.height*0.90+cv.height*0.05];
+  function draw(u){ cx.fillStyle='#05080e'; cx.fillRect(0,0,cv.width,cv.height);
+    for(let i=0;i<u;i++){ const [x,y]=P(i);
+      cx.fillStyle=`hsla(${hue(BK[i])},72%,64%,${0.30+0.35*Math.random()})`; cx.fillRect(x,y,1.5,1.5); } }
+  (function sweep(){
+    shown=Math.min(N,shown+Math.ceil(N/90)); draw(shown);
+    const cap=$('#zcap'); if(cap) cap.textContent = shown<N
+      ? T2('{a} / {b} 節…', {a: shown.toLocaleString(), b: N.toLocaleString()})
+      : T('31,002 節按語義相似度攤開——擠埋一齊＝講緊相似嘅嘢。撳任何一粒星 →');
+    if(shown<N) requestAnimationFrame(sweep);
+  })();
+  cv.onclick=async ev=>{
+    if(shown<N) return;
+    const r=cv.getBoundingClientRect();
+    const mx=(ev.clientX-r.left)*cv.width/r.width, my=(ev.clientY-r.top)*cv.height/r.height;
+    let best=-1,bd=1e9;
+    for(let i=0;i<N;i++){ const [x,y]=P(i); const d2=(x-mx)**2+(y-my)**2; if(d2<bd){bd=d2;best=i;} }
+    if(bd>900) return;
+    const [b,c,v]=RF[best];
+    let d; try{ d=await api(`/peek/${b}/${c}/${v}`); }catch(e){ return; }
+    panelPush(`<h3 style="margin-top:0">${esc(d.ref)}</h3><div class="vtext">${esc(d.text)}</div>
+      ${d.seg?`<p class="note">所屬段落 ${esc(d.seg)}</p>`:''}
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="btn pri" onclick="panelClose();go('#/study/${d.b}/${d.c}?v=${d.v}')">📖 ${T('查經')}</button>
+        <button class="btn" onclick="panelClose();go('#/study/${d.b}/${d.c}?v=${d.v}')">👥 查經</button>
+      </div>`, esc(d.ref));
+  };
+}
+
+// ── UI-6c③：舊 URL 收官 ──
+// Apache 做真 301（SEO／舊分享連結要保得住），但**唔喺 Apache 砌 hash route**——
+// mod_rewrite 一個 RewriteCond 淨係俾到一組 %N backref，要由 ?b=&c=&v=&tr= 砌返
+// #/study/45/8?v=9 就要疊幾層 cond，脆而且測唔到。
+// 所以 Apache 只做 `/read/?b=45&c=8` → 301 → `/?legacy=read&b=45&c=8`（QSA 原封帶落），
+// 對照邏輯放喺呢度，e2e 測得到。轉完即刻 replaceState 抹走 ?legacy=，URL 保持乾淨。
+function legacyRedirect(){
+  const q=new URLSearchParams(location.search), L=q.get('legacy');
+  if(!L) return false;
+  const b=+q.get('b')||45, c=+q.get('c')||1;
+  const tail=[q.get('v')?`v=${q.get('v')}`:'', q.get('tr')&&q.get('tr')!=='cut'?`tr=${q.get('tr')}`:'']
+             .filter(Boolean).join('&');
+  let h='#/';
+  // ⚠️ 舊 /read/ 嘅**預設**係查經模式（read.html：mode 唔係 'read' 就當 'study'），
+  // 所以舊書籤要導去 #/study/ 先係「同佢當初見到嗰個畫面」。導去 #/read/ 會靜靜哋
+  // 收起訊號燈同 OIA，用家會以為功能冇咗。
+  // 讀經鏡頭已刪——舊 /read/ 一律導去查經（連 ?mode=read 都係）
+  if(L==='read')          h=`#/study/${b}/${c}`+(tail?`?${tail}`:'');
+  else if(L==='group')    h=`#/study/${b}/${c}`+(tail?`?${tail}`:'');
+  else if(L==='topic')    h='#/topic'+(q.get('q')?`?q=${encodeURIComponent(q.get('q'))}`:'');
+  else if(L==='brief')    h='#/brief';
+  else if(L==='settings') h='#/settings';
+  history.replaceState(0,'',location.pathname+h);
+  return true;
+}
+
+// ── 起動 ──
+(async function boot(){
+  BKS = await api('/books');
+  const o=$('#omni');
+  // placeholder 唔可以寫死喺 HTML：入面嘅例子（「我們在天上的父」「羅8」）本身要換語言。
+  o.placeholder = (LANG==='en')
+    ? 'Passage (Rom 8:1) · Ask a question · Original word or context…'
+    : '搵經文（羅8:1）· 問問題（什麼是智慧？）· 原文或處境…';
+  $('#ptitle').textContent = T('上下文');
+  $('#psize').title = T('拉大／縮細');
+  $('#pstack').querySelector('.x').title = T('閂');
+  var _stEl=document.querySelector('.shellbar .lens[title]'); if(_stEl) _stEl.title = T('切換深／淺色');
+  if(window.BibleomeUnified){
+    window.BibleomeUnified.attachLiveSuggest(o, $('#omnisug'));
+    o.addEventListener('keydown', e=>{
+      if(e.key==='Enter' && !e.defaultPrevented){
+        e.preventDefault();
+        $('#omnisug').style.display='none';
+        o.blur();
+        window.BibleomeUnified.navigate(o.value, { bks: BKS });
+      }
+    });
+  } else {
+    bindOmniSug();
+    o.oninput=omniSuggest;
+    o.onkeydown=e=>{ if(e.key==='Enter'){e.preventDefault();omniGo();}
+                     if(e.key==='Escape'){$('#omnisug').style.display='none';o.blur();} };
+  }
+  addEventListener('keydown',e=>{
+    if(e.key==='/' && !/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||'')){
+      e.preventDefault();
+      const hi = document.getElementById('heroAiIn');
+      if(document.body.classList.contains('is-home') && !document.body.classList.contains('scrolled-past-hero') && hi) hi.focus();
+      else o.focus();
+    }
+  });
+  legacyRedirect();          // replaceState 唔會觸發 hashchange，所以照樣行下面 route()
+  route();
+})();
+</script><script src="/app/auth-sync.js?v=20261208d" defer></script><script src="/app/canvas-blocks.js?v=20261210a" defer></script><script src="/app/app-shell.js?v=20261215e" defer></script></body></html>

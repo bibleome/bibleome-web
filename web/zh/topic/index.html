@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="zh-Hant-HK"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>專題 | Bibleome</title><link rel="stylesheet" href="/app/style.css?v=1786437327">
+<script>(function(){var t=localStorage.getItem("bib_theme")||"auto";var d=t==="dark"||(t==="auto"&&!matchMedia("(prefers-color-scheme: light)").matches);if(!d)document.documentElement.classList.add("light");})();</script>
+</head><body>
+<div class="wrap"><div id="host"><div class="loading">載入中…</div></div></div>
+<script src="/app/common.js?v=1786437327"></script>
+<script src="/app/view-topic.js?v=1786425886"></script>
+<script>
+// 舊 /topic/ 獨立頁 = view-topic.js 嘅其中一個宿主（另一個係單頁 shell #/topic?q=）。
+mountChrome('/topic/');
+const qs=new URLSearchParams(location.search);
+topicMount($('#host'), {
+  q:qs.get('q'),
+  panel:(h,t)=>{ ensureModal(); $('#vmask').classList.add('on');
+    $('#vmodal').innerHTML='<span class="close" onclick="$(\'#vmask\').classList.remove(\'on\')">✕</span>'+h; },
+  onNav:q=>history.replaceState(0,'','?q='+encodeURIComponent(q))
+});
+</script></body></html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html><html lang="zh-Hant-HK"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>文件中心 — Bibleome</title>
+<meta name="description" content="Bibleome 完整文字文件總覽：使用指南、功能簡介、方法論、Tacit 客觀查經技巧庫、開放規格、支援中心與私隱條款。">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>(function(){var t=localStorage.getItem("bib_theme")||"auto";
+var d=t==="dark"||(t==="auto"&&!matchMedia("(prefers-color-scheme: light)").matches);
+if(!d)document.documentElement.classList.add("light");})();</script>
+<style>
+:root{
+  --bg:#0b1018; --bg2:#121a26; --card:#16202f; --line:#25344a;
+  --ink:#e9eef7; --muted:#8b9ab3; --accent:#5b8cff; --accent2:#2fd6a6;
+  --head:#cbd6ea; --r:12px;
+}
+html.light{
+  --bg:#f6f8fc; --bg2:#eaeff7; --card:#ffffff; --line:#d5dde9;
+  --ink:#141c28; --muted:#4d5a70; --accent:#2f5fd0; --accent2:#0b8462;
+  --head:#101826;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,"Noto Sans CJK TC","Noto Sans TC",sans-serif;
+  line-height:1.68;font-size:15.5px}
+.wrap{max-width:960px;margin:0 auto;padding:24px 18px 90px}
+.topbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+.topbar a{color:var(--accent);text-decoration:none;font-size:.93rem}
+.topbar a:hover{text-decoration:underline}
+.lang-pill{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:3px 12px;font-size:.84rem}
+h1{font-size:1.75rem;margin:10px 0 6px;color:var(--head)}
+h2{font-size:1.18rem;color:var(--head);border-left:4px solid var(--accent);padding-left:12px;margin:32px 0 14px}
+.sub{color:var(--muted);font-size:.95rem;margin:6px 0 18px}
+.doc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.doc-card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--r);padding:16px 18px;text-decoration:none;color:var(--ink);
+  transition:border-color .15s,transform .15s,background .15s}
+.doc-card:hover{border-color:var(--accent);background:var(--bg2);transform:translateY(-1px)}
+.doc-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.doc-ico{font-size:1.18rem;line-height:1}
+.doc-title{font-weight:700;font-size:1.01rem;color:var(--head);flex:1}
+.doc-badge{font-size:.73rem;padding:2px 8px;border-radius:999px;background:var(--bg2);
+  border:1px solid var(--line);color:var(--accent2);font-weight:600;white-space:nowrap}
+.doc-desc{margin:0 0 10px;font-size:.89rem;color:var(--muted);flex:1}
+.doc-path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.79rem;color:var(--accent)}
+.foot{margin-top:42px;padding-top:16px;border-top:1px solid var(--line);font-size:.86rem;color:var(--muted)}
+.foot a{color:var(--accent)}
+.fab{position:fixed;right:14px;bottom:14px;display:flex;gap:8px;z-index:9}
+.fab a,.fab button{background:var(--card);border:1px solid var(--line);border-radius:999px;
+  padding:8px 14px;font-size:.85rem;text-decoration:none;color:var(--ink);cursor:pointer;font-family:inherit;line-height:1.3}
+.fab button:hover,.fab a:hover{border-color:var(--accent)}
+</style><link rel="stylesheet" href="/app/app-shell.css?v=20261214u9">
+</head><body id="top"><div class="wrap">
+
+<div class="topbar">
+  <a href="/">← 返回 Bibleome</a>
+  <a class="lang-pill" href="https://bibleome.com/docs/">English</a>
+</div>
+
+<h1>文件中心</h1>
+<p class="sub">集中收錄 Bibleome 的使用指南、功能簡介、公開方法論、客觀查經技巧庫與開放規格文件。</p>
+
+<h2>核心指南與方法論</h2><div class="doc-grid"><a class="doc-card" href="/guide/"><div class="doc-head"><span class="doc-ico">📘</span><span class="doc-title">使用指南</span><span class="doc-badge">Guide</span></div><p class="doc-desc">從讀經、語義搜尋、原文詞典、對照譯本到小組查經備課的完整功能操作教學。</p><span class="doc-path">/guide/ →</span></a><a class="doc-card" href="/main/"><div class="doc-head"><span class="doc-ico">🏛️</span><span class="doc-title">功能簡介（項目總覽）</span><span class="doc-badge">Overview</span></div><p class="doc-desc">認識 Bibleome「聖經數據體」的定位、核心功能特色、零幻覺設計理念與生態藍圖。</p><span class="doc-path">/main/ →</span></a><a class="doc-card" href="/method/"><div class="doc-head"><span class="doc-ico">🔬</span><span class="doc-title">方法論</span><span class="doc-badge">Transparency</span></div><p class="doc-desc">全面公開每個演算法公式、OIA 八階段核查流程、訊號燈、中譯損耗溫度計、Grounding 憲法與已知限制。</p><span class="doc-path">/method/ →</span></a><a class="doc-card" href="/tacit/"><div class="doc-head"><span class="doc-ico">🧭</span><span class="doc-title">Tacit 客觀查經技巧庫</span><span class="doc-badge">55 Moves</span></div><p class="doc-desc">公開列出 OIA 引擎採用的 55 招程序化客觀查經微動作（CM01–CM55）、適用文體與出處代號。</p><span class="doc-path">/tacit/ →</span></a><a class="doc-card" href="/book/"><div class="doc-head"><span class="doc-ico">📚</span><span class="doc-title">66 卷整卷綜覽（篇幅熱圖）</span><span class="doc-badge">Book Survey</span></div><p class="doc-desc">檢視每卷聖經章節篇幅分佈、異常高密度峰值、首尾呼應框架與高頻原文詞根。</p><span class="doc-path">/book/ →</span></a><a class="doc-card" href="/character/"><div class="doc-head"><span class="doc-ico">👤</span><span class="doc-title">聖經人物傳記弧線</span><span class="doc-badge">Biographical</span></div><p class="doc-desc">同名人物自動防混消歧（撒迦利亞／猶大／馬利亞等），追蹤早中晚全卷出現軌跡與關係網。</p><span class="doc-path">/character/ →</span></a><a class="doc-card" href="/answer/"><div class="doc-head"><span class="doc-ico">🧭</span><span class="doc-title">Bibleome 循證問答引擎</span><span class="doc-badge">Answer Engine</span></div><p class="doc-desc">輸入任何聖經問題：先由純程式計算全經 31,102 節無偏統計、六層證據與無監督聚類並鎖定短碼卷宗，再以 Grok 閉卷正面立論並經 QA_G1–QA_G5 零幻覺守衛驗收。</p><span class="doc-path">/answer/ →</span></a><a class="doc-card" href="/motifs/"><div class="doc-head"><span class="doc-ico">🧵</span><span class="doc-title">正典意思聯網與 LXX 跨約詞橋</span><span class="doc-badge">182 Motifs</span></div><p class="doc-desc">以開源七十士譯本（LXX）跨約詞橋、34 萬交叉引用與 OIA 意思層，橫跨 66 卷追蹤 182 個正典母題演變與四傳統張力。</p><span class="doc-path">/motifs/ →</span></a><a class="doc-card" href="/meaning/"><div class="doc-head"><span class="doc-ico">💡</span><span class="doc-title">OIA 跨詞深層呼應</span><span class="doc-badge">Cross-Lexical</span></div><p class="doc-desc">無須共享原文詞或串珠表——由 OIA 深層語意與反回音室盲審獨立辨識的跨卷結構與神學呼應（補齊傳統串珠盲區）。</p><span class="doc-path">/meaning/ →</span></a><a class="doc-card" href="/opposite/"><div class="doc-head"><span class="doc-ico">⚖️</span><span class="doc-title">正典相反與張力經文對照</span><span class="doc-badge">Opposites</span></div><p class="doc-desc">直視表面神學矛盾、正典兩極張力與盟約翻轉——列出衝突焦點、處境差異與四傳統中立視角。</p><span class="doc-path">/opposite/ →</span></a><a class="doc-card" href="/scholar/"><div class="doc-head"><span class="doc-ico">🧪</span><span class="doc-title">現代七科雙盲對碰（Scholar）</span><span class="doc-badge">7 Disciplines</span></div><p class="doc-desc">心理、輔導、經濟、領導、社會、法理與哲學 7 大現代學科獨立雙盲 OIA，與聖經經文及跨學科實證研究進行對照與互照。</p><span class="doc-path">/scholar/ →</span></a></div><h2>開放規格與參考架構</h2><div class="doc-grid"><a class="doc-card" href="/bibleml/"><div class="doc-head"><span class="doc-ico">🧬</span><span class="doc-title">BibleML 開放標記規格</span><span class="doc-badge">Open Spec</span></div><p class="doc-desc">結構化聖經語料與跨譯本標記語言（Bible Language）實驗標準文件。</p><span class="doc-path">/bibleml/ →</span></a><a class="doc-card" href="/api/openapi.json"><div class="doc-head"><span class="doc-ico">⚡</span><span class="doc-title">公開 API 規格（OpenAPI）</span><span class="doc-badge">27 Endpoints</span></div><p class="doc-desc">免費、免 API Key、唯讀的 27 個聖經與原文數據端點（供開發者與 LLM 調用）。</p><span class="doc-path">/api/openapi.json →</span></a><a class="doc-card" href="/theology/"><div class="doc-head"><span class="doc-ico">🧱</span><span class="doc-title">系統神學推演引擎說明</span><span class="doc-badge">Bottom-Up</span></div><p class="doc-desc">由下而上、每項神學推論皆附可核查經文證據鏈的環環相扣推演架構。</p><span class="doc-path">/theology/ →</span></a><a class="doc-card" href="/value/"><div class="doc-head"><span class="doc-ico">⚖️</span><span class="doc-title">聖經價值觀圖譜（Zero-k）</span><span class="doc-badge">Value Atlas</span></div><p class="doc-desc">從全本聖經歸納的倫理與核心價值觀結構圖譜。</p><span class="doc-path">/value/ →</span></a></div><h2>支援、條款與私隱政策</h2><div class="doc-grid"><a class="doc-card" href="/support/"><div class="doc-head"><span class="doc-ico">💬</span><span class="doc-title">支援中心</span><span class="doc-badge">Help</span></div><p class="doc-desc">常見問題解答、錯誤與分段回報管道，以及聯絡方式。</p><span class="doc-path">/support/ →</span></a><a class="doc-card" href="/privacy/"><div class="doc-head"><span class="doc-ico">🛡️</span><span class="doc-title">隱私權政策</span><span class="doc-badge">Privacy</span></div><p class="doc-desc">匿名訪客優先原則、資料收集界線與零廣告追蹤承諾。</p><span class="doc-path">/privacy/ →</span></a><a class="doc-card" href="/terms/"><div class="doc-head"><span class="doc-ico">📜</span><span class="doc-title">服務條款</span><span class="doc-badge">Terms</span></div><p class="doc-desc">網站、行動應用程式及開放數據（CC BY 4.0）使用授權條款。</p><span class="doc-path">/terms/ →</span></a><a class="doc-card" href="/account-delete/"><div class="doc-head"><span class="doc-ico">🗑️</span><span class="doc-title">刪除帳號與個人資料</span><span class="doc-badge">Data Control</span></div><p class="doc-desc">自助刪除帳號及徹底清除所有雲端書籤、筆記與靈修紀錄指引。</p><span class="doc-path">/account-delete/ →</span></a></div>
+
+<p class="foot">所有核心文件同步維護中英雙語版本。 · <a href='/'>返回首頁</a> · <a href='https://bibleome.com/docs/'>Switch to English</a></p>
+
+<div class="fab">
+  <button id="themeBtn" type="button"></button>
+  <a href="#top">↑ 頂部</a>
+</div>
+
+<script>
+(function(){
+  var btn = document.getElementById('themeBtn');
+  var LABEL = {auto:'🌗 跟系統', dark:'🌙 深色', light:'☀️ 淺色'};
+  function isLight(t){
+    return t === 'light' || (t === 'auto' && matchMedia('(prefers-color-scheme: light)').matches);
+  }
+  function apply(t){
+    document.documentElement.classList.toggle('light', isLight(t));
+    btn.textContent = LABEL[t];
+  }
+  var cur = localStorage.getItem('bib_theme') || 'auto';
+  apply(cur);
+  btn.onclick = function(){
+    cur = cur === 'auto' ? 'dark' : (cur === 'dark' ? 'light' : 'auto');
+    localStorage.setItem('bib_theme', cur);
+    apply(cur);
+  };
+})();
+</script>
+</div>
+<script src="/app/auth-sync.js?v=20261208d"></script>
+<script src="/app/app-shell.js?v=20261214u9"></script>
+</body></html>

@@ -1,0 +1,20 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appIDs": [
+          "APPLE_TEAM_ID_PENDING.com.bibleome.app"
+        ],
+        "paths": [
+          "/open/*"
+        ]
+      }
+    ]
+  },
+  "webcredentials": {
+    "apps": [
+      "APPLE_TEAM_ID_PENDING.com.bibleome.app"
+    ]
+  }
+}

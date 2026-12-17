@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK" class="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>聖經 13 維視覺、動作、地理與導演參數總庫 — Bibleome Visual Params</title>
+<meta name="description" content="Project 173 Bibleome Visual Params：全聖經 13 大非人物視覺與導演參數總庫（建築聖物、日常器物、36 地貌映射 1,174 地點、神體留白異象、動植物、時代著裝、神蹟單線特效、群眾陣型、古代動作禮儀、光影時辰、文體鏡頭、地理路線、原聲樂器音景），100% 0 CJK 純英文。">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>(function(){var t=localStorage.getItem("bib_gallery_theme")||"light";
+if(t==="dark")document.documentElement.classList.remove("light");
+else document.documentElement.classList.add("light");})();</script>
+<link rel="stylesheet" href="/app/app-shell.css?v=20261215d">
+<style>
+:root{
+  --bg:#0b1018; --bg2:#121a26; --card:#151f2f; --line:#24334a;
+  --ink:#edf2fa; --muted:#95a4bc; --accent:#6495ff; --accent2:#2fd6a6; --gold:#f0b94f; --rose:#f06c85; --violet:#b084ff; --amber:#f59e42;
+}
+html.light{
+  --bg:#f6f4ee; --bg2:#ece8de; --card:#ffffff; --line:#ded8ca;
+  --ink:#192230; --muted:#566275; --accent:#2d55b8; --accent2:#147a5e; --gold:#b06d12; --rose:#b8324f; --violet:#6b3ec2; --amber:#b85a0b;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Noto Sans CJK HK","Noto Sans TC",sans-serif;line-height:1.6;font-size:15px}
+.wrap{max-width:1260px;margin:0 auto;padding:18px 16px 96px}
+.topbar-mini{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.nav-links{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.back-lnk{color:var(--accent);text-decoration:none;font-size:13.8px;font-weight:700}
+.back-lnk:hover{text-decoration:underline}
+.btn-pill{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:6px 13px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn-pill:hover{border-color:var(--accent)}
+.btn-accent{background:var(--accent);border-color:var(--accent);color:#fff}
+
+.hero{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:16px}
+.kicker{font-size:12px;font-weight:800;letter-spacing:.6px;color:var(--gold);text-transform:uppercase;margin-bottom:6px}
+.hero h1{margin:0 0 8px;font-size:clamp(22px,3.8vw,31px);font-weight:850;line-height:1.25}
+.hero p{margin:0;color:var(--muted);font-size:14.2px;max-width:940px}
+
+.kpi-top{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+@media(max-width:720px){.kpi-top{grid-template-columns:repeat(2,1fr)}}
+.kbox{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 13px}
+.kbox .num{font-size:22px;font-weight:850;line-height:1.2}
+.kbox .lbl{font-size:12px;color:var(--muted);margin-top:2px}
+
+.dim-groups{margin-top:14px;display:flex;flex-direction:column;gap:10px}
+.dg-title{font-size:11.8px;font-weight:800;color:var(--muted);letter-spacing:.4px;margin-bottom:5px;text-transform:uppercase}
+.stats-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+@media(max-width:960px){.stats-row{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:520px){.stats-row{grid-template-columns:repeat(2,1fr)}}
+.sbox{background:var(--bg2);border:1px solid var(--line);border-radius:11px;padding:8px 11px;cursor:pointer;transition:border-color .14s,transform .12s;text-align:left}
+.sbox:hover{border-color:var(--accent);transform:translateY(-1px)}
+.sbox.active-box{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.sbox .num{font-size:18px;font-weight:850;color:var(--ink);line-height:1.2}
+.sbox .lbl{font-size:11.6px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.samples-sec{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px}
+.samples-sec h2{margin:0 0 6px;font-size:18px;font-weight:850}
+.samples-sec .sub{margin:0 0 12px;font-size:13.4px;color:var(--muted)}
+.samples-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}
+@media(max-width:760px){.samples-grid{grid-template-columns:1fr}}
+.scard{background:var(--bg2);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:zoom-in}
+.scard img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#f3efe4}
+.scard .scap{padding:10px 12px;font-size:12.8px}
+.scard .scap b{display:block;font-size:13.8px;color:var(--ink);margin-bottom:2px}
+.scard .scap span{color:var(--muted)}
+
+.controls{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:14px;display:flex;flex-direction:column;gap:11px}
+.search-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.search-inp{flex:1;min-width:220px;background:var(--bg2);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:10px 14px;font-size:14.5px;font-family:inherit;outline:none}
+.search-inp:focus{border-color:var(--accent)}
+.tab-bar{display:flex;flex-wrap:wrap;gap:6px}
+.tbtn{background:var(--bg2);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:5px 11px;font-size:12.4px;font-weight:750;cursor:pointer;font-family:inherit;transition:all .13s}
+.tbtn:hover{border-color:var(--accent);color:var(--ink)}
+.tbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.meta-bar{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);margin-bottom:10px;flex-wrap:wrap;gap:8px}
+
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.grid.seed-wide{grid-template-columns:repeat(2,1fr)}
+@media(max-width:780px){.grid.seed-wide{grid-template-columns:1fr}}
+.card{min-width:0;overflow:hidden}
+.seed-box{width:100%;min-width:0;background:#ffffff;border:1px solid rgba(15,23,42,.14);border-radius:12px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:zoom-in}
+.seed-img{width:100%;height:320px;object-fit:contain;background:#ffffff;display:block;border-radius:8px}
+.grid.seed-wide .seed-img{height:480px}
+@media(max-width:640px){.seed-img,.grid.seed-wide .seed-img{height:300px}}
+.seed-meta{width:100%;display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:#475569;padding:0 2px}
+.m-seed-wrap{margin-top:12px;background:#ffffff;border:1px solid rgba(15,23,42,.15);border-radius:14px;padding:14px;text-align:center}
+.m-seed-img{max-width:520px;width:100%;aspect-ratio:1/1;object-fit:contain;background:#ffffff;display:block;margin:0 auto;cursor:zoom-in}
+@media(max-width:1020px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:15px;display:flex;flex-direction:column;gap:9px;cursor:pointer;transition:border-color .15s,transform .15s}
+.card:hover{border-color:var(--accent);transform:translateY(-1px)}
+.card-title{font-size:16px;font-weight:850;line-height:1.3}
+.card-en{font-size:12.5px;color:var(--muted);font-weight:600;display:block;margin-top:2px}
+.badges{display:flex;flex-wrap:wrap;gap:5px}
+.badge{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:var(--bg2);color:var(--muted)}
+.b-art{color:var(--gold);border-color:rgba(240,185,79,.45);background:rgba(240,185,79,.1)}
+.b-realia{color:var(--accent);border-color:rgba(100,149,255,.45);background:rgba(100,149,255,.1)}
+.b-topo{color:var(--accent2);border-color:rgba(47,214,166,.45);background:rgba(47,214,166,.1)}
+.b-vis{color:var(--rose);border-color:rgba(240,108,133,.45);background:rgba(240,108,133,.1)}
+.b-ext1{color:var(--accent2);border-color:rgba(47,214,166,.4);background:rgba(47,214,166,.09)}
+.b-ext2{color:var(--amber);border-color:rgba(245,158,66,.45);background:rgba(245,158,66,.1)}
+.b-ext3{color:var(--violet);border-color:rgba(176,132,255,.45);background:rgba(176,132,255,.1)}
+.brief{font-size:12.6px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.locks-row{display:flex;flex-wrap:wrap;gap:5px;font-size:11px}
+.ltag{padding:2px 7px;border-radius:6px;background:rgba(240,108,133,.1);color:var(--rose);border:1px solid rgba(240,108,133,.3)}
+
+.modal{position:fixed;inset:0;background:rgba(5,8,15,.85);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;z-index:9999;padding:16px}
+.modal.open{display:flex}
+.mcard{background:var(--card);border:1px solid var(--line);border-radius:18px;max-width:880px;width:100%;max-height:90vh;overflow-y:auto;padding:22px;position:relative}
+.mclose{position:sticky;top:0;float:right;background:var(--bg2);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:800;cursor:pointer}
+.m-sec{margin-top:15px;padding-top:13px;border-top:1px solid var(--line)}
+.m-sec h3{margin:0 0 8px;font-size:14.2px;color:var(--gold);font-weight:800}
+.kv-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media(max-width:600px){.kv-grid{grid-template-columns:1fr}}
+.kv{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:12.6px}
+.kv b{display:block;color:var(--accent2);font-size:11.5px;margin-bottom:2px}
+.code-box{background:#090d14;color:#d6e3ff;border:1px solid var(--line);border-radius:10px;padding:12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;overflow-x:auto;max-height:280px;white-space:pre-wrap;word-break:break-word}
+html.light .code-box{background:#18202c;color:#e8eefc}
+.lb-img{max-width:95vw;max-height:85vh;border-radius:12px;border:1px solid var(--line);background:#f3efe4}
+.pager{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:14px 0}
+.pbtn{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:6px 12px;font-size:13px;font-weight:750;cursor:pointer;font-family:inherit;min-width:36px;transition:all .14s}
+.pbtn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.pbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.pbtn:disabled{opacity:.4;cursor:not-allowed}
+.pinfo{font-size:12.5px;color:var(--muted);margin:0 4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar-mini">
+    <div class="nav-links">
+      <a class="back-lnk" href="/">← Bibleome 首頁</a>
+      <a class="back-lnk" href="/character_list/">👥 全聖經 3,054 人物參數</a>
+      <a class="back-lnk" href="/movie/?tab=chars">🎨 風格①人物畫廊</a>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <a class="btn-pill" href="/visual/bible_visual_params_all.json" download>⬇ 下載 13 維全庫 JSON</a>
+      <button class="btn-pill" id="themeBtn" type="button">🌓 主題</button>
+    </div>
+  </div>
+
+  <section class="hero">
+    <div class="kicker">Project 173 · Bibleome 13-Domain Visual & Directing Engine (0 CJK Pure-English)</div>
+    <h1>聖經 13 維視覺、動作、地理與導演參數總庫</h1>
+    <p>與 Project 171 <a href="/character_list/" style="color:var(--accent)">3,054 人物特徵庫</a>聯動，由「人 × 物 × 景 × 異象」全面升級為 <b>13 維聖經電影與插畫引擎</b>（新增動植物生態、時代著裝、神蹟單線特效、群眾陣型、古代動作禮儀、光影時辰、文體鏡頭、地理路線與原聲樂器音景）。所有機器參數 <b>100% 純英文（0 CJK）</b>，映射 <code>kg_nodes</code> 全部 1,174 個聖經地點，並嚴守 <b><code>theophany_void_lock</code>（神體絕對留白）</b>與 <code>VP_G1–VP_G5</code> 零違規。</p>
+
+    <div class="kpi-top">
+      <div class="kbox"><div class="num" id="stTotal" style="color:var(--gold)">—</div><div class="lbl">非人物參數總項數（13 維）</div></div>
+      <div class="kbox"><div class="num" id="stTaggedPassages" style="color:var(--accent)">—</div><div class="lbl">已掛表全聖經段落</div></div>
+      <div class="kbox"><div class="num" id="stPlaces" style="color:var(--accent2)">—</div><div class="lbl">已映射聖經地點</div></div>
+      <div class="kbox"><div class="num" id="stErr" style="color:var(--accent2)">—</div><div class="lbl">VP_G1–G5 違規數</div></div>
+    </div>
+    <span id="stDims" style="display:none">13</span>
+
+    <div class="dim-groups">
+      <div>
+        <div class="dg-title">核心四維底座（VP1–VP4）</div>
+        <div class="stats-row">
+          <button class="sbox" type="button" data-jump="artifact_architecture"><div class="num" id="stArt" style="color:var(--gold)">—</div><div class="lbl">🏛 建築與神聖器物</div></button>
+          <button class="sbox" type="button" data-jump="daily_realia"><div class="num" id="stRealia" style="color:var(--accent)">—</div><div class="lbl">🏺 日常與軍事器物</div></button>
+          <button class="sbox" type="button" data-jump="topography_template"><div class="num" id="stTopo" style="color:var(--accent2)">—</div><div class="lbl">⛰ 時代地貌與場景</div></button>
+          <button class="sbox" type="button" data-jump="vision_apocalyptic"><div class="num" id="stVis" style="color:var(--rose)">—</div><div class="lbl">✨ 聖經異象 (留白鎖)</div></button>
+        </div>
+      </div>
+      <div>
+        <div class="dg-title">實體、動態與禮儀擴展（VP6–VP7 · 新增 5 維）</div>
+        <div class="stats-row">
+          <button class="sbox" type="button" data-jump="fauna_flora"><div class="num" id="stFauna" style="color:var(--accent2)">—</div><div class="lbl">🌿 動植物與農業生態</div></button>
+          <button class="sbox" type="button" data-jump="era_costumes"><div class="num" id="stCostume" style="color:var(--gold)">—</div><div class="lbl">👘 時代著裝與階級</div></button>
+          <button class="sbox" type="button" data-jump="miracles_fx"><div class="num" id="stMiracle" style="color:var(--amber)">—</div><div class="lbl">🌊 神蹟與災變線稿</div></button>
+          <button class="sbox" type="button" data-jump="crowds_formations"><div class="num" id="stCrowd" style="color:var(--accent)">—</div><div class="lbl">🛡 群眾與軍事陣型</div></button>
+          <button class="sbox" type="button" data-jump="gestures_rituals"><div class="num" id="stGesture" style="color:var(--rose)">—</div><div class="lbl">🙌 動作與禮儀姿態</div></button>
+        </div>
+      </div>
+      <div>
+        <div class="dg-title">導演、地理路線與影音擴展（VP8 · 新增 4 維）</div>
+        <div class="stats-row">
+          <button class="sbox" type="button" data-jump="lighting_atmosphere"><div class="num" id="stLight" style="color:var(--amber)">—</div><div class="lbl">🌅 時辰與光影筆觸</div></button>
+          <button class="sbox" type="button" data-jump="genre_cinematography"><div class="num" id="stGenre" style="color:var(--violet)">—</div><div class="lbl">🎬 文體與鏡頭語法</div></button>
+          <button class="sbox" type="button" data-jump="spatial_journeys"><div class="num" id="stJourney" style="color:var(--accent2)">—</div><div class="lbl">🗺 地理海拔與路線</div></button>
+          <button class="sbox" type="button" data-jump="soundscape_cadence"><div class="num" id="stSound" style="color:var(--violet)">—</div><div class="lbl">🎵 古樂器、音景與節奏</div></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="samples-sec">
+    <h2>🎨 風格 ① 參數實測樣張（純英文盲名編譯直出）</h2>
+    <p class="sub">以下 4 張樣張完全經 <code>visual_params/compiler.py</code> 以盲名純英文 Prompt 生成（無「Noah's Ark / Tabernacle / God / Isaiah / Daniel」字眼），實測反卡通方舟比例、會幕景深、神體留白守衛與多維組合編譯效果。點擊可放大檢視。</p>
+    <div class="samples-grid">
+      <div class="scard" data-img="/visual/samples/sample_01_ark.jpg" data-cap="方舟（6:1:0.6 長方箱船，平頂窄透氣縫與極細人影比例尺，杜絕卡通船）">
+        <img src="/visual/samples/sample_01_ark.jpg" alt="挪亞方舟 6:1:0.6 風格①樣張">
+        <div class="scap"><b>1. 挪亞方舟（6:1:0.6 精確箱船比例）</b><span>反卡通圓肚船 · 平行木紋線 · 人影 1/10 高度比例尺</span></div>
+      </div>
+      <div class="scard" data-img="/visual/samples/sample_02_tabernacle.jpg" data-cap="曠野會幕外院景深（麻布幔子外院 → 銅祭壇洗濯盆 → 層層軸線進入至聖所，無圓穹頂錯置）">
+        <img src="/visual/samples/sample_02_tabernacle.jpg" alt="曠野會幕外院景深風格①樣張">
+        <div class="scap"><b>2. 曠野會幕外院（第一身軸線景深）</b><span>垂掛素麻布幔 · 四角銅壇與洗濯盆 · 無歐洲石柱錯置</span></div>
+      </div>
+      <div class="scard" data-img="/visual/samples/sample_03_isaiah6.jpg" data-cap="以賽亞書 6 章異象（theophany_void_lock：中央寶座全白留空零人形，僅見衣擺垂線、煙線、六翼幾何與底部俯伏背影）">
+        <img src="/visual/samples/sample_03_isaiah6.jpg" alt="賽 6 寶座留白異象風格①樣張">
+        <div class="scap"><b>3. 賽 6 寶座異象（神體絕對留白鎖）</b><span>86%+ 留白零人形 · 衣擺垂線與印章幾何六翼 · 底部觀者背影</span></div>
+      </div>
+      <div class="scard" data-img="/visual/samples/sample_04_daniel7.jpg" data-cap="但以理書 7 章組合實測（Project 171 daniel:window_kneeling ＋ Project 173 dan7_thrones_fiery_stream 實時盲名編譯直出：左下跪伏晚年但以理、底部三卷展開案卷、雙火焰輪軸、中央全白留空寶座與垂掛衣擺虛線）">
+        <img src="/visual/samples/sample_04_daniel7.jpg" alt="但以理見異象（但 7）四維組合編譯風格①樣張">
+        <div class="scap"><b>4. 但以理見異象（但 7 · 人物×異象實時組合編譯）</b><span>P171 晚年但以理 × P173 審判寶座留白、烈火雙輪與三卷展開案卷</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="controls" id="browseSec">
+    <div class="search-row">
+      <input class="search-inp" id="qInp" type="search" placeholder="搜尋中文名、英文名、item_key、經文出處、材質線條或反錯置鎖（如：方舟 / 駱駝 / 最後的晚餐 / 紅海 / 保羅 / Shofar / Isa 6）…">
+    </div>
+    <div class="tab-bar" id="tabBar">
+      <button class="tbtn on" data-dom="all">全部 13 維</button>
+      <button class="tbtn" data-dom="has_seed" id="seedTabBtn">🖼 白底種子圖 (52)</button>
+      <button class="tbtn" data-dom="artifact_architecture">🏛 建築聖物</button>
+      <button class="tbtn" data-dom="daily_realia">🏺 日常器物</button>
+      <button class="tbtn" data-dom="topography_template">⛰ 時代地貌</button>
+      <button class="tbtn" data-dom="vision_apocalyptic">✨ 聖經異象</button>
+      <button class="tbtn" data-dom="fauna_flora">🌿 動植物</button>
+      <button class="tbtn" data-dom="era_costumes">👘 時代著裝</button>
+      <button class="tbtn" data-dom="miracles_fx">🌊 神蹟線稿</button>
+      <button class="tbtn" data-dom="crowds_formations">🛡 群眾陣型</button>
+      <button class="tbtn" data-dom="gestures_rituals">🙌 動作禮儀</button>
+      <button class="tbtn" data-dom="lighting_atmosphere">🌅 時辰光影</button>
+      <button class="tbtn" data-dom="genre_cinematography">🎬 文體鏡頭</button>
+      <button class="tbtn" data-dom="spatial_journeys">🗺 地理路線</button>
+      <button class="tbtn" data-dom="soundscape_cadence">🎵 樂器音景</button>
+    </div>
+  </section>
+
+  <div class="meta-bar" id="metaBar">
+    <div id="resMeta">載入 13 維視覺與導演參數庫中…</div>
+    <div>VP_G1 神體留白 · VP_G2 印章幾何 · VP_G3 虛實分界 · VP_G4 反錯置 · VP_G5 0 CJK 盲名</div>
+  </div>
+  <div class="pager" id="pagerTop" style="display:none"></div>
+
+  <div class="grid" id="cardGrid"></div>
+  <div class="pager" id="pagerBot" style="display:none"></div>
+</div>
+
+<div class="modal" id="detailModal" role="dialog" aria-modal="true">
+  <div class="mcard">
+    <button class="mclose" id="mClose" type="button">✕ 關閉</button>
+    <div id="mBody"></div>
+  </div>
+</div>
+
+<div class="modal" id="lbModal" role="dialog" aria-modal="true">
+  <div style="text-align:center;max-width:96vw">
+    <img class="lb-img" id="lbImg" src="" alt="">
+    <div id="lbCap" style="color:#eef3ff;margin-top:10px;font-size:14px"></div>
+    <div id="lbLinks" style="margin-top:8px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var DOM_META = {
+    artifact_architecture: {zh:"建築與聖物", icon:"🏛", cls:"b-art"},
+    daily_realia:          {zh:"日常器物", icon:"🏺", cls:"b-realia"},
+    topography_template:   {zh:"時代地貌", icon:"⛰", cls:"b-topo"},
+    vision_apocalyptic:    {zh:"聖經異象", icon:"✨", cls:"b-vis"},
+    fauna_flora:           {zh:"動植物生態", icon:"🌿", cls:"b-ext1"},
+    era_costumes:          {zh:"時代著裝", icon:"👘", cls:"b-art"},
+    miracles_fx:           {zh:"神蹟線稿", icon:"🌊", cls:"b-ext2"},
+    crowds_formations:     {zh:"群眾陣型", icon:"🛡", cls:"b-realia"},
+    gestures_rituals:      {zh:"動作禮儀", icon:"🙌", cls:"b-vis"},
+    lighting_atmosphere:   {zh:"時辰光影", icon:"🌅", cls:"b-ext2"},
+    genre_cinematography:  {zh:"文體鏡頭", icon:"🎬", cls:"b-ext3"},
+    spatial_journeys:      {zh:"地理路線", icon:"🗺", cls:"b-topo"},
+    soundscape_cadence:    {zh:"樂器音景", icon:"🎵", cls:"b-ext3"}
+  };
+
+  var PAGE_SIZE = 24;
+  var allItems = [];
+  var filteredList = [];
+  var curPage = 1;
+  var activeDom = "all";
+
+  document.getElementById("themeBtn").onclick = function(){
+    var light = document.documentElement.classList.toggle("light");
+    localStorage.setItem("bib_gallery_theme", light ? "light" : "dark");
+  };
+
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];
+    });
+  }
+
+  function domBadge(dom){
+    var m = DOM_META[dom] || {zh:dom, icon:"•", cls:""};
+    return '<span class="badge ' + m.cls + '">' + m.icon + ' ' + esc(m.zh) + '</span>';
+  }
+
+  function setDomain(dom, scroll){
+    activeDom = dom;
+    curPage = 1;
+    document.querySelectorAll("#tabBar .tbtn").forEach(function(x){
+      x.classList.toggle("on", x.getAttribute("data-dom") === dom);
+    });
+    document.querySelectorAll(".sbox[data-jump]").forEach(function(x){
+      x.classList.toggle("active-box", x.getAttribute("data-jump") === dom);
+    });
+    render();
+    if(scroll){
+      var el = document.getElementById("browseSec");
+      if(el) el.scrollIntoView({behavior:"smooth", block:"start"});
+    }
+  }
+
+  var seedMap = {};
+  function openSeedLightbox(url, title, sheetUrl){
+    document.getElementById('lbImg').src = url;
+    document.getElementById('lbCap').textContent = title;
+    var lnk = document.getElementById('lbLinks');
+    if(lnk) lnk.innerHTML = '<a class="btn-pill" href="' + esc(url) + '" target="_blank" rel="noopener">🔍 新分頁開原圖</a>' +
+      (sheetUrl ? ' <a class="btn-pill" href="' + esc(sheetUrl) + '" target="_blank" rel="noopener">📐 檢視 2×2 原稿圖鑑</a>' : '');
+    document.getElementById('lbModal').classList.add('open');
+  }
+
+  function buildPageNums(cur, total){
+    if(total <= 7){
+      var all = [];
+      for(var p = 1; p <= total; p++) all.push(p);
+      return all;
+    }
+    var arr = [1];
+    if(cur > 3) arr.push("...");
+    var lo = Math.max(2, cur - 1), hi = Math.min(total - 1, cur + 1);
+    for(var q = lo; q <= hi; q++) arr.push(q);
+    if(cur < total - 2) arr.push("...");
+    arr.push(total);
+    return arr;
+  }
+
+  function renderPager(el, totalPages){
+    if(totalPages <= 1){ el.style.display = "none"; el.innerHTML = ""; return; }
+    el.style.display = "flex";
+    var nums = buildPageNums(curPage, totalPages);
+    var html = '<button class="pbtn" type="button" data-p="' + (curPage - 1) + '"' + (curPage <= 1 ? ' disabled' : '') + '>‹ 上一頁</button>';
+    nums.forEach(function(n){
+      if(n === "...") html += '<span class="pinfo">…</span>';
+      else html += '<button class="pbtn' + (n === curPage ? ' on' : '') + '" type="button" data-p="' + n + '">' + n + '</button>';
+    });
+    html += '<button class="pbtn" type="button" data-p="' + (curPage + 1) + '"' + (curPage >= totalPages ? ' disabled' : '') + '>下一頁 ›</button>';
+    html += '<span class="pinfo">第 ' + curPage + ' / ' + totalPages + ' 頁（每頁 ' + PAGE_SIZE + ' 項）</span>';
+    el.innerHTML = html;
+    el.querySelectorAll("button[data-p]").forEach(function(btn){
+      btn.onclick = function(){
+        var np = parseInt(btn.getAttribute("data-p"), 10);
+        if(np >= 1 && np <= totalPages && np !== curPage){
+          curPage = np;
+          renderPage(true);
+        }
+      };
+    });
+  }
+
+  function render(){
+    var q = (document.getElementById("qInp").value || "").trim().toLowerCase();
+    filteredList = allItems.filter(function(it){
+      if(activeDom === "has_seed"){ if(!seedMap[it.item_key]) return false; }
+      else if(activeDom !== "all" && it.domain !== activeDom) return false;
+      if(q){
+        var hay = JSON.stringify(it).toLowerCase();
+        if(hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+    curPage = 1;
+    renderPage(false);
+  }
+
+  function renderPage(scrollTop){
+    var grid = document.getElementById("cardGrid");
+    var pTop = document.getElementById("pagerTop");
+    var pBot = document.getElementById("pagerBot");
+    grid.classList.toggle("seed-wide", activeDom === "has_seed");
+    grid.innerHTML = "";
+    if(filteredList.length === 0){
+      document.getElementById("resMeta").textContent = "顯示 0 / " + allItems.length + " 項聖經視覺與導演參數規格（13 維度）";
+      grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:36px 16px;color:var(--muted)">找不到符合條件的視覺參數項目。</div>';
+      renderPager(pTop, 0);
+      renderPager(pBot, 0);
+      return;
+    }
+    var totalPages = Math.ceil(filteredList.length / PAGE_SIZE);
+    if(curPage > totalPages) curPage = totalPages;
+    var start = (curPage - 1) * PAGE_SIZE;
+    var end = Math.min(start + PAGE_SIZE, filteredList.length);
+    var pageItems = filteredList.slice(start, end);
+    document.getElementById("resMeta").textContent = "顯示第 " + (start + 1) + "–" + end + " / " + filteredList.length + " 項（第 " + curPage + "/" + totalPages + " 頁 · 總庫 " + allItems.length + " 項 · 13 維度）";
+    var frag = document.createDocumentFragment();
+    pageItems.forEach(function(it){
+      var card = document.createElement("article");
+      card.className = "card";
+      var refs = (it.scripture_refs || []).slice(0, 2).join(", ");
+      var desc = it.geometry_ratio || it.silhouette_geometry || it.vision_frame_boundary || it.visual_directive || "";
+      var locks = (it.anti_anachronism_locks || it.anti_fantasy_locks || []).slice(0, 2);
+      var extraBadge = "";
+      if(it.domain === "topography_template") extraBadge = '<span class="badge b-topo">涵蓋 ' + it.mapped_place_count + ' 個地點</span>';
+      else if(it.domain === "vision_apocalyptic") extraBadge = '<span class="badge b-vis">神體留白 ' + it.min_negative_space_pct + '%+</span>';
+      else if(it.historical_realia_id) extraBadge = '<span class="badge b-realia">P166 實庫連動</span>';
+      else if(it.sub_category) extraBadge = '<span class="badge">' + esc(it.sub_category) + '</span>';
+      var pCountBadge = (typeof it.tagged_passage_count === "number" && it.tagged_passage_count > 0)
+        ? '<span class="badge b-ext1">📖 覆蓋 ' + it.tagged_passage_count + ' 段經文</span>'
+        : '';
+
+      var sd = seedMap[it.item_key] || null;
+      var seedBoxHtml = sd ? (
+        '<div class="seed-box" data-seed-url="' + esc(sd.web_url) + '" data-seed-sheet="' + esc(sd.sheet_url) + '" data-seed-cap="' + esc(it.canonical_zh) + ' (' + esc(it.canonical_en) + ') · ' + esc(sd.web_url.split('/').pop()) + '">' +
+        '<img class="seed-img" src="' + esc(sd.web_url) + '" alt="' + esc(it.canonical_zh) + '" loading="lazy">' +
+        '<div class="seed-meta"><span>🖼 白底種子圖 #' + sd.order + '</span><span>點擊放大 🔍</span></div></div>'
+      ) : '';
+      card.innerHTML =
+        seedBoxHtml +
+        '<div class="card-title">' + esc(it.canonical_zh) + '<span class="card-en">' + esc(it.canonical_en) + ' · ' + esc(it.item_key) + '</span></div>' +
+        '<div class="badges">' + domBadge(it.domain) + pCountBadge + extraBadge +
+          (refs ? '<span class="badge">' + esc(refs) + '</span>' : '') +
+          '<span class="badge">' + esc(it.material_line_code) + '</span>' +
+        '</div>' +
+        '<div class="brief">' + esc(desc) + '</div>' +
+        '<div class="locks-row">' + locks.map(function(l){ return '<span class="ltag">🚫 ' + esc(l) + '</span>'; }).join("") + '</div>';
+      var sb = card.querySelector('.seed-box');
+      if(sb){ sb.onclick = function(ev){ ev.stopPropagation(); openSeedLightbox(sb.getAttribute('data-seed-url'), sb.getAttribute('data-seed-cap'), sb.getAttribute('data-seed-sheet')); }; }
+      card.onclick = function(){ openModal(it); };
+      frag.appendChild(card);
+    });
+    grid.appendChild(frag);
+    renderPager(pTop, totalPages);
+    renderPager(pBot, totalPages);
+    if(scrollTop){
+      var mb = document.getElementById("metaBar");
+      if(mb) mb.scrollIntoView({behavior:"smooth", block:"start"});
+    }
+  }
+
+  function openModal(it){
+    var body = document.getElementById("mBody");
+    var cleanJson = Object.assign({}, it);
+    delete cleanJson.compiled_prompt;
+
+    var kvHtml = "";
+    if(it.domain === "artifact_architecture"){
+      kvHtml = '<div class="kv-grid">' +
+        '<div class="kv"><b>Geometry Ratio</b>' + esc(it.geometry_ratio) + '</div>' +
+        '<div class="kv"><b>Human Scale Cue</b>' + esc(it.human_scale_reference) + '</div>' +
+        '<div class="kv"><b>Material Line Code</b>' + esc(it.material_line_code) + '</div>' +
+        '<div class="kv"><b>Perspective & Negative Space</b>' + esc(it.spatial_perspective) + ' · ' + esc(it.min_negative_space_pct) + '%+</div>' +
+      '</div>';
+    } else if(it.domain === "vision_apocalyptic"){
+      kvHtml = '<div class="kv-grid">' +
+        '<div class="kv"><b>Theophany Void Lock (VP_G1)</b>' + (it.theophany_void_lock ? 'ENABLED (Zero Anthropomorphic Deity)' : 'OFF') + ' · ' + esc(it.min_negative_space_pct) + '%+ blank paper</div>' +
+        '<div class="kv"><b>Symbolic Seal Geometry (VP_G2)</b>' + (it.symbolic_seal_geometry ? 'ENABLED (Ancient Near Eastern Seal Geometry)' : 'OFF') + '</div>' +
+        '<div class="kv"><b>Vision Boundary (VP_G3)</b>' + esc(it.vision_frame_boundary) + '</div>' +
+        '<div class="kv"><b>Earthly Witness</b>' + esc(it.earthly_witness_posture) + '</div>' +
+      '</div>';
+    } else if(it.domain === "daily_realia" || it.domain === "topography_template"){
+      kvHtml = '<div class="kv-grid">' +
+        '<div class="kv"><b>Silhouette Geometry</b>' + esc(it.silhouette_geometry) + '</div>' +
+        '<div class="kv"><b>Scale Reference</b>' + esc(it.scale_reference) + '</div>' +
+        '<div class="kv"><b>Material & Perspective</b>' + esc(it.material_line_code) + ' · ' + esc(it.spatial_perspective) + '</div>' +
+        '<div class="kv"><b>Culture / Places</b>' + esc(it.culture_sphere) + (it.mapped_place_count ? (' · Mapped ' + it.mapped_place_count + ' kg_nodes places (' + esc((it.sample_places_en||[]).join(', ')) + ')') : '') + '</div>' +
+      '</div>';
+    } else {
+      var p = it.parameters || {};
+      var pCards = Object.keys(p).map(function(k){
+        var v = Array.isArray(p[k]) ? p[k].join(" → ") : String(p[k]);
+        return '<div class="kv"><b>' + esc(k.replace(/_/g, " ").toUpperCase()) + '</b>' + esc(v) + '</div>';
+      }).join("");
+      kvHtml = '<div class="kv-grid">' +
+        '<div class="kv"><b>Visual / Directing Directive</b>' + esc(it.visual_directive) + '</div>' +
+        '<div class="kv"><b>Composition & Scale Cue</b>' + esc(it.composition_scale_cue) + '</div>' +
+        '<div class="kv"><b>Material & Perspective</b>' + esc(it.material_line_code) + ' · ' + esc(it.spatial_perspective) + ' · ' + esc(it.min_negative_space_pct) + '%+ void</div>' +
+        '<div class="kv"><b>Sub-Category & Era Strata</b>' + esc(it.sub_category) + ' · ' + esc((it.era_strata || []).join(", ")) + '</div>' +
+        pCards +
+      '</div>';
+    }
+
+    var locks = it.anti_anachronism_locks || it.anti_fantasy_locks || [];
+    var dm = DOM_META[it.domain] || {zh:it.domain, icon:""};
+    var spList = it.sample_passages || [];
+    var passagesHtml = "";
+    if(spList.length){
+      passagesHtml = '<div class="m-sec"><h3>📖 已掛表經文段落（共覆蓋 ' + esc(it.tagged_passage_count || spList.length) + ' 段 · 供 OIA Batch / Project 172 自動召回）</h3>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:7px">' +
+        spList.map(function(sp){
+          var href = "/#/read/" + sp.book_no + "/" + sp.chapter;
+          var lbl = sp.ref_zh + (sp.title_zh ? (" · " + sp.title_zh) : "");
+          return '<a class="btn-pill" href="' + href + '" target="_blank" rel="noopener">📖 ' + esc(lbl) + '</a>';
+        }).join("") +
+        '</div></div>';
+    }
+    body.innerHTML =
+      '<div class="kicker">' + esc(dm.icon + " " + dm.zh) + ' · ' + esc(it.item_key) + '</div>' +
+      '<h2 style="margin:2px 0 6px">' + esc(it.canonical_zh) + '</h2>' +
+      '<div style="font-size:13.5px;color:var(--muted);margin-bottom:10px">' + esc(it.canonical_en) + ' · ' + esc((it.scripture_refs||[]).join(", ")) + '</div>' +
+      '<button class="btn-pill btn-accent" id="copyBtn" type="button">📋 複製純英文規格 JSON</button>' +
+      (seedMap[it.item_key] ? ('<div class="m-seed-wrap"><img class="m-seed-img" id="mSeedImg" src="' + esc(seedMap[it.item_key].web_url) + '" alt="' + esc(it.canonical_zh) + '">' +
+        '<div style="margin-top:8px;font-size:12.5px;color:#475569">白底種子圖：<code>' + esc(seedMap[it.item_key].web_url) + '</code> · <a href="' + esc(seedMap[it.item_key].sheet_url) + '" target="_blank" rel="noopener" style="color:#2563eb;font-weight:700">檢視 2×2 原稿</a></div></div>') : '') +
+      passagesHtml +
+      '<div class="m-sec"><h3>🧬 視覺與導演參數規格（0 CJK 純英文）</h3>' + kvHtml + '</div>' +
+      '<div class="m-sec"><h3>🚫 反錯置／反現代誤區／反 CG 排雷鎖</h3><ul style="margin:0;padding-left:18px;font-size:13px">' +
+        locks.map(function(l){ return '<li>' + esc(l) + '</li>'; }).join("") + '</ul></div>' +
+      '<div class="m-sec"><h3>🎨 編譯後生圖 Prompt（VP_G5 盲名＋去神話詞）</h3><pre class="code-box">' + esc(it.compiled_prompt || "") + '</pre></div>' +
+      '<div class="m-sec"><h3>📦 Project 173 完整 Spec JSON</h3><pre class="code-box">' + esc(JSON.stringify(cleanJson, null, 2)) + '</pre></div>';
+
+    var msi = document.getElementById("mSeedImg");
+    if(msi && seedMap[it.item_key]){ msi.onclick = function(){ openSeedLightbox(seedMap[it.item_key].web_url, it.canonical_zh + " (" + it.canonical_en + ")", seedMap[it.item_key].sheet_url); }; }
+    document.getElementById("copyBtn").onclick = function(){
+      var b = this;
+      navigator.clipboard.writeText(JSON.stringify(cleanJson, null, 2)).then(function(){
+        b.textContent = "✅ 已複製 JSON";
+        setTimeout(function(){ b.textContent = "📋 複製純英文規格 JSON"; }, 1800);
+      });
+    };
+    document.getElementById("detailModal").classList.add("open");
+  }
+
+  document.getElementById("mClose").onclick = function(){ document.getElementById("detailModal").classList.remove("open"); };
+  document.getElementById("detailModal").onclick = function(e){ if(e.target === this) this.classList.remove("open"); };
+
+  document.querySelectorAll(".scard").forEach(function(el){
+    el.onclick = function(){
+      document.getElementById("lbImg").src = el.getAttribute("data-img");
+      document.getElementById("lbCap").textContent = el.getAttribute("data-cap");
+      document.getElementById("lbModal").classList.add("open");
+    };
+  });
+  document.getElementById("lbModal").onclick = function(e){ if(e.target === this || e.target.id === "lbImg") this.classList.remove("open"); };
+  window.addEventListener("keydown", function(e){
+    if(e.key === "Escape"){
+      document.getElementById("detailModal").classList.remove("open");
+      document.getElementById("lbModal").classList.remove("open");
+    }
+  });
+
+  document.getElementById("qInp").addEventListener("input", render);
+  document.querySelectorAll("#tabBar .tbtn").forEach(function(b){
+    b.onclick = function(){ setDomain(b.getAttribute("data-dom"), false); };
+  });
+  document.querySelectorAll(".sbox[data-jump]").forEach(function(b){
+    b.onclick = function(){ setDomain(b.getAttribute("data-jump"), true); };
+  });
+
+  Promise.all([
+    fetch("/visual/bible_visual_params_all.json?v=20261216e").then(function(r){ return r.json(); }),
+    fetch("/seed_plates/seed_manifest.json?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.ok ? r.json() : {}; }).catch(function(){ return {}; })
+  ]).then(function(pair){
+      var data = pair[0];
+      seedMap = (pair[1] && pair[1].visual) ? pair[1].visual : {};
+      var sb = document.getElementById("seedTabBtn");
+      if(sb) sb.textContent = "🖼 白底種子圖 (" + Object.keys(seedMap).length + ")";
+      var c = data.counts || {};
+      document.getElementById("stTotal").textContent = String(c.total_non_character || 0);
+      document.getElementById("stDims").textContent = String(c.total_dimensions || 13);
+      document.getElementById("stTaggedPassages").textContent = String(c.tagged_passages_total || 5883);
+      document.getElementById("stPlaces").textContent = String(c.mapped_kg_places || 0);
+      document.getElementById("stErr").textContent = String(data.validation_errors || 0);
+
+      document.getElementById("stArt").textContent = String(c.artifacts || 0);
+      document.getElementById("stRealia").textContent = String(c.daily_realia || 0);
+      document.getElementById("stTopo").textContent = String(c.topography_templates || 0);
+      document.getElementById("stVis").textContent = String(c.visions || 0);
+
+      document.getElementById("stFauna").textContent = String(c.fauna_flora || 0);
+      document.getElementById("stCostume").textContent = String(c.era_costumes || 0);
+      document.getElementById("stMiracle").textContent = String(c.miracles_fx || 0);
+      document.getElementById("stCrowd").textContent = String(c.crowds_formations || 0);
+      document.getElementById("stGesture").textContent = String(c.gestures_rituals || 0);
+
+      document.getElementById("stLight").textContent = String(c.lighting_atmosphere || 0);
+      document.getElementById("stGenre").textContent = String(c.genre_cinematography || 0);
+      document.getElementById("stJourney").textContent = String(c.spatial_journeys || 0);
+      document.getElementById("stSound").textContent = String(c.soundscape_cadence || 0);
+
+      allItems = [].concat(
+        data.artifacts || [],
+        data.daily_realia || [],
+        data.topography_templates || [],
+        data.visions || [],
+        data.fauna_flora || [],
+        data.era_costumes || [],
+        data.miracles_fx || [],
+        data.crowds_formations || [],
+        data.gestures_rituals || [],
+        data.lighting_atmosphere || [],
+        data.genre_cinematography || [],
+        data.spatial_journeys || [],
+        data.soundscape_cadence || []
+      );
+      render();
+    })
+    .catch(function(err){
+      document.getElementById("cardGrid").innerHTML = '<div style="padding:30px;color:var(--rose)">載入失敗：' + esc(String(err)) + '</div>';
+    });
+})();
+</script>
+<script src="/app/auth-sync.js?v=20261208d"></script>
+<script src="/app/app-shell.js?v=20261215e"></script>
+</body>
+</html>

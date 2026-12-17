@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+<script>
+(function(){
+  var qLang = new URLSearchParams(location.search).get("lang");
+  var isEn = qLang ? qLang.toLowerCase().startsWith("en")
+    : (/(^|\.)bibleome\.com$/.test(location.hostname) && !/^zh\./.test(location.hostname));
+  document.documentElement.lang = qLang || (isEn ? "en" : "zh-Hant-HK");
+  var t = localStorage.getItem("bib_theme") || "auto";
+  var d = t === "dark" || (t === "auto" && !matchMedia("(prefers-color-scheme: light)").matches);
+  if (!d) document.documentElement.classList.add("light");
+})();
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5">
+<title>Situation Hashtags &amp; Life Search — Bibleome</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{
+  --bg:#f7f5f0; --card:#ffffff; --bg2:#f1ede4; --tx:#1d2433; --mut:#5c667a; --bd:#dfd9cc;
+  --pri:#1f5fa8; --pri-bg:#eaf2fc; --gold:#b87814; --gold-bg:#fdf4e3;
+  --ok:#1b7a4a; --ok-bg:#e8f6ee; --pro:#6b46b8; --pro-bg:#f2ecfc;
+}
+:root:not(.light){
+  --bg:#0f141e; --card:#171f2e; --bg2:#1e283b; --tx:#e8edf5; --mut:#9aa7bd; --bd:#29354a;
+  --pri:#6aa6ff; --pri-bg:#1a2b45; --gold:#f0b94f; --gold-bg:#332814;
+  --ok:#4cd38c; --ok-bg:#143024; --pro:#b794f6; --pro-bg:#271e3d;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang HK",sans-serif;background:var(--bg);color:var(--tx)}
+.topbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:30}
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--tx);font-weight:800;font-size:17px}
+.brand img{height:26px;width:26px;border-radius:6px}
+.brand small{font-weight:700;color:var(--pri);font-size:12px;background:var(--pri-bg);padding:2px 9px;border-radius:999px}
+.navlinks{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:13px}
+.navlinks a,.navlinks button{text-decoration:none;color:var(--tx);padding:5px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);font-weight:600;cursor:pointer;font-size:13px}
+.navlinks a:hover,.navlinks button:hover{border-color:var(--pri);color:var(--pri)}
+
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 48px}
+.hero{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px 20px;margin-bottom:16px}
+.hero h1{margin:0 0 6px;font-size:clamp(20px,3vw,26px);font-weight:850}
+.hero p{margin:0 0 14px;color:var(--mut);font-size:14px;line-height:1.6}
+.sit-form{display:flex;gap:8px;flex-wrap:wrap}
+.sit-in{flex:1;min-width:240px;padding:11px 15px;border-radius:12px;border:1.5px solid var(--bd);background:var(--bg);color:var(--tx);font-size:15px;outline:none}
+.sit-in:focus{border-color:var(--pri)}
+.sit-btn{padding:11px 18px;border-radius:12px;border:0;background:var(--pri);color:#fff;font-weight:700;font-size:14.5px;cursor:pointer;white-space:nowrap}
+.sit-btn:disabled{opacity:.6;cursor:wait}
+.examples{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.examples span{font-size:12px;color:var(--mut)}
+.ex-btn{padding:4px 10px;border-radius:999px;border:1px solid var(--bd);background:var(--bg2);color:var(--tx);font-size:12.5px;cursor:pointer}
+.ex-btn:hover{border-color:var(--pri);color:var(--pri)}
+
+.toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:14px 0 10px}
+.cats,.controls{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pill{padding:6px 12px;border-radius:999px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.pill:hover{border-color:var(--pri);color:var(--pri)}
+.pill.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.pill.gold.on{background:var(--gold);color:#fff;border-color:var(--gold)}
+.pill.l2{border-color:rgba(27,122,74,.42);background:var(--ok-bg);color:var(--ok)}
+.pill.l2:hover{border-color:var(--ok);color:var(--ok)}
+.pill.l2.on{background:var(--ok);color:#fff;border-color:var(--ok)}
+.layerbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:12px 0 8px}
+.pill .cnt{font-size:11.5px;opacity:.75;background:rgba(128,128,128,.16);padding:1px 6px;border-radius:999px}
+.pill.on .cnt{background:rgba(255,255,255,.22);opacity:1}
+
+.tagbox{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:13px 15px;margin-bottom:16px}
+.tag-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.tag-filter{padding:6px 11px;border-radius:999px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:13px;min-width:190px;outline:none}
+.cloud{display:flex;flex-wrap:wrap;gap:7px;max-height:220px;overflow-y:auto;padding-right:4px}
+
+.selbar{display:none;align-items:center;gap:8px;flex-wrap:wrap;background:var(--pri-bg);border:1px solid var(--pri);border-radius:12px;padding:10px 14px;margin-bottom:14px}
+.selbar.show{display:flex}
+.sel-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:var(--pri);color:#fff;font-size:13px;font-weight:700;cursor:pointer}
+
+.res-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;font-size:13.5px;color:var(--mut)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:13px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:15px 16px;display:flex;flex-direction:column;gap:9px}
+.card-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ref-link{font-size:16px;font-weight:850;color:var(--pri);text-decoration:none}
+.ref-link:hover{text-decoration:underline}
+.card-title{font-size:13.5px;font-weight:700;color:var(--mut)}
+.ins-box{background:var(--gold-bg);border-left:3.5px solid var(--gold);border-radius:8px;padding:9px 11px;font-size:13.5px;line-height:1.58}
+.ins-hl{font-weight:800;margin-bottom:3px}
+.app-list{display:flex;flex-direction:column;gap:6px}
+.app-item{background:var(--bg2);border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.52}
+.app-who{font-size:11.5px;font-weight:700;color:var(--ok);margin-bottom:2px}
+.card-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:auto;padding-top:4px}
+.ctag{font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);cursor:pointer;text-decoration:none}
+.ctag:hover,.ctag.hit{border-color:var(--pri);color:var(--pri);background:var(--pri-bg);font-weight:700}
+.ctag.l2{border-color:rgba(27,122,74,.42);background:var(--ok-bg);color:var(--ok);font-weight:600}
+.ctag.l2:hover,.ctag.l2.hit{border-color:var(--ok);background:var(--ok);color:#fff;font-weight:700}
+.empty{text-align:center;padding:34px 16px;color:var(--mut);background:var(--card);border:1px dashed var(--bd);border-radius:14px}
+</style>
+<link rel="stylesheet" href="/app/app-shell.css?v=20261214u9">
+</head>
+<body>
+<div class="topbar">
+  <a class="brand" href="/">
+    <img src="/favicon.svg" alt="">
+    <span>Bibleome</span>
+    <small id="ui-badge"></small>
+  </a>
+  <div class="navlinks" id="ui-nav"></div>
+</div>
+
+<div class="wrap">
+  <div class="hero">
+    <h1 id="ui-h1"></h1>
+    <p id="ui-sub"></p>
+    <form class="sit-form" id="sit-form">
+      <input class="sit-in" id="sit-in" type="search" autocomplete="off">
+      <button class="sit-btn" id="sit-btn" type="submit"></button>
+    </form>
+    <div class="examples" id="ui-examples"></div>
+  </div>
+
+  <div class="selbar" id="selbar"></div>
+
+  <div class="layerbar" id="layerbar">
+    <button class="pill on" data-layer="0" id="lyr-all"></button>
+    <button class="pill l2" data-layer="2" id="lyr-2"></button>
+    <button class="pill" data-layer="1" id="lyr-1"></button>
+  </div>
+
+  <div class="toolbar">
+    <div class="cats" id="cats"></div>
+    <div class="controls">
+      <button class="pill gold on" data-src="all" id="src-all"></button>
+      <button class="pill gold" data-src="application" id="src-app"></button>
+      <button class="pill gold" data-src="insight" id="src-ins"></button>
+      <button class="pill on" data-mode="and" id="mode-and">AND</button>
+      <button class="pill" data-mode="or" id="mode-or">OR</button>
+    </div>
+  </div>
+
+  <div class="tagbox">
+    <div class="tag-hd">
+      <b id="ui-cloud-title" style="font-size:14px"></b>
+      <input class="tag-filter" id="tag-filter" type="search">
+    </div>
+    <div class="cloud" id="cloud"></div>
+  </div>
+
+  <div class="res-meta" id="res-meta"></div>
+  <div class="cards" id="cards"></div>
+</div>
+
+<script>
+const UI_I18N = {
+  "en": {
+    title: "Situation Hashtags & Life Search — Bibleome",
+    badge: "Situation Hashtags",
+    h1: "🏷️ Situation Hashtags & Real-Life Passage Finder",
+    sub: "Describe a real-life struggle, decision, or tension in ANY language — or combine one or more #hashtags to surface grounded Bibleome OIA applications and key insights.",
+    placeholder: "Describe your situation (e.g., colleague took credit for my work, anxious about an uncertain decision...)",
+    searchBtn: "Analyze & Find Passages",
+    searching: "Analyzing...",
+    exLabel: "Try:",
+    examples: [
+      "My manager took credit for my work and I feel bitter",
+      "Anxious about a major career decision and feeling God is silent",
+      "Exhausted from people-pleasing and afraid to say no"
+    ],
+    allCats: "All Categories",
+    srcAll: "All",
+    lyrAll: "✨ All Layers",
+    lyr2: "🧭 Modern Life Situations (Layer 2)",
+    lyr1: "🏷️ Faith & Inner Life (Layer 1)",
+    srcApp: "🎯 Application",
+    srcIns: "💡 Insight",
+    cloudTitle: "Browse Situation Hashtags (click 1+ tags to filter)",
+    filterPh: "Filter hashtags...",
+    selectedLbl: "Selected:",
+    clearBtn: "Clear",
+    matchedLbl: "Auto-matched situation tags:",
+    foundPassages: n => `${n} passage${n===1?'':'s'} found`,
+    taggedStats: (t, p) => `${t} hashtags · ${p} tagged OIA passages`,
+    openStudy: "Open OIA Study →",
+    loading: "Loading...",
+    pickHint: "Select any #hashtag above or describe a real-life situation to explore grounded applications & insights.",
+    noResult: "No matching passages yet for this combination. Try switching to OR mode or removing one tag.",
+    nav: [
+      ["/", "📖 Bibleome"],
+      ["/scholar/", "⚖️ Scholar Cross-Over"],
+      ["/theology/", "🧭 Theology"],
+      ["/timeline/", "⏳ Timeline"],
+      ["/tree/", "🌳 Family Tree"],
+      ["/map/", "🗺️ Map"],
+      ["https://zh.bibleome.com/hashtags/", "中文"]
+    ]
+  },
+  "zh-HK": {
+    title: "處境標籤與生活搜尋 — Bibleome",
+    badge: "處境標籤",
+    h1: "🏷️ 處境標籤與現實生活經文搜尋",
+    sub: "輸入你而家面對嘅現實處境、掙扎或抉擇——或者點選一個至多個 #處境標籤（支援交集收窄），即時搵出相關嘅 Bibleome OIA 生活應用與核心洞見。",
+    placeholder: "輸入現實處境（例如：喺公司俾人搶功勞好嬲、面對轉工抉擇好焦慮、唔敢向人講唔得…）",
+    searchBtn: "分析處境並搵經文",
+    searching: "分析中…",
+    exLabel: "試試：",
+    examples: [
+      "喺公司俾上司搶功勞，好嬲又唔知點處理",
+      "面對重大抉擇好焦慮，感覺神好似好沉默",
+      "成日討好人好疲憊，唔敢設界線同拒絕"
+    ],
+    allCats: "全部分類",
+    srcAll: "全部",
+    lyrAll: "✨ 全部層級",
+    lyr2: "🧭 現代生活處境（Layer 2）",
+    lyr1: "🏷️ 信仰與內心（Layer 1）",
+    srcApp: "🎯 應用",
+    srcIns: "💡 洞見",
+    cloudTitle: "按人生與信仰處境瀏覽標籤（可連點多個做交集篩選）",
+    filterPh: "過濾標籤…",
+    selectedLbl: "已選標籤：",
+    clearBtn: "清除",
+    matchedLbl: "自動識別相關處境標籤：",
+    foundPassages: n => `共搵到 ${n} 段相關經文`,
+    taggedStats: (t, p) => `${t} 個標籤 · ${p} 段已標記 OIA 經文`,
+    openStudy: "打開 OIA 查經 →",
+    loading: "載入中…",
+    pickHint: "點選上方任何 #處境標籤，或輸入你而家面對嘅處境，即刻睇相關應用提問同核心洞見。",
+    noResult: "呢組標籤交集暫未有完全吻合嘅經文，可以試下轉去 OR 模式或減少一個標籤。",
+    nav: [
+      ["/", "📖 主頁查經"],
+      ["/scholar/", "⚖️ 雙盲跨科 Cross-Over"],
+      ["/theology/", "🧭 神學星圖"],
+      ["/timeline/", "⏳ 時間線"],
+      ["/tree/", "🌳 家譜"],
+      ["/map/", "🗺️ 地圖"],
+      ["https://bibleome.com/hashtags/", "English"]
+    ]
+  }
+};
+
+function detectLang(){
+  const ql = new URLSearchParams(location.search).get("lang");
+  if (ql) return ql;
+  return (/(^|\.)bibleome\.com$/.test(location.hostname) && !/^zh\./.test(location.hostname)) ? "en" : "zh-HK";
+}
+const LANG = detectLang();
+const STR = UI_I18N[LANG] || UI_I18N[LANG.split("-")[0]] || UI_I18N["en"];
+
+const STATE = {
+  tagsData: null,
+  layer: 0,
+  category: "",
+  source: "all",
+  mode: "and",
+  selected: [],
+  filterText: "",
+  situation: ""
+};
+
+function esc(s){
+  return String(s||"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function initStaticUI(){
+  document.title = STR.title;
+  document.getElementById("ui-badge").textContent = STR.badge;
+  document.getElementById("ui-h1").textContent = STR.h1;
+  document.getElementById("ui-sub").textContent = STR.sub;
+  document.getElementById("sit-in").placeholder = STR.placeholder;
+  document.getElementById("sit-btn").textContent = STR.searchBtn;
+  document.getElementById("lyr-all").textContent = STR.lyrAll;
+  document.getElementById("lyr-2").textContent = STR.lyr2;
+  document.getElementById("lyr-1").textContent = STR.lyr1;
+  document.getElementById("src-all").textContent = STR.srcAll;
+  document.getElementById("src-app").textContent = STR.srcApp;
+  document.getElementById("src-ins").textContent = STR.srcIns;
+  document.getElementById("ui-cloud-title").textContent = STR.cloudTitle;
+  document.getElementById("tag-filter").placeholder = STR.filterPh;
+  document.getElementById("ui-nav").innerHTML = STR.nav.map(([href, lbl]) => `<a href="${esc(href)}">${esc(lbl)}</a>`).join("");
+  document.getElementById("ui-examples").innerHTML =
+    `<span>${esc(STR.exLabel)}</span>` +
+    STR.examples.map(ex => `<button type="button" class="ex-btn" data-ex="${esc(ex)}">${esc(ex)}</button>`).join("");
+  document.querySelectorAll(".ex-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.getElementById("sit-in").value = btn.dataset.ex;
+      runSituationSearch(btn.dataset.ex);
+    });
+  });
+}
+
+function syncUrl(){
+  const u = new URL(location.href);
+  if (STATE.layer) u.searchParams.set("layer", String(STATE.layer));
+  else u.searchParams.delete("layer");
+  if (STATE.selected.length) u.searchParams.set("tags", STATE.selected.join(","));
+  else u.searchParams.delete("tags");
+  if (STATE.situation) u.searchParams.set("q", STATE.situation);
+  else u.searchParams.delete("q");
+  history.replaceState(null, "", u.toString());
+}
+
+function renderLayerBar(){
+  document.querySelectorAll("[data-layer]").forEach(b => {
+    b.classList.toggle("on", Number(b.dataset.layer) === STATE.layer);
+  });
+}
+
+function renderCats(){
+  const d = STATE.tagsData; if (!d) return;
+  const el = document.getElementById("cats");
+  const allBtn = `<button class="pill ${STATE.category===''?'on':''}" data-cat="">${esc(STR.allCats)}</button>`;
+  const cats = (d.categories || []).filter(c => !STATE.layer || Number(c.layer || 1) === STATE.layer);
+  const catBtns = cats.map(c => {
+    const isL2 = Number(c.layer || 1) === 2;
+    return `<button class="pill ${isL2?'l2':''} ${STATE.category===c.slug?'on':''}" data-cat="${esc(c.slug)}">${isL2?'🧭 ':''}${esc(c.label)}<span class="cnt">${c.passage_hits}</span></button>`;
+  }).join("");
+  el.innerHTML = allBtn + catBtns;
+  el.querySelectorAll(".pill").forEach(b => {
+    b.addEventListener("click", () => { STATE.category = b.dataset.cat; renderCats(); renderCloud(); });
+  });
+}
+
+function renderCloud(){
+  const d = STATE.tagsData; if (!d) return;
+  const ft = STATE.filterText.trim().toLowerCase();
+  const items = (d.items || []).filter(it => {
+    if (STATE.layer && Number(it.layer || 1) !== STATE.layer) return false;
+    if (STATE.category && it.category !== STATE.category) return false;
+    if (ft && !it.slug.toLowerCase().includes(ft) && !it.label.toLowerCase().includes(ft)) return false;
+    return true;
+  });
+  const el = document.getElementById("cloud");
+  el.innerHTML = items.map(it => {
+    const on = STATE.selected.includes(it.slug);
+    const isL2 = Number(it.layer || 1) === 2;
+    return `<button class="pill ${isL2?'l2':''} ${on?'on':''}" data-slug="${esc(it.slug)}">${isL2?'🧭 ':''}#${esc(it.label)}<span class="cnt">${it.passage_count}</span></button>`;
+  }).join("");
+  el.querySelectorAll(".pill").forEach(b => {
+    b.addEventListener("click", () => toggleTag(b.dataset.slug));
+  });
+}
+
+function renderSelectedBar(autoMatched){
+  const bar = document.getElementById("selbar");
+  if (STATE.selected.length){
+    const lblMap = {};
+    ((STATE.tagsData && STATE.tagsData.items) || []).forEach(x => { lblMap[x.slug] = x.label; });
+    bar.innerHTML = `<b style="font-size:13px">${esc(STR.selectedLbl)}</b>` +
+      STATE.selected.map(s => `<span class="sel-chip" data-rm="${esc(s)}">#${esc(lblMap[s] || s)} ✕</span>`).join("") +
+      `<button class="pill" id="clear-sel">${esc(STR.clearBtn)}</button>`;
+    bar.classList.add("show");
+    bar.querySelectorAll(".sel-chip").forEach(c => c.addEventListener("click", () => toggleTag(c.dataset.rm)));
+    document.getElementById("clear-sel").addEventListener("click", () => {
+      STATE.selected = []; STATE.situation = ""; syncUrl(); renderSelectedBar(); renderCloud();
+      document.getElementById("cards").innerHTML = `<div class="empty">${esc(STR.pickHint)}</div>`;
+      document.getElementById("res-meta").textContent = "";
+    });
+  } else if (autoMatched && autoMatched.length){
+    bar.innerHTML = `<b style="font-size:13px">${esc(STR.matchedLbl)}</b>` +
+      autoMatched.map(t => `<button class="pill" data-add="${esc(t.slug)}">#${esc(t.label)} <span class="cnt">${Math.round((t.score||0)*100)}%</span></button>`).join("");
+    bar.classList.add("show");
+    bar.querySelectorAll("[data-add]").forEach(b => b.addEventListener("click", () => {
+      STATE.situation = "";
+      toggleTag(b.dataset.add);
+    }));
+  } else {
+    bar.classList.remove("show");
+    bar.innerHTML = "";
+  }
+}
+
+function renderCards(items, highlightSlugs){
+  const host = document.getElementById("cards");
+  if (!items || !items.length){
+    host.innerHTML = `<div class="empty">${esc(STR.noResult)}</div>`;
+    return;
+  }
+  const hset = new Set(highlightSlugs || []);
+  host.innerHTML = items.map(it => {
+    const studyUrl = `/#/study/${it.book_no}/${it.chapter}?v=${it.v_start}`;
+    const insHtml = it.insight && (it.insight.headline || it.insight.body)
+      ? `<div class="ins-box"><div class="ins-hl">💡 ${esc(it.insight.headline || "")}</div><div>${esc((it.insight.body || "").slice(0, 220))}${(it.insight.body||"").length>220?"…":""}</div></div>`
+      : "";
+    const appHtml = (it.applications && it.applications.length)
+      ? `<div class="app-list">${it.applications.slice(0,2).map(a =>
+          `<div class="app-item">${a.for_whom?`<div class="app-who">🎯 ${esc(a.for_whom)}</div>`:""}<div>${esc(a.question)}</div></div>`
+        ).join("")}</div>`
+      : "";
+    const tagHtml = (it.hashtags || []).map(h => {
+      const isL2 = Number(h.layer || 1) === 2;
+      return `<button class="ctag ${isL2?'l2':''} ${hset.has(h.slug)?'hit':''}" data-slug="${esc(h.slug)}" title="${esc(h.why||'')}">${isL2?'🧭 ':''}#${esc(h.label||h.slug)}</button>`;
+    }).join("");
+    return `<div class="card">
+      <div class="card-top">
+        <a class="ref-link" href="${esc(studyUrl)}">${esc(it.ref)}</a>
+        <a style="font-size:12.5px;color:var(--pri);text-decoration:none;font-weight:700" href="${esc(studyUrl)}">${esc(STR.openStudy)}</a>
+      </div>
+      ${it.title?`<div class="card-title">${esc(it.title)}</div>`:""}
+      ${insHtml}${appHtml}
+      <div class="card-tags">${tagHtml}</div>
+    </div>`;
+  }).join("");
+  host.querySelectorAll(".ctag").forEach(b => b.addEventListener("click", () => {
+    STATE.situation = "";
+    toggleTag(b.dataset.slug);
+  }));
+}
+
+
+function renderGroupTagCards(gitems){
+  const wrap = document.getElementById("group-cards-wrap");
+  if (!wrap) return;
+  if (!Array.isArray(gitems) || !gitems.length){ wrap.innerHTML = ""; return; }
+  const hd = IS_EN ? `🔗 Matching Cross-Passage Group OIAs (${gitems.length})` : `🔗 相關跨段群組 OIA（${gitems.length} 組）`;
+  const allLnk = IS_EN ? "Explore all Group OIAs →" : "探索全部群組 OIA →";
+  wrap.innerHTML = `<div style="background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:13px 15px">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+      <b style="font-size:14.5px">${esc(hd)}</b>
+      <a href="/groups/" style="font-size:12.5px;color:var(--pri);text-decoration:none;font-weight:700">${esc(allLnk)}</a>
+    </div>
+    <div class="cards">${gitems.map(g => `
+      <a href="/groups/?gid=${g.group_id}" class="card" style="text-decoration:none;color:inherit;background:var(--bg2)">
+        <div class="card-top"><span class="ref-link">${esc(g.title)}</span><span class="card-title">${esc(g.group_type)}</span></div>
+        <div class="card-title" style="font-weight:500">${esc(g.subtitle)}</div>
+        ${g.insight_headline ? `<div class="ins-box"><div class="ins-hl">💡 ${esc(g.insight_headline)}</div><div>${esc(g.insight_preview || "")}</div></div>` : ""}
+      </a>`).join("")}</div>
+  </div>`;
+}
+
+async function runTagSearch(){
+  if (!STATE.selected.length){
+    renderSelectedBar();
+    document.getElementById("cards").innerHTML = `<div class="empty">${esc(STR.pickHint)}</div>`;
+    return;
+  }
+  syncUrl();
+  renderSelectedBar();
+  renderCloud();
+  document.getElementById("cards").innerHTML = `<div class="empty">${esc(STR.loading)}</div>`;
+  const qs = new URLSearchParams({
+    tags: STATE.selected.join(","),
+    mode: STATE.mode,
+    source: STATE.source,
+    lang: LANG,
+    limit: "36"
+  });
+  const r = await fetch(`/api/hashtags/search?${qs.toString()}`);
+  const d = await r.json();
+  document.getElementById("res-meta").innerHTML = `<span><b>${esc(STR.foundPassages(d.total || 0))}</b></span><span>${esc(STATE.mode.toUpperCase())}</span>`;
+  renderGroupTagCards(d.group_items || []);
+  renderCards(d.items || [], STATE.selected);
+}
+
+async function runSituationSearch(text){
+  const q = (text || "").trim();
+  if (q.length < 2) return;
+  STATE.selected = [];
+  STATE.situation = q;
+  syncUrl();
+  renderCloud();
+  const btn = document.getElementById("sit-btn");
+  btn.disabled = true; btn.textContent = STR.searching;
+  document.getElementById("cards").innerHTML = `<div class="empty">${esc(STR.loading)}</div>`;
+  try {
+    const r = await fetch("/api/situations/search", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({situation: q, lang: LANG, source: STATE.source, limit: 15})
+    });
+    const d = await r.json();
+    const matchedSlugs = (d.matched_hashtags || []).map(x => x.slug);
+    renderSelectedBar(d.matched_hashtags || []);
+    document.getElementById("res-meta").innerHTML =
+      `<span><b>${esc(STR.foundPassages((d.items || []).length))}</b></span>` +
+      `<span>${esc(d.mode || "hybrid")} · ${d.elapsed_ms || 0} ms</span>`;
+    renderCards(d.items || [], matchedSlugs);
+  } finally {
+    btn.disabled = false; btn.textContent = STR.searchBtn;
+  }
+}
+
+function toggleTag(slug){
+  const idx = STATE.selected.indexOf(slug);
+  if (idx >= 0) STATE.selected.splice(idx, 1);
+  else STATE.selected.push(slug);
+  runTagSearch();
+}
+
+async function boot(){
+  initStaticUI();
+  document.getElementById("sit-form").addEventListener("submit", e => {
+    e.preventDefault();
+    runSituationSearch(document.getElementById("sit-in").value);
+  });
+  document.getElementById("tag-filter").addEventListener("input", e => {
+    STATE.filterText = e.target.value; renderCloud();
+  });
+  document.querySelectorAll("[data-layer]").forEach(b => b.addEventListener("click", () => {
+    STATE.layer = Number(b.dataset.layer) || 0;
+    STATE.category = "";
+    syncUrl();
+    renderLayerBar();
+    renderCats();
+    renderCloud();
+  }));
+  document.querySelectorAll("[data-src]").forEach(b => b.addEventListener("click", () => {
+    STATE.source = b.dataset.src;
+    document.querySelectorAll("[data-src]").forEach(x => x.classList.toggle("on", x===b));
+    if (STATE.selected.length) runTagSearch();
+    else if (STATE.situation) runSituationSearch(STATE.situation);
+  }));
+  document.querySelectorAll("[data-mode]").forEach(b => b.addEventListener("click", () => {
+    STATE.mode = b.dataset.mode;
+    document.querySelectorAll("[data-mode]").forEach(x => x.classList.toggle("on", x===b));
+    if (STATE.selected.length) runTagSearch();
+  }));
+
+  const r = await fetch(`/api/hashtags?lang=${encodeURIComponent(LANG)}`);
+  STATE.tagsData = await r.json();
+  document.getElementById("ui-cloud-title").textContent =
+    `${STR.cloudTitle} (${STR.taggedStats(STATE.tagsData.total_tags, STATE.tagsData.tagged_passages)})`;
+  renderCats();
+  renderCloud();
+
+  const sp = new URLSearchParams(location.search);
+  const initLayer = Number(sp.get("layer") || 0);
+  if (initLayer === 1 || initLayer === 2) {
+    STATE.layer = initLayer;
+    renderLayerBar();
+    renderCats();
+    renderCloud();
+  }
+  const initTags = (sp.get("tags") || "").split(",").map(s => s.trim()).filter(Boolean);
+  const initQ = (sp.get("q") || "").trim();
+  if (initTags.length){
+    STATE.selected = initTags;
+    runTagSearch();
+  } else if (initQ){
+    document.getElementById("sit-in").value = initQ;
+    runSituationSearch(initQ);
+  } else {
+    // Auto-select top active hashtag if available, else show hint
+    const topActive = (STATE.tagsData.items || []).find(x => x.passage_count > 0);
+    if (topActive){
+      STATE.selected = [topActive.slug];
+      runTagSearch();
+    } else {
+      document.getElementById("cards").innerHTML = `<div class="empty">${esc(STR.pickHint)}</div>`;
+    }
+  }
+}
+boot();
+</script>
+<script src="/app/auth-sync.js?v=20261208d"></script>
+<script src="/app/app-shell.js?v=20261214u9"></script>
+</body>
+</html>

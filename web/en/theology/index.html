@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bibleome Systematic Theology — Bottom-Up Interlocking Derivation Engine</title>
+<link rel="icon" href="/favicon.svg">
+<style>
+:root{--bg:#faf8f3;--card:#fff;--ink:#1d232a;--muted:#5a6470;--line:#e3ded2;--pri:#175563;--pri-soft:#e7f3f5;--ok:#1f6f43;--ok-soft:#e9f6ee;--acc:#8c4f1d;--acc-soft:#fbf2e8;--pur:#523b82;--pur-soft:#f1eef9;--rad:12px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",sans-serif}
+a{color:var(--pri);text-decoration:none}
+a:hover{text-decoration:underline}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(250,248,243,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;color:var(--ink)}
+.brand img{height:26px}
+.top-links{display:flex;gap:14px;align-items:center;font-size:14px}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 68px}
+.hero{background:linear-gradient(135deg,#13424e 0%,#1f5e6e 58%,#317480 100%);color:#fff;border-radius:16px;padding:24px;margin-bottom:16px}
+.hero h1{margin:0 0 8px;font-size:23px;line-height:1.3}
+.hero p{margin:0;opacity:.92;font-size:14.5px;max-width:860px}
+.guard{background:var(--pri-soft);border:1px solid #c9e1e6;border-radius:var(--rad);padding:11px 15px;font-size:13.5px;color:#15434e;margin-bottom:16px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.tab{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:999px;cursor:pointer;font-size:13.5px;font-weight:600;transition:.15s}
+.tab.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.flow-box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:18px}
+.flow-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:10px;margin-top:10px}
+.locus-node{border:1.5px solid var(--line);border-radius:11px;padding:11px 12px;cursor:pointer;background:#fcfbf8;transition:.15s;text-align:left}
+.locus-node:hover{border-color:var(--pri);background:var(--pri-soft)}
+.locus-node.on{border-color:var(--pri);background:var(--pri-soft);box-shadow:0 0 0 2px rgba(23,85,99,.12)}
+.locus-node.up{border-color:#2c7a4b;background:#eef8f2}
+.locus-node.dn{border-color:#9a5b25;background:#fdf4ea}
+.coupling-bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font-size:12.5px}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 16px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px;border-radius:999px;cursor:pointer;font-size:13px}
+.chip.on{background:var(--pri-soft);color:var(--pri);border-color:var(--pri);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:15px 16px}
+.card h3{margin:0 0 6px;font-size:16px;line-height:1.35}
+.muted{color:var(--muted);font-size:13px}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:600}
+.b-ok{background:var(--ok-soft);color:var(--ok)}
+.b-soft{background:#eef1f4;color:#4a5562}
+.b-pri{background:var(--pri-soft);color:var(--pri)}
+.b-pur{background:var(--pur-soft);color:var(--pur)}
+.b-acc{background:var(--acc-soft);color:var(--acc)}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--pri);font-size:12.5px;font-weight:600;cursor:pointer}
+.btn:hover{background:var(--pri-soft);text-decoration:none}
+.tree-box{background:var(--card);border:2px solid var(--pri);border-radius:14px;padding:18px;margin-top:18px}
+.layer{border-left:3px solid var(--pri);padding:8px 0 8px 14px;margin:14px 0}
+.layer.l0{border-color:#6d5199}
+.layer.l1{border-color:#175563}
+.layer.l2{border-color:#1f6f43}
+.layer.l3{border-color:#9a5b25}
+.layer-hd{font-weight:700;font-size:14px;margin-bottom:8px}
+.split2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.split3{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px;margin-top:12px}
+.subcard{background:#fcfbf8;border:1px solid var(--line);border-radius:10px;padding:11px 13px}
+.ev-item{border-top:1px dashed var(--line);padding-top:7px;margin-top:7px;font-size:13px}
+.epoch-sec{margin-bottom:18px;border-left:3px solid var(--pri);padding-left:14px}
+.epoch-hd{font-weight:700;font-size:15px;color:var(--pri);margin-bottom:9px}
+.tbl{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:var(--rad);overflow:hidden;font-size:13.5px}
+.tbl th,.tbl td{padding:9px 11px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tbl th{background:#f4f1ea;font-weight:600}
+select{padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:14px}
+@media(max-width:640px){.hero{padding:18px 15px}.hero h1{font-size:19.5px}}
+.tbar-wrap{margin:6px 0 10px}.tbar-bg{height:6px;background:#ece8de;border-radius:999px;overflow:hidden;margin-top:3px}.tbar-fg{height:100%;background:linear-gradient(90deg,#175563,#2c8a60);border-radius:999px}.growth-strip{background:#f2f8f5;border:1px solid #cce3d6;border-radius:11px;padding:9px 14px;margin-bottom:14px;font-size:13px;color:#1b4d34;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+</style>
+<link rel="stylesheet" href="/app/app-shell.css?v=20261214u9">
+</head>
+<body>
+<div class="topbar">
+  <a class="brand" href="/"><img src="/logo.png" alt="Bibleome"><span>Bibleome</span></a>
+  <div class="top-links">
+    <a href="/">← Back to Bible Study (OIA)</a>
+    <a href="/tree/">🌳 Family Tree</a>
+      <a href="/map/">🗺️ Biblical Map</a>
+      <a href="https://zh.bibleome.com/theology/">繁體中文</a>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="hero">
+    <h1>Interlocking Systematic Theology Engine</h1>
+    <p>Derived bottom-up from Bibleome's original Hebrew/Greek roots, 78,958 cross-book allusions, 344,789 cross-references, and verified inductive OIA atomic propositions — every theorem traces straight back to Scripture.</p>
+  </div>
+  <div class="guard">
+    <span>🔗 Bottom-Up Architecture: 80% interlocking biblical pillars & derived theorems first; historical multi-tradition branches appear only as secondary boundary references — zero verdicts.</span>
+    <span id="stat-pill" class="badge b-pri">Loading...</span>
+  </div>
+
+  <div id="growth-strip" class="growth-strip" style="display:none"></div>
+  <div class="tabs">
+    <button class="tab" data-tab="system">🧩 Interlocking System</button>
+    <button class="tab" data-tab="bt">🌿 Biblical Theology (14 Motifs)</button>
+    <button class="tab" data-tab="books">📚 Book Macro-OIA (66)</button>
+    <button class="tab" data-tab="domino">🎯 Domino Coherence</button>
+    <button class="tab" data-tab="st">⚖️ Boundary Branches</button>
+    <button class="tab" data-tab="kg">🕸️ Entity KG &amp; Paths</button>
+  </div>
+
+  <div id="view">Loading...</div>
+</div>
+
+<script>
+const T = {"html_lang": "en", "api_lang": "en", "title": "Bibleome Systematic Theology — Bottom-Up Interlocking Derivation Engine", "back_study": "← Back to Bible Study (OIA)", "switch_href": "https://zh.bibleome.com/theology/", "switch_lbl": "繁體中文", "h1": "Interlocking Systematic Theology Engine", "sub": "Derived bottom-up from Bibleome's original Hebrew/Greek roots, 78,958 cross-book allusions, 344,789 cross-references, and verified inductive OIA atomic propositions — every theorem traces straight back to Scripture.", "guard": "Bottom-Up Architecture: 80% interlocking biblical pillars & derived theorems first; historical multi-tradition branches appear only as secondary boundary references — zero verdicts.", "t_sys": "🧩 Interlocking System", "t_bt": "🌿 Biblical Theology (14 Motifs)", "t_books": "📚 Book Macro-OIA (66)", "t_dom": "🎯 Domino Coherence", "t_br": "⚖️ Boundary Branches", "loading": "Loading...", "flow_hdr": "10-Loci Closed-Loop Architecture (Click any Locus to trace upstream & downstream couplings)", "loop_note": "Closed Canonical Loop: New Creation (Eschatology) loops back to fulfill Genesis 1–2 Creation & Eden-Temple (Theology Proper).", "pillar_badge": "Core Pillar", "derived_badge": "Derived Theorem", "trace_btn": "🌳 Open Derivation Tree", "open_oia": "📖 Open OIA", "up_req": "⬆️ Upstream Prerequisites (REQUIRES)", "dn_imp": "⬇️ Downstream Implications (IMPLIES)", "l0_roots": "Layer 0 · Original-Language Roots (Strong's)", "l1_anchors": "Layer 1 · Canonical Anchor Passages & Cross-Book Graph", "l2_props": "Layer 2 · Verified Inductive OIA Atomic Propositions", "l3_logic": "Layer 3 · Logical Synthesis Formula", "boundary_opt": "Optional · Related Boundary Constraints (Historical Branches)", "verified_oia": "Verified OIA", "graph_only": "Scripture + Graph", "no_props": "OIA mining for this locus is still accumulating (hub_top500 queue running); canonical graph & Strong's roots are already live above.", "inspect_btn": "🔎 Inspect Evidence", "th_rank": "#", "th_pass": "Passage", "th_score": "Score", "th_issues": "Boundary Constraints", "oia_ev": "Inductive OIA Evidence", "pd_creed": "Public Domain Creed Proof-Texts", "no_oia_yet": "Accumulating verified OIA passages for this tradition.", "no_pd_yet": "No overlapping Public Domain creed citation indexed yet.", "dom_coh": "✅ Naturally Coherent Passages", "dom_ten": "⚖️ Tension Passages to Address", "dom_res": "🏛️ Historical Tradition Harmonizations", "pick_book": "Select Book:", "strongs_hdr": "Key Original-Language Roots (Strong's)", "stat_fmt": "{loci} Loci · {docs} Doctrines ({pil} Pillars + {der} Derived) · {props} Atomic OIA Propositions · {oia}/{tot} Passages Mined", "rel_map": {"REQUIRES": "REQUIRES", "IMPLIES": "IMPLIES", "FULFILLS": "FULFILLS", "CONSTRAINS": "CONSTRAINS"}, "role_map": {"SUPPORTS": "SUPPORTS", "REFINES": "REFINES", "CONSTRAINS": "CONSTRAINS"}};
+const LANG = T.api_lang;
+const $ = s => document.querySelector(s);
+const esc = s => String(s??'').replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+async function api(p){
+  const sep = p.includes('?') ? '&' : '?';
+  const r = await fetch(`/api${p}${sep}lang=${encodeURIComponent(LANG)}`);
+  if(!r.ok) throw new Error(`HTTP ${r.status}`);
+  return r.json();
+}
+
+let SYS_CACHE = null, BT_CACHE = null, BOOKS_CACHE = null, DOM_CACHE = null, ST_CACHE = null;
+
+function setTab(tab){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on', b.dataset.tab===tab));
+  const u = new URL(location.href);
+  u.searchParams.set('tab', tab);
+  history.replaceState(null, '', u);
+}
+
+async function initStats(){
+  try{
+    SYS_CACHE = await api('/st/system');
+    const st = SYS_CACHE.stats || {};
+    $('#stat-pill').textContent = T.stat_fmt
+      .replace('{loci}', st.total_loci||10)
+      .replace('{docs}', st.total_doctrines||24)
+      .replace('{pil}', st.pillar_doctrines||17)
+      .replace('{der}', st.derived_doctrines||7)
+      .replace('{props}', st.atomic_propositions_total||0)
+      .replace('{oia}', st.analyzed_passages_sitewide||0)
+      .replace('{tot}', st.total_passages_sitewide||5883);
+    const gr = SYS_CACHE.growth;
+    if(gr && (gr.recent_deposits||[]).length){
+      const gs = $('#growth-strip');
+      gs.style.display = 'flex';
+      gs.innerHTML = `<span><b>🌱 Latest One-Way OIA Deposits (hourly auto-thickening, zero feedback to OIA):</b></span>` + gr.recent_deposits.map(x=>`<a class="badge b-ok" href="/${esc(x.study_hash)}">${esc(x.ref)}</a>`).join('') + `<span class="muted" style="margin-left:auto">Updated ${esc(gr.updated_at||'')}</span>`;
+    }
+  }catch(e){ $('#stat-pill').textContent = ''; }
+}
+
+// ── Tab 1 (DEFAULT): Bottom-Up Interlocking Systematic Theology & Derivation Tree ──
+async function renderSystem(initLocus, initDoc){
+  setTab('system');
+  const box = $('#view');
+  if(!SYS_CACHE) SYS_CACHE = await api('/st/system');
+  const loci = SYS_CACHE.loci || [];
+  const curLocus = initLocus || 'theology_proper';
+  box.innerHTML = `
+    <div class="flow-box">
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center">
+        <b>${esc(T.flow_hdr)}</b>
+        <span class="badge b-ok">↺ ${esc(T.loop_note)}</span>
+      </div>
+      <div class="flow-grid" id="flow-grid"></div>
+      <div class="coupling-bar" id="coupling-bar"></div>
+    </div>
+    <div id="locus-docs"></div>
+    <div id="derivation-tree"></div>
+  `;
+  drawLocusFlow(curLocus);
+  if(initDoc) await openDoctrine(initDoc);
+  else {
+    const locObj = loci.find(x=>x.id===curLocus) || loci[0];
+    if(locObj && locObj.doctrines && locObj.doctrines[0]){
+      await openDoctrine(locObj.doctrines[0].doctrine_id, false);
+    }
+  }
+}
+
+function drawLocusFlow(activeId){
+  const loci = SYS_CACHE.loci || [];
+  const edges = SYS_CACHE.locus_coupling_edges || [];
+  const loc = loci.find(x=>x.id===activeId) || loci[0];
+  const upSet = new Set(loc.upstream_loci || []);
+  const dnSet = new Set(loc.downstream_loci || []);
+  const locName = id => (loci.find(x=>x.id===id)||{name:id}).name;
+
+  $('#flow-grid').innerHTML = loci.map(l=>{
+    const cls = l.id===loc.id ? 'on' : (upSet.has(l.id) ? 'up' : (dnSet.has(l.id) ? 'dn' : ''));
+    const tag = l.id===loc.id ? '' : (upSet.has(l.id) ? '<span class="badge b-ok">↑</span>' : (dnSet.has(l.id) ? '<span class="badge b-acc">↓</span>' : ''));
+    return `<button class="locus-node ${cls}" onclick="selectLocus('${esc(l.id)}')">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:4px">
+        <b>${l.order}. ${esc(l.name)}</b>${tag}
+      </div>
+      <div class="muted" style="font-size:12px;margin-top:3px">${l.doctrine_count} · OIA ${l.atomic_propositions_count}</div>
+    </button>`;
+  }).join('');
+
+  const relEdges = edges.filter(e=>e.from===loc.id || e.to===loc.id);
+  $('#coupling-bar').innerHTML = relEdges.map(e=>{
+    const rlbl = (T.rel_map && T.rel_map[e.rel]) || e.rel;
+    return `<span class="badge ${e.from===loc.id?'b-acc':'b-ok'}">${esc(locName(e.from))} —[${esc(rlbl)}]→ ${esc(locName(e.to))}: ${esc(e.label)}</span>`;
+  }).join('');
+
+  $('#locus-docs').innerHTML = `
+    <div style="margin-bottom:10px"><b>${loc.order}. ${esc(loc.name)}</b> <span class="muted">— ${esc(loc.scope)}</span></div>
+    <div class="grid">${
+      (loc.doctrines||[]).map(d=>`<div class="card">
+        <div style="display:flex;justify-content:space-between;gap:6px;align-items:center;margin-bottom:6px">
+          <span class="badge ${d.tier==='derived'?'b-pur':'b-pri'}">${d.tier==='derived'?T.derived_badge:T.pillar_badge}</span>
+          <span class="muted">OIA ${d.evidence_stats.inductive_oia_propositions||0} · Graph ${d.evidence_stats.canonical_graph_edges||0}</span>
+        </div>
+        <h3>${esc(d.title)}</h3>
+        <div class="muted" style="margin-bottom:8px">${esc(d.statement)}</div>
+        <div class="tbar-wrap">
+          <div class="muted" style="display:flex;justify-content:space-between;font-size:12px">
+            <span>Evidence Thickness: <b>${d.evidence_stats.thickness_pct||0}%</b></span>
+            <span>${d.evidence_stats.oia_books_covered||0} books · OIA ${d.evidence_stats.anchor_passages_with_oia||0}/${d.evidence_stats.anchor_passages_total||0}</span>
+          </div>
+          <div class="tbar-bg"><div class="tbar-fg" style="width:${Math.max(4, d.evidence_stats.thickness_pct||0)}%"></div></div>
+        </div>
+        <button class="btn" onclick="openDoctrine('${esc(d.doctrine_id)}', true)">${T.trace_btn}</button>
+      </div>`).join('')
+    }</div>
+  `;
+}
+
+window.selectLocus = async function(id){
+  drawLocusFlow(id);
+  const loc = (SYS_CACHE.loci||[]).find(x=>x.id===id);
+  if(loc && loc.doctrines && loc.doctrines[0]) await openDoctrine(loc.doctrines[0].doctrine_id, false);
+};
+
+window.openDoctrine = async function(did, scroll=true){
+  const dt = $('#derivation-tree');
+  if(!dt) return renderSystem(null, did);
+  dt.innerHTML = `<div class="tree-box muted">${T.loading}</div>`;
+  const d = await api(`/st/doctrine/${encodeURIComponent(did)}`);
+  // Sync locus highlight if jumped from another locus
+  drawLocusFlow(d.locus);
+
+  const reqHtml = (d.requires||[]).length
+    ? d.requires.map(r=>`<button class="chip" onclick="openDoctrine('${esc(r.doctrine_id)}',true)">⬆️ ${esc(r.title)}</button>`).join('')
+    : `<span class="muted">—</span>`;
+  const impHtml = (d.implies||[]).length
+    ? d.implies.map(r=>`<button class="chip" onclick="openDoctrine('${esc(r.doctrine_id)}',true)">⬇️ ${esc(r.title)}</button>`).join('')
+    : `<span class="muted">—</span>`;
+
+  const rootsHtml = (d.strongs_roots||[]).map(r=>`<span class="badge b-pur" style="margin:2px">${esc(r.strong)} ${esc(r.original)} (${esc(r.translit)}) · ${esc(r.definition)}</span>`).join(' ');
+
+  const anchorsHtml = (d.anchor_passages||[]).map(a=>`<div class="subcard">
+    <div style="display:flex;justify-content:space-between;gap:6px;align-items:center">
+      <b>${esc(a.ref)}</b>
+      <div>
+        <span class="badge ${a.has_verified_oia?'b-ok':'b-soft'}">${a.has_verified_oia?T.verified_oia:T.graph_only}</span>
+        <a class="btn" style="padding:2px 8px;margin-left:4px" href="/${esc(a.study_hash)}">${T.open_oia}</a>
+      </div>
+    </div>
+    ${(a.oia_propositions||[]).map(p=>`<div class="ev-item"><span class="badge b-ok">${esc((T.role_map&&T.role_map[p.role])||p.role)}</span> ${esc(p.text)}</div>`).join('')}
+  </div>`).join('');
+
+  const edgesHtml = (d.canonical_edges||[]).slice(0,8).map(e=>`<span class="badge b-pri" style="margin:2px">${esc(e.from_ref)} → ${esc(e.to_ref)} (${e.edge_type}, xref=${e.xref_votes}, allu=${e.allusion_weight})</span>`).join(' ');
+
+  const propsHtml = (d.inductive_oia_propositions||[]).length
+    ? d.inductive_oia_propositions.map(p=>`<div class="ev-item">
+        <div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap">
+          <span><b>${esc(p.ref)}</b> <span class="badge b-ok">${esc((T.role_map&&T.role_map[p.role])||p.role)}</span></span>
+          <a class="btn" style="padding:1px 7px;font-size:11.5px" href="/${esc(p.study_hash)}">${T.open_oia}</a>
+        </div>
+        <div style="margin-top:3px">${esc(p.text)}</div>
+      </div>`).join('')
+    : `<div class="muted">${T.no_props}</div>`;
+
+  const boundHtml = (d.boundary_constraints||[]).length
+    ? `<div style="margin-top:14px;padding-top:10px;border-top:1px dashed var(--line)">
+        <div class="muted" style="margin-bottom:6px"><b>${T.boundary_opt}</b></div>
+        <div class="chips">${d.boundary_constraints.map(b=>`<button class="chip" onclick="renderST(null,'${esc(b.issue_id)}')">⚖️ ${esc(b.title)}</button>`).join('')}</div>
+      </div>`
+    : '';
+
+  dt.innerHTML = `<div class="tree-box">
+    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center">
+      <h2 style="margin:0;font-size:19px">${esc(d.title)}</h2>
+      <span class="badge ${d.tier==='derived'?'b-pur':'b-pri'}">${d.tier==='derived'?T.derived_badge:T.pillar_badge}</span>
+    </div>
+    <p style="margin:8px 0 12px;font-size:15px">${esc(d.statement)}</p>
+
+    <div class="layer l3">
+      <div class="layer-hd">${T.l3_logic}</div>
+      <div style="margin-bottom:10px">${esc(d.derivation_logic)}</div>
+      <div class="split2">
+        <div class="subcard"><div class="muted" style="margin-bottom:6px"><b>${T.up_req}</b></div><div class="chips" style="margin:0">${reqHtml}</div></div>
+        <div class="subcard"><div class="muted" style="margin-bottom:6px"><b>${T.dn_imp}</b></div><div class="chips" style="margin:0">${impHtml}</div></div>
+      </div>
+    </div>
+
+    <div class="layer l2">
+      <div class="layer-hd">${T.l2_props}</div>
+      <div class="subcard">${propsHtml}</div>
+    </div>
+
+    <div class="layer l1">
+      <div class="layer-hd">${T.l1_anchors}</div>
+      <div class="split2">${anchorsHtml}</div>
+      ${edgesHtml ? `<div style="margin-top:10px">${edgesHtml}</div>` : ''}
+    </div>
+
+    <div class="layer l0">
+      <div class="layer-hd">${T.l0_roots}</div>
+      <div>${rootsHtml || '-'}</div>
+    </div>
+
+    ${boundHtml}
+  </div>`;
+  if(scroll) dt.scrollIntoView({behavior:'smooth', block:'start'});
+};
+
+// ── Tab 2: Biblical Theology 14 Motifs ─────────────────────────────────────
+async function renderBT(initMotif){
+  setTab('bt');
+  const box = $('#view');
+  box.innerHTML = `<div class="muted">${T.loading}</div>`;
+  if(!BT_CACHE) BT_CACHE = await api('/bt/motifs');
+  const list = BT_CACHE.motifs || [];
+  const cur = initMotif || (list[0] && list[0].slug) || 'covenant';
+  box.innerHTML = `<div class="chips" id="motif-chips">${
+    list.map(m=>`<button class="chip ${m.slug===cur?'on':''}" data-slug="${esc(m.slug)}">${esc(m.name)} <span class="muted">(${m.milestone_count})</span></button>`).join('')
+  }</div><div id="motif-body">${T.loading}</div>`;
+  box.querySelectorAll('#motif-chips .chip').forEach(b=>b.onclick=()=>loadMotif(b.dataset.slug));
+  await loadMotif(cur);
+}
+
+async function loadMotif(slug){
+  document.querySelectorAll('#motif-chips .chip').forEach(b=>b.classList.toggle('on', b.dataset.slug===slug));
+  const mb = $('#motif-body');
+  mb.innerHTML = `<div class="muted">${T.loading}</div>`;
+  const d = await api(`/bt/motif/${encodeURIComponent(slug)}`);
+  const byEp = {};
+  (d.milestones||[]).forEach(m=>{ (byEp[m.epoch]=byEp[m.epoch]||[]).push(m); });
+  const roots = (d.top_strongs_roots||[]).map(r=>`<span class="badge b-pri" style="margin:2px">${esc(r.strong)} ${esc(r.lemma)} · ${esc(r.gloss_en)} (${r.count_in_milestones})</span>`).join(' ');
+  const epHtml = (d.epochs||[]).map(ep=>{
+    const ms = byEp[ep.id] || [];
+    if(!ms.length) return '';
+    return `<div class="epoch-sec"><div class="epoch-hd">${ep.order}. ${esc(ep.name)}</div><div class="grid">${
+      ms.map(m=>`<div class="card">
+        <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:6px">
+          <b>${esc(m.ref)}</b>
+          <span class="badge ${m.oia_status==='verified_oia'?'b-ok':'b-soft'}">${m.oia_status==='verified_oia'?T.verified_oia:T.graph_only}</span>
+        </div>
+        <div class="muted" style="margin-bottom:8px">${esc(m.title)}</div>
+        ${m.oia_summary && m.oia_summary.principle ? `<div style="font-size:13.5px;margin-bottom:8px">${esc(m.oia_summary.principle)}</div>` : ''}
+        <a class="btn" href="/${esc(m.study_hash)}">${T.open_oia}</a>
+      </div>`).join('')
+    }</div></div>`;
+  }).join('');
+  mb.innerHTML = `<div class="card" style="margin-bottom:14px"><h3>${esc(d.name)}</h3><div class="muted">${T.strongs_hdr}</div><div style="margin-top:6px">${roots||'-'}</div></div>${epHtml}`;
+}
+
+// ── Tab 3: Book Macro-OIA ──────────────────────────────────────────────────
+async function renderBooks(initBook){
+  setTab('books');
+  const box = $('#view');
+  box.innerHTML = `<div class="muted">${T.loading}</div>`;
+  if(!BOOKS_CACHE) BOOKS_CACHE = await api('/bt/books');
+  const bks = BOOKS_CACHE.books || [];
+  const cur = initBook || 'gen';
+  box.innerHTML = `<div style="margin-bottom:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+    <label><b>${T.pick_book}</b></label>
+    <select id="bk-sel">${bks.map(b=>`<option value="${esc(b.slug)}" ${b.slug===cur?'selected':''}>${b.book_no}. ${esc(b.name)} (${b.verified_oia_passages}/${b.total_passages} OIA)</option>`).join('')}</select>
+  </div><div id="bk-body">${T.loading}</div>`;
+  $('#bk-sel').onchange = e => loadBook(e.target.value);
+  await loadBook(cur);
+}
+
+async function loadBook(slug){
+  const bb = $('#bk-body');
+  bb.innerHTML = `<div class="muted">${T.loading}</div>`;
+  const d = await api(`/bt/book/${encodeURIComponent(slug)}`);
+  bb.innerHTML = `<div class="card" style="margin-bottom:14px"><h3>${esc(d.name)} (${esc(d.osis)})</h3>
+    <div class="muted">${T.verified_oia}: ${d.verified_oia_passages}/${d.total_passages} (${d.coverage_pct}%)</div></div>
+    ${(d.chapters||[]).map(ch=>`<div class="epoch-sec"><div class="epoch-hd">${esc(d.name)} ${ch.chapter} <span class="muted">(${ch.verified_oia_count}/${ch.passage_count} OIA)</span></div>
+      <div class="grid">${ch.passages.map(p=>`<div class="card">
+        <div style="display:flex;justify-content:space-between;gap:6px;align-items:center"><b>${esc(p.ref)}</b>
+          <span class="badge ${p.oia_status==='verified_oia'?'b-ok':'b-soft'}">${p.oia_status==='verified_oia'?T.verified_oia:T.graph_only}</span>
+        </div>
+        <div class="muted" style="margin:4px 0 8px">${esc(p.title)}</div>
+        ${p.oia && p.oia.principle ? `<div style="font-size:13px;margin-bottom:8px">${esc(p.oia.principle)}</div>` : ''}
+        <a class="btn" href="/${esc(p.study_hash)}">${T.open_oia}</a>
+      </div>`).join('')}</div></div>`).join('')}`;
+}
+
+// ── Tab 4: Domino & Coherence ──────────────────────────────────────────────
+async function renderDomino(initChain){
+  setTab('domino');
+  const box = $('#view');
+  box.innerHTML = `<div class="muted">${T.loading}</div>`;
+  if(!DOM_CACHE) DOM_CACHE = await api('/st/domino');
+  const chains = DOM_CACHE.chains || [];
+  const curId = initChain || (chains[0] && chains[0].chain_id);
+  box.innerHTML = `<div class="chips" id="dom-chips">${
+    chains.map(c=>`<button class="chip ${c.chain_id===curId?'on':''}" data-id="${esc(c.chain_id)}">${esc(c.title)}</button>`).join('')
+  }</div><div id="dom-body"></div>`;
+  box.querySelectorAll('#dom-chips .chip').forEach(b=>b.onclick=()=>drawChain(b.dataset.id));
+  drawChain(curId);
+}
+
+function drawChain(chainId, posKey){
+  document.querySelectorAll('#dom-chips .chip').forEach(b=>b.classList.toggle('on', b.dataset.id===chainId));
+  const ch = (DOM_CACHE.chains||[]).find(x=>x.chain_id===chainId) || DOM_CACHE.chains[0];
+  const curPos = (ch.positions||[]).find(p=>p.position_key===posKey) || ch.positions[0];
+  $('#dom-body').innerHTML = `<div class="card"><h3>${esc(ch.title)}</h3>
+    <div class="chips" style="margin-top:10px">${ch.positions.map(p=>`<button class="chip ${p.position_key===curPos.position_key?'on':''}" onclick="drawChain('${esc(ch.chain_id)}','${esc(p.position_key)}')">${esc(p.label)}</button>`).join('')}</div>
+    <p style="margin:4px 0 12px">${esc(curPos.summary)}</p>
+    <div class="split3">
+      <div class="subcard"><b style="color:var(--ok)">${T.dom_coh}</b>${curPos.coherent_passages.map(n=>`<div class="ev-item"><div style="display:flex;justify-content:space-between;gap:6px"><b>${esc(n.ref)}</b><a class="btn" style="padding:2px 7px;font-size:11.5px" href="/${esc(n.study_hash)}">OIA</a></div><div class="muted">${esc(n.note)}</div></div>`).join('')}</div>
+      <div class="subcard"><b style="color:var(--acc)">${T.dom_ten}</b>${curPos.tension_passages.map(n=>`<div class="ev-item"><div style="display:flex;justify-content:space-between;gap:6px"><b>${esc(n.ref)}</b><a class="btn" style="padding:2px 7px;font-size:11.5px" href="/${esc(n.study_hash)}">OIA</a></div><div class="muted">${esc(n.note)}</div></div>`).join('')}</div>
+      <div class="subcard"><b style="color:var(--pri)">${T.dom_res}</b>${curPos.tradition_resolutions.map(r=>`<div class="ev-item"><b>${esc(r.tradition_name)}</b><div style="margin-top:3px">${esc(r.strategy)}</div></div>`).join('')}</div>
+    </div></div>`;
+}
+window.drawChain = drawChain;
+
+// ── Tab 5 (SECONDARY): Boundary Constraints & Historical Branches ──────────
+async function renderST(initLocus, initIssue){
+  setTab('st');
+  const box = $('#view');
+  box.innerHTML = `<div class="muted">${T.loading}</div>`;
+  if(!ST_CACHE) ST_CACHE = await api('/st/loci');
+  const loci = ST_CACHE.loci || [];
+  const curLocus = initLocus || (loci[0] && loci[0].id) || 'soteriology';
+  box.innerHTML = `
+    <div class="chips" id="loci-chips">${
+      loci.map(l=>`<button class="chip ${l.id===curLocus?'on':''}" data-id="${esc(l.id)}">${l.order}. ${esc(l.name)} <span class="muted">(${l.issue_count})</span></button>`).join('')
+    }</div>
+    <div id="st-locus-body">${T.loading}</div>
+    <div id="st-issue-detail"></div>
+    <div style="margin-top:24px;overflow-x:auto"><table class="tbl"><thead><tr><th>${T.th_rank}</th><th>${T.th_pass}</th><th>${T.th_score}</th><th>${T.th_issues}</th><th></th></tr></thead><tbody>${
+      (ST_CACHE.high_tension_hubs_top50||[]).slice(0,20).map(h=>`<tr>
+        <td><b>${h.rank}</b></td>
+        <td><b>${esc(h.ref)}</b> ${h.has_verified_oia?`<span class="badge b-ok">${T.verified_oia}</span>`:''}</td>
+        <td>${h.tension_score}</td>
+        <td>${(h.issue_ids||[]).map(id=>`<button class="chip" style="padding:2px 8px;font-size:12px" onclick="openIssue('${esc(id)}')">${esc(id)}</button>`).join(' ')}</td>
+        <td><a class="btn" href="/${esc(h.study_hash)}">${T.open_oia}</a></td>
+      </tr>`).join('')
+    }</tbody></table></div>`;
+  box.querySelectorAll('#loci-chips .chip').forEach(b=>b.onclick=()=>loadLocus(b.dataset.id));
+  if(initIssue) await openIssue(initIssue);
+  else await loadLocus(curLocus);
+}
+window.renderST = renderST;
+
+async function loadLocus(locusId){
+  document.querySelectorAll('#loci-chips .chip').forEach(b=>b.classList.toggle('on', b.dataset.id===locusId));
+  const lb = $('#st-locus-body');
+  lb.innerHTML = `<div class="muted">${T.loading}</div>`;
+  const d = await api(`/st/locus/${encodeURIComponent(locusId)}`);
+  lb.innerHTML = `<div class="grid">${
+    (d.issues||[]).map(iss=>`<div class="card">
+      <h3>${esc(iss.title)}</h3>
+      <div class="muted" style="margin-bottom:8px">${esc(iss.neutral_framing)}</div>
+      <div style="margin-bottom:10px">${(iss.involved_traditions||[]).map(t=>`<span class="badge b-soft" style="margin:2px">${esc(t.name)}</span>`).join('')}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <span class="muted">${T.oia_ev}: ${iss.oia_evidence_total} · ${T.pd_creed}: ${iss.pd_creed_total}</span>
+        <button class="btn" onclick="openIssue('${esc(iss.issue_id)}')">${T.inspect_btn}</button>
+      </div>
+    </div>`).join('')
+  }</div>`;
+}
+
+window.openIssue = async function(issueId){
+  const det = $('#st-issue-detail');
+  if(!det) return renderST(null, issueId);
+  det.innerHTML = `<div class="tree-box muted">${T.loading}</div>`;
+  const d = await api(`/st/tension/${encodeURIComponent(issueId)}`);
+  det.innerHTML = `<div class="tree-box">
+    <h3 style="margin:0 0 6px">${esc(d.title)}</h3>
+    <p style="margin:0 0 6px">${esc(d.neutral_framing)}</p>
+    <div class="muted" style="margin-bottom:10px">${esc(d.coverage_note||'')}</div>
+    <div class="grid">${
+      (d.traditions_panel||[]).map(tp=>`<div class="subcard">
+        <div style="display:flex;justify-content:space-between;align-items:center"><b>${esc(tp.name)}</b><span class="muted">OIA ${tp.oia_evidence_count} · PD ${tp.pd_creed_count}</span></div>
+        <div style="margin-top:8px;font-size:12.5px;font-weight:600;color:var(--pri)">${T.oia_ev}</div>
+        ${(tp.oia_evidence||[]).length ? tp.oia_evidence.map(ev=>`<div class="ev-item"><b>${esc(ev.ref)}</b>: ${esc(ev.reading)}</div>`).join('') : `<div class="muted" style="font-size:12.5px">${T.no_oia_yet}</div>`}
+        <div style="margin-top:10px;font-size:12.5px;font-weight:600;color:var(--acc)">${T.pd_creed}</div>
+        ${(tp.pd_creed_citations||[]).length ? tp.pd_creed_citations.map(c=>`<div class="ev-item"><b>${esc(c.doc_title)} ${esc(c.article_ref)}</b>: ${esc(c.excerpt)}</div>`).join('') : `<div class="muted" style="font-size:12.5px">${T.no_pd_yet}</div>`}
+      </div>`).join('')
+    }</div></div>`;
+  det.scrollIntoView({behavior:'smooth', block:'start'});
+};
+
+async function renderKG(entityId, fromQ, toQ){
+  setTab('kg');
+  const v = document.getElementById('view');
+  v.innerHTML = 'Loading Factual Biblical Entity Knowledge Graph...';
+  try{
+    const st = await api('/kg/stats');
+    v.innerHTML = `
+      <div class="card" style="margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center">
+          <div>
+            <h2 style="margin:0 0 4px">🕸️ Factual Biblical Entity Knowledge Graph (CC BY 4.0)</h2>
+            <p class="mut" style="margin:0;font-size:13px">4,400+ verse-disambiguated people, places &amp; groups · 100% verse-grounded coordinates · Unified OT Hebrew &amp; NT Greek Strong's · Pure factual edges only</p>
+          </div>
+          <span class="badge b-ok">${st.total_nodes} entities · ${st.total_edges} edges · ${st.places_with_gps} GPS places · ${st.cross_testament_entities} OT+NT</span>
+        </div>
+      </div>
+
+      <div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-bottom:14px">
+        <div class="card">
+          <h3 style="margin:0 0 8px">🔍 Search Person, Place, or Strong's</h3>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+            <input id="kg-q" type="text" placeholder="e.g. David, Mary, Bethlehem, H85" style="flex:1;min-width:180px;padding:8px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)">
+            <select id="kg-kind" style="padding:8px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)">
+              <option value="">All kinds</option>
+              <option value="person">Person</option>
+              <option value="place">Place</option>
+              <option value="group">Group</option>
+            </select>
+            <button id="kg-search-btn" class="tab active" style="padding:8px 14px">Search</button>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;font-size:12px">
+            <span class="mut">Try:</span>
+            <a href="javascript:void(0)" onclick="kgQuickSearch('Mary')">Mary (disambiguated)</a> ·
+            <a href="javascript:void(0)" onclick="kgQuickSearch('Abraham')">Abraham</a> ·
+            <a href="javascript:void(0)" onclick="kgQuickSearch('Bethlehem')">Bethlehem</a> ·
+            <a href="javascript:void(0)" onclick="kgQuickSearch('Jerusalem')">Jerusalem</a>
+          </div>
+          <div id="kg-results" class="mut" style="font-size:13px">Enter a name or tap an example above to inspect entities.</div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0 0 8px">🧭 BFS Multi-Hop Path Explorer</h3>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+            <input id="kg-from" type="text" value="${esc(fromQ||'Ruth')}" placeholder="From (e.g. Ruth)" style="flex:1;min-width:110px;padding:8px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)">
+            <span style="align-self:center">→</span>
+            <input id="kg-to" type="text" value="${esc(toQ||'David')}" placeholder="To (e.g. David)" style="flex:1;min-width:110px;padding:8px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)">
+            <button id="kg-path-btn" class="tab active" style="padding:8px 14px">Find Path</button>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;font-size:12px">
+            <span class="mut">Presets:</span>
+            <a href="javascript:void(0)" onclick="kgRunPath('Ruth','David')">Ruth → David</a> ·
+            <a href="javascript:void(0)" onclick="kgRunPath('Abraham','David')">Abraham → David</a> ·
+            <a href="javascript:void(0)" onclick="kgRunPath('David','Jesus')">David → Jesus</a> ·
+            <a href="javascript:void(0)" onclick="kgRunPath('Bethlehem','Judah')">Bethlehem → Judah</a>
+          </div>
+          <div id="kg-path-out"></div>
+        </div>
+      </div>
+
+      <div id="kg-detail"></div>
+      <div class="card" style="margin-top:14px;font-size:12.5px">
+        <b>📜 Open Data Attribution (Pure CC BY 4.0)</b>:
+        Disambiguated biblical proper names, kinship links, and unified OT/NT Strong's references are adapted from <a href="https://www.stepbible.org" target="_blank" rel="noopener">STEPBible.org</a> TIPNR (Tyndale House, Cambridge) under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Ancient biblical geographic coordinates are adapted from <a href="https://www.openbible.info/geo/" target="_blank" rel="noopener">OpenBible.info</a> Bible Geocoding Data under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.
+      </div>`;
+
+    document.getElementById('kg-search-btn').onclick = () => kgDoSearch();
+    document.getElementById('kg-q').onkeydown = e => { if(e.key==='Enter') kgDoSearch(); };
+    document.getElementById('kg-path-btn').onclick = () => kgRunPath(document.getElementById('kg-from').value, document.getElementById('kg-to').value);
+    kgRunPath(fromQ || 'Ruth', toQ || 'David');
+    if(entityId) await kgShowEntity(entityId);
+  }catch(err){
+    v.innerHTML = `<div class="card">Failed to load: ${esc(err.message)}</div>`;
+  }
+}
+
+window.kgQuickSearch = function(q){
+  const el = document.getElementById('kg-q');
+  if(el){ el.value = q; kgDoSearch(); }
+};
+window.kgDoSearch = async function(){
+  const q = (document.getElementById('kg-q').value || '').trim();
+  const kind = document.getElementById('kg-kind').value || '';
+  const out = document.getElementById('kg-results');
+  if(!q){ out.innerHTML = 'Please enter a search query.'; return; }
+  out.innerHTML = 'Searching...';
+  try{
+    const d = await api(`/kg/search?q=${encodeURIComponent(q)}${kind?'&kind='+kind:''}&limit=15`);
+    if(!d.items.length){ out.innerHTML = 'No matching entities found.'; return; }
+    out.innerHTML = d.items.map(it=>`<div style="padding:7px 0;border-bottom:1px solid var(--bd);cursor:pointer" onclick="kgShowEntity('${esc(it.node_id).replace(/'/g,"\\'")}')">
+      <b>${esc(it.name)}</b> <span class="badge">${esc(it.kind_label)}</span>
+      ${it.u_strong?`<span class="mut" style="font-size:11.5px;margin-left:4px">${esc(it.u_strong)}</span>`:''}
+      <span class="mut" style="font-size:12px;float:right">${it.mention_count} verses${it.ot_mentions>0&&it.nt_mentions>0?' · OT+NT':''}</span>
+      <div class="mut" style="font-size:12px;margin-top:2px">${esc(it.brief||'')}</div>
+    </div>`).join('');
+  }catch(e){ out.innerHTML = 'Search error: '+esc(e.message); }
+};
+window.kgShowEntity = async function(nodeId){
+  const det = document.getElementById('kg-detail');
+  if(!det) return;
+  det.innerHTML = '<div class="card">Loading entity profile...</div>';
+  try{
+    const e = await api(`/kg/entity/${encodeURIComponent(nodeId)}`);
+    const st = e.stats || {};
+    const geo = (e.geo && e.geo.lat != null) ? `<p style="margin:6px 0;font-size:13px">📍 Ancient Coordinates: <code>${e.geo.lat}, ${e.geo.lng}</code>${e.geo.area?' ('+esc(e.geo.area)+')':''} · <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=${e.geo.lat}&mlon=${e.geo.lng}#map=11/${e.geo.lat}/${e.geo.lng}">OSM ↗</a> · <a href="/map/?place=${encodeURIComponent(e.node_id)}">🗺️ View on Biblical Map →</a></p>` : '';
+    det.innerHTML = `<div class="card">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
+        <div>
+          <h3 style="margin:0">${esc(e.name)} <span class="badge b-pri">${esc(e.kind_label)}</span></h3>
+          <p class="mut" style="margin:4px 0 0;font-size:13px">${esc(e.brief||'')}</p>
+        </div>
+        ${e.kind==='person'?`<a class="badge b-pri" style="text-decoration:none;margin-right:6px" href="/tree/?root=${encodeURIComponent(e.node_id)}">🌳 Family Tree →</a>`:""}<span class="badge b-ok">${st.mention_count||0} verses · ${st.book_count||0} books (OT ${st.ot_mentions||0} / NT ${st.nt_mentions||0})</span>
+      </div>
+      ${(e.aliases||[]).length?`<p class="mut" style="font-size:12.5px;margin:6px 0">Aliases: ${esc(e.aliases.join(', '))}</p>`:''}
+      ${(e.strong_nos||[]).length?`<p class="mut" style="font-size:12px;margin:4px 0">Strong's: <code>${esc(e.strong_nos.join(', '))}</code></p>`:''}
+      ${geo}
+      <div style="margin:10px 0"><b style="font-size:13px">📚 Canonical Distribution:</b>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${(e.top_books||[]).map(b=>`<a class="badge" style="text-decoration:none" href="/${b.study_hash}">${esc(b.book)} (${b.mentions})</a>`).join('')}</div>
+      </div>
+      <div style="margin-top:10px"><b style="font-size:13px">🔗 Verse-Grounded Factual Relations (${(e.relations||[]).length}):</b>
+        <div style="margin-top:6px">${(e.relations||[]).slice(0,25).map(r=>`<div style="padding:5px 0;border-bottom:1px solid var(--bd);font-size:13px">
+          <span class="badge">${esc(r.rel_label)}</span>
+          <a href="javascript:void(0)" style="font-weight:600;margin:0 6px" onclick="kgShowEntity('${esc(r.target.node_id).replace(/'/g,"\\'")}')">${esc(r.target.name)}</a>
+          ${(r.evidence||[]).slice(0,2).map(v=>`<a class="badge" style="text-decoration:none;font-size:11.5px" href="/${v.study_hash}">${esc(v.ref)}</a>`).join(' ')}
+        </div>`).join('') || '<span class="mut">No direct factual relations indexed yet.</span>'}</div>
+      </div>
+    </div>`;
+    det.scrollIntoView({behavior:'smooth', block:'nearest'});
+  }catch(err){ det.innerHTML = `<div class="card">Failed to load: ${esc(err.message)}</div>`; }
+};
+window.kgRunPath = async function(fq, tq){
+  const fi = document.getElementById('kg-from'), ti = document.getElementById('kg-to');
+  if(fi) fi.value = fq; if(ti) ti.value = tq;
+  const out = document.getElementById('kg-path-out');
+  if(!out) return;
+  out.innerHTML = '<span class="mut">Running BFS shortest path...</span>';
+  try{
+    const d = await api(`/kg/path?from=${encodeURIComponent(fq)}&to=${encodeURIComponent(tq)}&max_hops=6`);
+    if(!d.found){ out.innerHTML = `<span class="mut">No factual path found within 6 hops between ${esc(d.from.name)} and ${esc(d.to.name)}.</span>`; return; }
+    out.innerHTML = `<div class="mut" style="font-size:12px;margin-bottom:6px">Found <b>${d.hops}</b>-hop path in ${d.elapsed_ms} ms:</div>`
+      + d.steps.map((s,idx)=>`<div style="padding:6px 8px;margin:4px 0;border-left:3px solid var(--pri);background:var(--bg);border-radius:6px;font-size:13px">
+        <span class="mut">${idx+1}.</span>
+        <a href="javascript:void(0)" style="font-weight:700" onclick="kgShowEntity('${esc(s.from.node_id).replace(/'/g,"\\'")}')">${esc(s.from.name)}</a>
+        <span class="badge" style="margin:0 5px">${esc(s.rel_label)}</span>
+        <a href="javascript:void(0)" style="font-weight:700" onclick="kgShowEntity('${esc(s.to.node_id).replace(/'/g,"\\'")}')">${esc(s.to.name)}</a>
+        <div style="margin-top:4px">${(s.evidence||[]).slice(0,2).map(v=>`<a class="badge" style="text-decoration:none;font-size:11.5px" href="/${v.study_hash}">📖 ${esc(v.ref)}</a>`).join(' ')}</div>
+      </div>`).join('');
+  }catch(err){ out.innerHTML = `<span class="mut">Query error: ${esc(err.message)}</span>`; }
+};
+
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
+  const t = b.dataset.tab;
+  if(t==='system') renderSystem();
+  else if(t==='bt') renderBT();
+  else if(t==='books') renderBooks();
+  else if(t==='domino') renderDomino();
+  else if(t==='kg') renderKG();
+  else renderST();
+});
+
+(async()=>{
+  await initStats();
+  const q = new URLSearchParams(location.search);
+  const tab = q.get('tab') || 'system';
+  if(tab==='bt') await renderBT(q.get('motif'));
+  else if(tab==='books') await renderBooks(q.get('book'));
+  else if(tab==='domino') await renderDomino(q.get('chain'));
+  else if(tab==='st') await renderST(q.get('locus'), q.get('issue'));
+  else if(tab==='kg') await renderKG(q.get('entity'), q.get('from'), q.get('to'));
+  else await renderSystem(q.get('locus'), q.get('doc'));
+})();
+</script>
+<script src="/app/auth-sync.js?v=20261208d"></script>
+<script src="/app/app-shell.js?v=20261214u9"></script>
+</body>
+</html>

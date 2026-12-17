@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OIA 跨詞深層呼應（突破傳統串珠與同字盲區）| Bibleome</title>
+<link rel="icon" href="/favicon.svg">
+<style>
+:root{--bg:#f8f9fb;--card:#ffffff;--ink:#1b2430;--muted:#5a6577;--line:#e2e7ef;--pri:#1f5fa8;--pri-soft:rgba(31,95,168,.10);--amber:#9a5d08;--amber-soft:rgba(180,116,18,.13);--ok:#187948}
+@media (prefers-color-scheme:dark){:root{--bg:#0f141b;--card:#171e28;--ink:#e7edf5;--muted:#9aa7b8;--line:#273244;--pri:#63a4ff;--pri-soft:rgba(99,164,255,.14);--amber:#f0b356;--amber-soft:rgba(240,179,86,.14);--ok:#52c788}}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang HK",sans-serif;background:var(--bg);color:var(--ink);line-height:1.65}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:14px 20px;position:sticky;top:0;z-index:20}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:850;font-size:17px;text-decoration:none;color:var(--ink)}
+.nav{display:flex;gap:12px;flex-wrap:wrap;font-size:13.5px}
+.nav a{color:var(--pri);text-decoration:none;font-weight:650}
+.hero{padding:26px 0 16px}
+.hero h1{margin:0 0 10px;font-size:28px;font-weight:850}
+.hero p{margin:0;color:var(--muted);max-width:900px;font-size:14.8px}
+.kpi-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin:18px 0 8px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:12px 14px}
+.kpi .num{font-size:22px;font-weight:850;color:var(--amber)}
+.kpi .lbl{font-size:12px;color:var(--muted);margin-top:2px}
+.sec-h{margin:26px 0 12px;font-size:20px;font-weight:850;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.hl-card{background:var(--card);border:1px solid var(--line);border-left:4px solid #b47412;border-radius:12px;padding:16px 17px}
+.rare-card{border-left-color:var(--ok)}
+.hl-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.hl-card h3{margin:4px 0 10px;font-size:16.5px;line-height:1.45}
+.hl-card p{margin:10px 0 0;font-size:13.6px;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;padding:2px 9px;border-radius:999px;font-weight:750}
+.pill-amber{background:var(--amber-soft);color:var(--amber)}
+.pill-ok{background:rgba(24,121,72,.13);color:var(--ok)}
+.pill-pri{background:var(--pri-soft);color:var(--pri)}
+.stars{font-size:12px;font-weight:800;color:var(--amber)}
+.stars-ok{font-size:12px;font-weight:800;color:var(--ok)}
+.pair-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.ref-btn{text-decoration:none;font-size:12.5px;font-weight:750;padding:4px 10px;border-radius:8px;background:var(--pri-soft);color:var(--pri);border:1px solid rgba(31,95,168,.22)}
+.ref-btn:hover{background:var(--pri);color:#fff}
+.swap{font-weight:800;opacity:.55;font-size:13px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0}
+input[type=search]{flex:1;min-width:220px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:14px}
+.fbtn{padding:8px 13px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-size:13px;font-weight:700;cursor:pointer}
+.fbtn.active{background:var(--pri);color:#fff;border-color:var(--pri)}
+.echo-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px;margin:12px 0 30px}
+.echo-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.echo-card:hover{border-color:var(--amber)}
+.echo-title{font-size:12.5px;color:var(--muted);margin-top:3px}
+.echo-reason{margin:10px 0 0;font-size:13.8px;line-height:1.6}
+.callout{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--pri);border-radius:12px;padding:15px 18px;margin:20px 0;font-size:13.8px}
+footer{border-top:1px solid var(--line);padding:18px 0 30px;color:var(--muted);font-size:12.5px;margin-top:26px}
+</style>
+<link rel="stylesheet" href="/app/app-shell.css?v=20261214u9">
+</head>
+<body>
+<header>
+  <div class="wrap topbar">
+    <a class="brand" href="/">📖 Bibleome · OIA 跨詞深層呼應</a>
+    <nav class="nav">
+      <a href="/">首頁查經</a>
+      <a href="/answer/">循證問答</a><a href="/motifs/">🧵 正典詞橋母題（182）</a>
+      <a href="/opposite/">⚖️ 相反與張力</a>
+      <a href="/scholar/">🧪 現代七科對碰</a>
+      <a href="/docs/">📚 文件中心</a>
+      <a href="https://bibleome.com/meaning/">English</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>💡 OIA 跨詞深層呼應（突破串珠與同字盲區）</h1>
+    <p>傳統串珠與原文詞典只能連起「有共同字根或明文引述」的經文。Bibleome Engine B 在<b>零共享原文詞、零直接串珠邊、不依賴註釋書</b>的條件下，單靠自家 v10 OIA 深層語意向量配搭「反回音室盲審」（嚴格淘汰 59.2% 的 AI 語氣表面重疊），獨立辨識出跨卷與跨約的結構與神學呼應——既能重現神學界公認的經典對照，亦補齊傳統串珠工具的盲區。</p>
+    <div class="kpi-bar" id="kpi-bar">
+      <div class="kpi"><div class="num" id="k-ver">49</div><div class="lbl">已核實跨詞深層呼應</div></div>
+      <div class="kpi"><div class="num" id="k-rej">59.2%</div><div class="lbl">反回音室盲審淘汰率</div></div>
+      <div class="kpi"><div class="num">0 / 0</div><div class="lbl">共享原文詞 ／ 直接交叉引用</div></div>
+      <div class="kpi"><div class="num" id="k-oia">1,593+</div><div class="lbl">已索引 v10 OIA 段落（橫跨 66 卷）</div></div>
+    </div>
+  </section>
+
+  <h2 class="sec-h">🌟 代表性跨詞呼應實例（零共享原文詞 · 零直接串珠邊）</h2>
+  <section class="hl-grid">
+    
+        <article class="hl-card">
+          <div class="hl-top">
+            <span class="pill pill-amber">深層敘事結構呼應</span>
+            <span class="stars">★★★★☆ 4/5</span>
+          </div>
+          <h3>雅各不信約瑟在生 ↔ 多馬不信耶穌復活</h3>
+          <div class="pair-row">
+            <a class="ref-btn" href="/#/study/1/45?v=25">📖 創世記 45:25-28 →</a>
+            <span class="swap">↔</span>
+            <a class="ref-btn" href="/#/study/43/20?v=24">📖 約翰福音 20:24-28 →</a>
+          </div>
+          <p>兩段完全零共享原文詞、傳統串珠從未相連，卻共享同一個深層結構：<b>「死而復生必須以實體憑據推翻哀喪」</b>——雅各以為愛子已死、聽見消息心裡冰涼不信，直到看見實物憑據精神才復甦；多馬同樣非要面對被刺的身體憑據，才從懷疑轉為敬拜。</p>
+        </article>
+        <article class="hl-card">
+          <div class="hl-top">
+            <span class="pill pill-amber">西奈啟示與變像山重演</span>
+            <span class="stars">★★★★★ 5/5</span>
+          </div>
+          <h3>西奈山雲彩如火榮光中保 ↔ 變像山論「出去」</h3>
+          <div class="pair-row">
+            <a class="ref-btn" href="/#/study/2/24?v=12">📖 出埃及記 24:12-18 →</a>
+            <span class="swap">↔</span>
+            <a class="ref-btn" href="/#/study/42/9?v=28">📖 路加福音 9:28-36 →</a>
+          </div>
+          <p>西奈的雲彩、如火榮光與山上中保，在變像山上重演為耶穌榮光、雲彩遮蓋、天上聲音，以及摩西同論祂即將在耶路撒冷成就的「出去（exodus）」。</p>
+        </article>
+        <article class="hl-card">
+          <div class="hl-top">
+            <span class="pill pill-amber">禮儀與潔淨界線翻轉</span>
+            <span class="stars">★★★★★ 5/5</span>
+          </div>
+          <h3>水族翅與鱗潔淨律 ↔ 彼得三次異象重定潔淨</h3>
+          <div class="pair-row">
+            <a class="ref-btn" href="/#/study/3/11?v=9">📖 利未記 11:9-12 →</a>
+            <span class="swap">↔</span>
+            <a class="ref-btn" href="/#/study/44/10?v=5">📖 使徒行傳 10:5-16 →</a>
+          </div>
+          <p>利未記按翅與鱗嚴格劃定水族可吃或可憎；使徒行傳十章再三的異象則把潔淨改由神的宣告界定，精準呼應禮儀界線由神主動翻轉。</p>
+        </article>
+        <article class="hl-card">
+          <div class="hl-top">
+            <span class="pill pill-amber">祭司與約的結構重塑</span>
+            <span class="stars">★★★★★ 5/5</span>
+          </div>
+          <h3>晝夜之約保證利未譜系 ↔ 不能毀壞之生命取代家譜</h3>
+          <div class="pair-row">
+            <a class="ref-btn" href="/#/study/24/33?v=17">📖 耶利米書 33:17-22 →</a>
+            <span class="swap">↔</span>
+            <a class="ref-btn" href="/#/study/58/7?v=4">📖 希伯來書 7:4-17 →</a>
+          </div>
+          <p>耶利米以晝夜之約保證大衛與利未譜系永不中斷，希伯來書則指出祭司既改為「不能毀壞之生命」而非家譜，約與律法的結構也隨之改變（同類呼應亦見於利 8:1-13／民 18:5-7「站立供職」↔ 來 10:11-18「一次獻祭坐下」）。</p>
+        </article>
+        <article class="hl-card">
+          <div class="hl-top">
+            <span class="pill pill-amber">帝國榮耀崩塌與宇宙戰場</span>
+            <span class="stars">★★★★★ 5/5</span>
+          </div>
+          <h3>巴比倫被拆墳墓名聲 ↔ 自稱為后的巴比倫加倍報應（附米吉多 ↔ 哈米吉多頓）</h3>
+          <div class="pair-row">
+            <a class="ref-btn" href="/#/study/23/14?v=18">📖 以賽亞書 14:18-23 →</a>
+            <span class="swap">↔</span>
+            <a class="ref-btn" href="/#/study/66/18?v=4">📖 啟示錄 18:4-20 →</a>
+          </div>
+          <p>以賽亞書十四章拆掉巴比倫的墳墓、名聲與後裔；啟示錄十八章向自稱為后的巴比倫加倍報應，呼召神的子民離開她的財富。同類結構呼應亦貫穿《士師記 5:20-22》米吉多眾星河水沖戰車 ↔ 《啟示錄 16:15-21》哈米吉多頓宇宙戰，以及《列王紀下 19:20-28》鉤環牽走西拿基立 ↔ 《啟示錄 19:17-21》飛鳥赴宴。</p>
+        </article>
+        <article class="hl-card">
+          <div class="hl-top">
+            <span class="pill pill-amber">洪水倒轉與伊甸至收割</span>
+            <span class="stars">★★★★☆ 4/5</span>
+          </div>
+          <h3>挪亞方舟滅世洪水 ↔ 大地吞下龍口河水反護婦人</h3>
+          <div class="pair-row">
+            <a class="ref-btn" href="/#/study/1/6?v=13">📖 創世記 6:13-22 →</a>
+            <span class="swap">↔</span>
+            <a class="ref-btn" href="/#/study/66/12?v=13">📖 啟示錄 12:13-18 →</a>
+          </div>
+          <p>創世記六至七章讓洪水淹沒方舟以外的一切；啟示錄十二章則倒轉這洪水母題——龍口吐出的河不能得逞，「地反而開口吞了河水」護住約民婦人（另有創 3:22-24 伊甸火劍封生命樹、創 4:1-12 地承接亞伯之血 ↔ 啟 14:12-20 在主裡死的人有福與城外酒醡收割）。</p>
+        </article>
+  </section>
+
+  <h2 class="sec-h">✨ 罕見結構呼應實例（網上釋經與串珠表極少直接並列）</h2>
+  <p style="margin:-6px 0 12px;font-size:13.8px;color:var(--muted)">經逐一網上核查全數 49 條後篩出：以下 6 組在現成註釋書與串珠庫中幾乎查無直接配對，但文本細節與深層結構扣合度極高。</p>
+  <section class="hl-grid">
+    
+        <article class="hl-card rare-card">
+          <div class="hl-top">
+            <span class="pill pill-ok">罕見 · 受損之手即時復原</span>
+            <span class="stars-ok">✨ Rare · 3/5</span>
+          </div>
+          <h3>摩西長大痲瘋的手復原 ↔ 耶穌安息日復原枯乾之手</h3>
+          <div class="pair-row">
+            <a class="ref-btn" href="/#/study/2/4?v=5">📖 出埃及記 4:5-7 →</a>
+            <span class="swap">↔</span>
+            <a class="ref-btn" href="/#/study/40/12?v=9">📖 馬太福音 12:9-18 →</a>
+          </div>
+          <p>經網上查核極少見於現成釋經並列：兩段都在<b>懷疑者／敵對者眼前使受損的手即時復原如初</b>（一為大痲瘋手、一為枯乾手），以此公開印證受差者帶著神的主權與權柄。</p>
+        </article>
+        <article class="hl-card rare-card">
+          <div class="hl-top">
+            <span class="pill pill-ok">罕見 · 聖所被褻瀆中止常倫</span>
+            <span class="stars-ok">✨ Rare · 3/5</span>
+          </div>
+          <h3>以西結喪妻不可舉哀 ↔ 馬太見聖所被毀不可回家取物</h3>
+          <div class="pair-row">
+            <a class="ref-btn" href="/#/study/26/24?v=18">📖 以西結書 24:18-24 →</a>
+            <span class="swap">↔</span>
+            <a class="ref-btn" href="/#/study/40/24?v=15">📖 馬太福音 24:15-22 →</a>
+          </div>
+          <p>網上查無現成配對：兩段同樣以<b>「聖所被褻瀆」</b>作為耶路撒冷傾覆的訊號，並且都要求<b>徹底中止平常人倫反應</b>（以西結喪妻不可舉哀；馬太房上的人不可下來取物、必須立刻逃離），而災期仍在神所設的限度之內。</p>
+        </article>
+        <article class="hl-card rare-card">
+          <div class="hl-top">
+            <span class="pill pill-ok">罕見 · 火焰中使者 vs 至高兒子</span>
+            <span class="stars-ok">✨ Rare · 3/5</span>
+          </div>
+          <h3>耶和華使者在壇火焰中上升 ↔ 兒子超越「以火焰為僕役」的天使</h3>
+          <div class="pair-row">
+            <a class="ref-btn" href="/#/study/7/13?v=19">📖 士師記 13:19-25 →</a>
+            <span class="swap">↔</span>
+            <a class="ref-btn" href="/#/study/58/1?v=1">📖 希伯來書 1:1-7 →</a>
+          </div>
+          <p>罕見並論的正典張力：瑪挪亞見耶和華的使者在祭壇火焰中上升、俯伏敬畏以為見了神；希伯來書一章則將天使定位為「以火焰為僕役」，高舉兒子遠超一切天使並受敬拜——正面撞出舊約使者顯現與新約基督論的張力。</p>
+        </article>
+        <article class="hl-card rare-card">
+          <div class="hl-top">
+            <span class="pill pill-ok">罕見 · 審判治不好惡心的首尾對照</span>
+            <span class="stars-ok">✨ Rare · 3/5</span>
+          </div>
+          <h3>洪水後「從幼懷惡」立定四季 ↔ 號災後仍不悔改的烈怒升級</h3>
+          <div class="pair-row">
+            <a class="ref-btn" href="/#/study/1/8?v=18">📖 創世記 8:18-22 →</a>
+            <span class="swap">↔</span>
+            <a class="ref-btn" href="/#/study/66/9?v=12">📖 啟示錄 9:12-21 →</a>
+          </div>
+          <p>極少直接對照的全經首尾結構：兩段同樣冷峻指出<b>「外在災難審判治不好人心之惡」</b>——洪水後神明知「人從小時心裡懷著惡念」卻以憐憫立定四季維持；啟示錄九章同樣的頑梗卻落在按時災劫的烈怒升級裡。</p>
+        </article>
+        <article class="hl-card rare-card">
+          <div class="hl-top">
+            <span class="pill pill-ok">罕見 · 褻瀆後神主動約束毀滅</span>
+            <span class="stars-ok">✨ Rare · 3/5</span>
+          </div>
+          <h3>金牛犢褻瀆後神收回滅盡 ↔ 大患難為選民縮短日子</h3>
+          <div class="pair-row">
+            <a class="ref-btn" href="/#/study/5/9?v=15">📖 申命記 9:15-29 →</a>
+            <span class="swap">↔</span>
+            <a class="ref-btn" href="/#/study/40/24?v=15">📖 馬太福音 24:15-22 →</a>
+          </div>
+          <p>標準串珠未見並列：在嚴重褻瀆之後，本可滅盡一切的毀滅均由神親自設下上限——申命記因列祖之約收回滅盡之念，馬太福音為選民縮短大患難的日子，存活完全出於神的約束而非人的功勞。</p>
+        </article>
+        <article class="hl-card rare-card">
+          <div class="hl-top">
+            <span class="pill pill-ok">罕見 · 以神慷慨作為人施予的理據</span>
+            <span class="stars-ok">✨ Rare · 3/5</span>
+          </div>
+          <h3>申命記鬆開手因神賜福 ↔ 馬太天父給好東西推出金律</h3>
+          <div class="pair-row">
+            <a class="ref-btn" href="/#/study/5/15?v=7">📖 申命記 15:7-11 →</a>
+            <span class="swap">↔</span>
+            <a class="ref-btn" href="/#/study/40/7?v=6">📖 馬太福音 7:6-14 →</a>
+          </div>
+          <p>網上罕見直接並論：申命記十五章禁止心裡吝嗇、要人因耶和華已施的福而鬆開手；馬太福音七章緊接「天父把好東西給求祂的人」（11 節）即推出「你們願意人怎樣待你們，你們也要怎樣待人」的金律（12 節），兩者同以神的慷慨作為人施予的理據。</p>
+        </article>
+  </section>
+
+  <h2 class="sec-h">🔍 完整實庫互動清單（所有通過盲審之 OIA 跨詞深層呼應）</h2>
+  <section class="controls">
+    <input id="q" type="search" placeholder="按書卷、主題或關鍵字篩選（如：巴比倫、雅各、洪水、祭司、啟示錄）…">
+    <button class="fbtn active" data-sc="3">全部（≥3★）</button>
+    <button class="fbtn" data-sc="5">★★★★★ 5/5 標竿</button>
+    <button class="fbtn" data-sc="4">★★★★☆ ≥4/5 強烈</button>
+  </section>
+  <div id="count-line" style="font-size:13px;color:var(--muted);margin-bottom:8px"></div>
+  <section id="echo-list" class="echo-list"></section>
+
+  <section class="callout">
+    <h3 style="margin:0 0 6px;font-size:16px">⚖️ 跨卷神學張力弧（源自 14,916 筆 OIA 張力索引）</h3>
+    <p style="margin:0 0 10px;color:var(--muted)">除了點對點的 49 條跨詞呼應外，Engine B 亦從 14,916 筆自家 OIA 詮釋張力聚類出 <b>10 條跨多卷書的神學張力弧</b>（橫跨 9–58 卷書）：神論（852 段／45 卷）、教會論（481 段／58 卷）、救恩論（456 段／50 卷）、聖經論（336 段／38 卷）、罪論（225 段／38 卷）、人論（167 段／36 卷）、基督論（121 段／15 卷）、聖靈論（36 段／18 卷）、末世論（25 段／11 卷）及聖禮（21 段／9 卷）。</p>
+    <p style="margin:0;color:var(--muted)">方法誠信與增量說明：以下不少對照在聖經註釋與講道傳統中已有討論，並非宣稱「人類史上無人發現」；Engine B 的價值在於<b>無須共享字詞或串珠表即可由演算法獨立重現並補齊傳統串珠盲區</b>。目前基於首批 <b>1,593+ 段 v10 OIA</b>（橫跨全 66 卷），將隨全聖經 OIA 批次推進持續純 CPU 增量擴展。</p>
+  </section>
+</main>
+
+<footer class="wrap">
+  由 Bibleome 雙引擎正典意思聯網（Project 169）驅動 · 0% GPU 公開唯讀 API：/api/motifs/cross-lexical · 
+  <a href="/motifs/" style="color:var(--pri)">同時瀏覽 182 條 LXX 詞橋正典母題 →</a>
+</footer>
+
+<script>
+const LANG = 'zh-HK';
+const IS_EN = LANG === 'en';
+let CUR_SCORE = 3;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+async function loadEchoes(){
+  const q = (document.getElementById('q').value || '').trim();
+  const r = await fetch(`/api/motifs/cross-lexical?lang=${encodeURIComponent(LANG)}&min_score=${CUR_SCORE}&q=${encodeURIComponent(q)}&limit=200`);
+  const d = await r.json();
+  const st = d.stats || {};
+  if(st.verified_count) document.getElementById('k-ver').textContent = st.verified_count;
+  if(st.total_audited) document.getElementById('k-rej').textContent = (100 * st.rejected_count / st.total_audited).toFixed(1) + '%';
+  if(st.oia_passages_indexed) document.getElementById('k-oia').textContent = st.oia_passages_indexed.toLocaleString();
+
+  const items = d.items || [];
+  document.getElementById('count-line').textContent = IS_EN
+    ? `Showing ${items.length} verified cross-lexical echoes (5★: ${st.score_5||0}, 4★: ${st.score_4||0}, 3★: ${st.score_3||0}) · Click either scripture pill to open its OIA study page`
+    : `顯示 ${items.length} 條已核實跨詞深層呼應（5★：${st.score_5||0} 條、4★：${st.score_4||0} 條、3★：${st.score_3||0} 條）· 點擊任意經文即可直接跳轉該段 OIA 查經頁`;
+
+  const box = document.getElementById('echo-list');
+  if(!items.length){
+    box.innerHTML = `<p style="color:var(--muted)">${IS_EN ? 'No matching echoes.' : '找不到相符的跨詞呼應。'}</p>`;
+    return;
+  }
+  box.innerHTML = items.map(e => {
+    const stars = '★'.repeat(Math.min(5, e.critic_score || 3));
+    const tag = e.cross_testament ? (IS_EN ? 'OT ↔ NT' : '跨約 OT↔NT') : (IS_EN ? 'Cross-Genre' : '跨卷書');
+    const urlA = `/#/study/${e.book_a}/${e.ch_a}?v=${e.vs_a}`;
+    const urlB = `/#/study/${e.book_b}/${e.ch_b}?v=${e.vs_b}`;
+    return `<article class="echo-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px">
+        <span class="pill pill-amber">💡 ${tag} · cos ${e.cosine}</span>
+        <span class="stars">${stars} (${e.critic_score}/5)</span>
+      </div>
+      <div class="pair-row">
+        <a class="ref-btn" href="${urlA}">${esc(e.ref_a)}</a>
+        <span class="swap">↔</span>
+        <a class="ref-btn" href="${urlB}">${esc(e.ref_b)}</a>
+      </div>
+      <div class="echo-title">${esc(e.title_a)} ↔ ${esc(e.title_b)}</div>
+      <p class="echo-reason">${esc(e.reason)}</p>
+    </article>`;
+  }).join('');
+}
+
+document.querySelectorAll('.fbtn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.fbtn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    CUR_SCORE = Number(btn.dataset.sc || 3);
+    loadEchoes();
+  };
+});
+document.getElementById('q').addEventListener('input', () => loadEchoes());
+loadEchoes();
+</script>
+<script src="/app/app-shell.js?v=20261214u9"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Secrets & local env
+.env
+.env.*
+!.env.example
+.jwt_secret
+*.pem
+*.key
+credentials*
+secret*
+
+# Backups & temp files
+*.bak
+*.bak*
+*.old
+*.tmp
+*.swp
+*~
+.DS_Store
+
+# Heavy generated media & datasets (managed via bibleome-data / fetch_assets.py)
+web/zh/seed_plates/
+web/en/seed_plates/
+web/zh/videos/
+web/en/videos/
+web/zh/movie/media/
+web/en/movie/media/
+web/zh/movie/img/
+web/en/movie/img/
+web/zh/visual/samples/
+web/en/visual/samples/
+*.mp4
+*.webm
+*.mp3
+*.wav
+*.sqlite
+*.db
+*.npz
+*.parquet
+*.gz
+*.zip
+*.tar*

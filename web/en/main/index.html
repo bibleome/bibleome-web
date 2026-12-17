@@ -1,0 +1,121 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bibleome — The Bible Dataome</title>
+<meta name="description" content="Bibleome treats all 31,002 verses of Scripture as one computable dataome—surfacing hidden cross-canon connections while keeping application and prayer yours.">
+<link rel="stylesheet" href="/app/app-shell.css?v=20261215d">
+<link rel="stylesheet" href="/app/style.css?v=20261215c">
+<script>(function(){var t=localStorage.getItem("bib_theme")||"auto";var d=t==="dark"||(t==="auto"&&!matchMedia("(prefers-color-scheme: light)").matches);if(!d)document.documentElement.classList.add("light");})();</script>
+<style>.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:20px}
+.card2{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:block}
+.card2:hover{border-color:var(--accent)}
+.hero2{text-align:center;padding:44px 0 8px}
+.hero2 h1{font-size:clamp(26px,5vw,44px);font-weight:850;letter-spacing:-.6px}
+.stat{display:inline-block;background:var(--bg2);border:1px solid var(--line);border-radius:10px;
+  padding:8px 14px;margin:4px;font-size:13.5px}.stat b{color:var(--accent2);font-size:17px}
+.sec{margin:38px 0 0}
+.sec h2{font-size:20px;font-weight:850;margin:0 0 6px}
+.prose{max-width:720px;line-height:1.75}
+.prose p{margin:10px 0}
+.contact{margin:40px 0 24px;padding:18px;background:var(--bg2);border:1px solid var(--line);
+  border-radius:14px;text-align:center}.arch-fig{margin:16px 0 6px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;text-align:center}.arch-fig img{width:100%;height:auto;display:block;border-radius:10px}.arch-fig figcaption{margin-top:8px;font-size:13px;color:var(--muted)}
+</style>
+</head><body>
+<div class="wrap">
+  <p class="note" style="margin:18px 0 0;font-size:14px"><a class="lnk" href="/">← Back to Bibleome</a></p>
+  <div class="hero2">
+    <h1>See the Whole Bible<br>at a Single Glance</h1>
+    <p class="note" style="font-size:16px;max-width:640px;margin:12px auto">
+      Humans read a few verses at a time; software "reads" all 31,002 verses at once. Bibleome treats the entire Bible as one computable dataome.</p>
+    <div style="margin:20px 0 4px">
+      <a class="btn pri" style="font-size:16px;padding:12px 26px" href="/groups/">👥 Start a Group Study</a>
+    </div>
+    <p class="note" style="font-size:13.5px">Not sure where to begin? Read the <a class="lnk" href="/guide/">User Guide</a></p>
+  </div>
+
+  <div class="sec">
+    <h2>About This Project</h2>
+    <div class="prose">
+      <p class="note">The hardest part of reading Scripture is rarely understanding the words—it is <b>seeing the connections</b>. Which Old Testament passage is this verse echoing? Where does this paragraph sit in the arc of the whole book? Did the translation leave out something present in the Hebrew or Greek? Answering those questions normally requires flipping through shelves of reference books or reading the original languages.</p>
+      <p class="note">Bibleome takes all 31,002 verses of the Bible and computes them <b>together inside one unified model</b>: word-by-word original alignment, semantic distance between every pair of verses, historical scholarly cross-references, and automated discourse segmentation. Then it places those findings <b>right beside the Scripture text</b>—you keep reading normally, and the system lights a lamp wherever something deserves a closer look.</p>
+      <p class="note">Two non-negotiable bottom lines: first, every conclusion <b>explains its reasons</b> and lets you click straight into the raw evidence rather than throwing an opaque score at you. Second, the system prepares Observation and Interpretation materials, while <b>Application and Prayer are left for you to write</b>—that part must never be outsourced to a machine. Every formula and validation benchmark is published openly on our <a class="lnk" href="/method/">Methodology</a> page.</p>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>Five Core Features</h2>
+    <p class="note">All powered by the same underlying Scripture Dataome—choose the workflow that fits what you need: leading a group, reading, researching a topic, or preparing a talk.</p>
+    <div class="cards">
+      <a class="card2" href="/groups/"><h3 style="font-size:18px">👥 Group Study</h3>
+        <p class="note">Inductive Bible study (OIA: Observation → Interpretation → Application) on one page. Toggle between Leader Edition (with evidence) and Student Edition (blank lines), ready to print.</p></a>
+      <a class="card2" href="/#/study/1/1?v=1"><h3 style="font-size:18px">📖 Reading &amp; Study Mode</h3>
+        <p class="note">Read by semantic paragraph while signal lamps alert you to Old Testament echoes, chiastic structures, and high translation loss.</p></a>
+      <a class="card2" href="/#/topic"><h3 style="font-size:18px">✨ Topics &amp; Resonance</h3>
+        <p class="note">Enter a theme, theological claim, or life situation—view a 66-book revelation progression curve plus the most relevant passages across Scripture.</p></a>
+      <a class="card2" href="/#/brief"><h3 style="font-size:18px">🎓 Prep &amp; Sermon Check</h3>
+        <p class="note">Generate a study brief, or paste your sermon draft to check paragraph-by-paragraph scriptural support.</p></a>
+      <a class="card2" href="/guide/"><h3 style="font-size:18px">📘 User Guide</h3>
+        <p class="note">How every feature works and how to read all nine signal lamps, with live clickable examples you can try immediately.</p></a>
+    </div>
+  </div>
+
+  <div class="sec" id="features-diagram">
+    <h2>At a Glance: Five Features &amp; OIA Automation Discipline</h2>
+    <p class="note">How one shared Scripture Dataome serves group study, personal reading, topical research, sermon prep, and SOAP devotion—while deliberately reserving application and prayer for you.</p>
+    <figure class="arch-fig">
+      <a href="/main/architecture-features-en.png" target="_blank" rel="noopener">
+        <img src="/main/architecture-features-en.png" alt="Bibleome Architecture Diagram (Part 2 of 2): Five surface features, OIA Automation Gradient (Observation 90% → Interpretation 50% → Application 0%), three-color transparent trust system, and open ecosystem" loading="lazy">
+      </a>
+      <figcaption>Click the diagram to open full resolution in a new tab (2640×3104) · <a class="lnk" href="/method/#arch-diagram">See Part 1: Original-Text Bedrock &amp; Math Engine →</a></figcaption>
+    </figure>
+  </div>
+
+  <div class="sec">
+    <h2>What the System Can See</h2>
+    <p class="note" style="margin-bottom:12px">Built around the three layers of Inductive Bible Study (OIA: Observation → Interpretation → Application).</p>
+    <div class="cards">
+      <a class="card2" href="/#/study/43/21">
+        <h3 style="font-size:17px">📐 Segmentation Cues</h3>
+        <p class="note">Every paragraph break states its reason. Original-language morphology extracts six classes of discourse cues—audience, location, dialogue, conjunctions, participants, and time. <b>35,848 cues</b>.</p>
+        <p class="note" style="margin-top:6px">Example: John 21:1-7 "Location: Tiberias" / vv. 12-25 "Participant shift to Jesus"</p></a>
+
+      <a class="card2" href="/#/study/60/3">
+        <h3 style="font-size:17px">🔗 Interpretation Anchors</h3>
+        <p class="note">"Scripture interprets Scripture" made computational: semantic nearest neighbors ∩ scholarly cross-references ∩ shared theme. All three intersecting = a Triple Anchor, the strongest link. <b>22,553</b> triple anchors.</p>
+        <p class="note" style="margin-top:6px">Example: 1 Pet 3:19 → Isa 61:1; 1 Cor 15:29 → Rom 6:3</p></a>
+
+      <a class="card2" href="/#/study/45/8?v=28">
+        <h3 style="font-size:17px">◐ Context Gap</h3>
+        <p class="note">Measures how far a verse's meaning shifts when read alone versus inside its full paragraph. Flags the top 2% across Scripture (349 verses). It does <b>not</b> claim a verse is proof-texted—we cannot measure human intent.</p></a>
+
+      <a class="card2" href="/#/topic">
+        <h3 style="font-size:17px">🕊️ Emotional Resonance</h3>
+        <p class="note">Type what is on your heart inside Topics: asking "should we…" takes the rational track (revelation curve); saying "I feel overwhelmed" takes the companion track—surfacing fellow-traveler passages and their authors' context, <b>without preachy advice</b>.</p></a>
+
+      <a class="card2" href="/groups/">
+        <h3 style="font-size:17px">✍️ SOAP Devotion</h3>
+        <p class="note">The system delivers S (Scripture) and O (Observation signals); <b>you write A (Application) and P (Prayer) yourself</b>. Genre-aware reflection prompts draw from eight classic inductive study questions.</p>
+        <p class="note" style="margin-top:6px">What you write is never sent to AI.</p></a>
+    </div>
+  </div>
+
+  <div class="sec" style="text-align:center">
+    <h2>Data Scale</h2>
+    <div style="margin:14px 0">
+      <span class="stat">Bible Verses <b>31,002</b></span>
+      <span class="stat">Translations <b>13</b></span>
+      <span class="stat">Original Tokens <b>444,787</b></span>
+      <span class="stat">Auto Passages <b>5,883</b></span>
+      <span class="stat">Cross-Refs <b>344,789</b></span>
+      <span class="stat">Triple Anchors <b>22,553</b></span>
+    </div>
+  </div>
+
+  <div class="contact">
+    <h3 style="font-size:17px;margin:0 0 6px">Contact Us</h3>
+    <p class="note" style="margin:0">Feedback, bug reports, or collaboration inquiries —
+      <a class="lnk" href="mailto:bibleome@gmail.com">bibleome@gmail.com</a></p>
+  </div>
+</div>
+<script src="/app/auth-sync.js?v=20261208d"></script>
+<script src="/app/app-shell.js?v=20261215d"></script>
+</body></html>

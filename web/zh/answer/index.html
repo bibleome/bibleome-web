@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bibleome 循證問答引擎（由下而上 × 閉卷立論 × 零幻覺守衛）| Bibleome</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/app/app-shell.css?v=20261214u9">
+<script>(function(){try{var t=localStorage.getItem('bib_theme')||localStorage.getItem('bibleome_theme')||'auto';var d=t==='dark'||(t==='auto'&&!matchMedia('(prefers-color-scheme: light)').matches);if(!d)document.documentElement.classList.add('light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f8f9fb;--card:#ffffff;--ink:#1b2430;--muted:#5a6577;--line:#e2e7ef;--pri:#1f5fa8;--pri-soft:rgba(31,95,168,.10);--crimson:#b42318;--crimson-soft:rgba(180,35,24,.10);--amber:#9a5d08;--amber-soft:rgba(180,116,18,.13);--violet:#6941c6;--violet-soft:rgba(105,65,198,.11);--teal:#0e7490;--teal-soft:rgba(14,116,144,.11);--green:#067647;--green-soft:rgba(6,118,71,.11)}
+@media (prefers-color-scheme:dark){:root{--bg:#0f141b;--card:#171e28;--ink:#e7edf5;--muted:#9aa7b8;--line:#273244;--pri:#63a4ff;--pri-soft:rgba(99,164,255,.14);--crimson:#f97066;--crimson-soft:rgba(249,112,102,.15);--amber:#f0b356;--amber-soft:rgba(240,179,86,.15);--violet:#b692f6;--violet-soft:rgba(182,146,246,.16);--teal:#67e8f9;--teal-soft:rgba(103,232,249,.14);--green:#47cd89;--green-soft:rgba(71,205,137,.15)}}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang HK",sans-serif;background:var(--bg);color:var(--ink);line-height:1.68}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:13px 20px;position:sticky;top:0;z-index:30}
+.wrap{max-width:1160px;margin:0 auto;padding:0 16px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:850;font-size:17px;text-decoration:none;color:var(--ink)}
+.nav{display:flex;gap:13px;flex-wrap:wrap;font-size:13.5px;align-items:center}
+.nav a{color:var(--pri);text-decoration:none;font-weight:650}
+.nav a.active{color:var(--ink);border-bottom:2px solid var(--pri);padding-bottom:2px}
+.hero{padding:26px 0 12px}
+.hero h1{margin:0 0 10px;font-size:27px;font-weight:850;line-height:1.3}
+.hero p{margin:0;color:var(--muted);max-width:960px;font-size:14.5px}
+.ask-box{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px;margin:18px 0 12px;box-shadow:0 4px 16px rgba(0,0,0,.04)}
+.ask-row{display:flex;gap:10px;flex-wrap:wrap}
+.ask-input{flex:1;min-width:240px;padding:12px 15px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:15.5px;outline:none}
+.ask-input:focus{border-color:var(--pri);background:var(--card)}
+.btn{padding:11px 18px;border:none;border-radius:10px;font-size:14px;font-weight:750;cursor:pointer;transition:opacity .15s}
+.btn-pri{background:var(--pri);color:#fff}
+.btn-sec{background:var(--pri-soft);color:var(--pri);border:1px solid rgba(31,95,168,.25)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.examples{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:11px;font-size:12.5px;color:var(--muted)}
+.ex-chip{padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-size:12.5px}
+.ex-chip:hover{border-color:var(--pri);color:var(--pri)}
+.status-bar{display:none;align-items:center;gap:10px;padding:11px 15px;border-radius:10px;margin:12px 0;font-size:13.8px;font-weight:650;border:1px solid var(--line);background:var(--card)}
+.status-bar.show{display:flex}
+.status-bar.loading{border-left:4px solid var(--amber);background:var(--amber-soft);color:var(--amber)}
+.status-bar.ok{border-left:4px solid var(--green);background:var(--green-soft);color:var(--green)}
+.status-bar.err{border-left:4px solid var(--crimson);background:var(--crimson-soft);color:var(--crimson)}
+.spinner{width:16px;height:16px;border:2.5px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin .8s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ans-panel{display:none;margin:16px 0 22px}
+.ans-panel.show{display:block}
+.thesis-card{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--pri);border-radius:13px;padding:18px 20px;margin-bottom:14px}
+.badges{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.badge{font-size:11.5px;font-weight:750;padding:2px 9px;border-radius:999px}
+.b-green{background:var(--green-soft);color:var(--green)}
+.b-pri{background:var(--pri-soft);color:var(--pri)}
+.b-violet{background:var(--violet-soft);color:var(--violet)}
+.b-amber{background:var(--amber-soft);color:var(--amber)}
+.b-teal{background:var(--teal-soft);color:var(--teal)}
+.b-crimson{background:var(--crimson-soft);color:var(--crimson)}
+.thesis-text{font-size:16.5px;font-weight:550;line-height:1.75;margin:0}
+.dim-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:12px;margin:12px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px 17px}
+.card h3{margin:0 0 7px;font-size:15.5px;line-height:1.4}
+.card p{margin:0;font-size:14px;line-height:1.68}
+.two-col{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px;margin:12px 0}
+.tension-card{border-left:4px solid var(--crimson)}
+.trad-note{margin-top:9px;padding:9px 12px;border-radius:9px;background:var(--bg);font-size:13.2px;color:var(--muted)}
+.mod-card{border-left:4px solid var(--teal)}
+.cov-card{background:var(--amber-soft);border:1px solid rgba(180,116,18,.3);border-radius:11px;padding:12px 15px;font-size:13.2px;margin-top:12px}
+.code-pill{display:inline-block;padding:0 6px;margin:0 2px;border-radius:6px;background:var(--pri-soft);color:var(--pri);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;font-weight:800;cursor:pointer;border:1px solid rgba(31,95,168,.24);vertical-align:baseline}
+.code-pill:hover{background:var(--pri);color:#fff}
+.open-q{margin:12px 0 0;padding-left:18px;font-size:13.8px}
+.open-q li{margin:5px 0;cursor:pointer;color:var(--pri)}
+.open-q li:hover{text-decoration:underline}
+.kpi-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:14px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:11px 14px}
+.kpi .num{font-size:21px;font-weight:850;color:var(--pri)}
+.kpi .lbl{font-size:12px;color:var(--muted)}
+.sec-title{font-size:18px;font-weight:850;margin:22px 0 10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.ev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:11px;margin:10px 0}
+.ev-card{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:13px 15px;font-size:13.4px;transition:box-shadow .25s,border-color .25s}
+.ev-card.flash{border-color:var(--amber);box-shadow:0 0 0 3px var(--amber-soft)}
+.ev-head{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.ev-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:850;font-size:12px;padding:2px 7px;border-radius:6px;background:var(--pri-soft);color:var(--pri)}
+.ref-link{font-size:12.5px;font-weight:700;color:var(--pri);text-decoration:none}
+.ref-link:hover{text-decoration:underline}
+.genre-bar-row{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:12.5px}
+.genre-bar-track{flex:1;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.genre-bar-fill{height:100%;background:var(--pri);border-radius:99px}
+.wiki-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 12px}
+.fbtn{padding:6px 13px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-size:13px;font-weight:700;cursor:pointer}
+.fbtn.active{background:var(--pri);color:#fff;border-color:var(--pri)}
+.wiki-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;cursor:pointer;display:flex;flex-direction:column;gap:7px;transition:border-color .15s}
+.wiki-card:hover{border-color:var(--pri)}
+.wiki-card h4{margin:0;font-size:15px;line-height:1.4}
+.wiki-card p{margin:0;font-size:13px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+footer{border-top:1px solid var(--line);margin-top:36px;padding:18px 0 28px;font-size:12.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap topbar">
+    <a class="brand" href="/answer/">🧭 Bibleome 循證問答引擎</a>
+    <nav class="nav">
+      <a href="/">查經主站</a>
+      <a href="/answer/" class="active">Answer</a>
+      <a href="/motifs/">意思聯網</a>
+      <a href="/meaning/">跨詞呼應</a>
+      <a href="/opposite/">相反張力</a>
+      <a href="/scholar/">現代七科</a>
+      <a href="/docs/">探索總覽</a>
+      <a href="https://bibleome.com/answer/">English</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>輸入任何聖經問題：程式先算六層證據卷宗，Grok 閉卷正面立論</h1>
+    <p>不同於普通聖經 AI 靠預訓練記憶背書：系統先由確定性程式掃描全經 31,102 節無偏統計與 PMI 共現、LXX 跨約詞橋、無監督 OIA 聚類、正典母題、相反張力對、考古實物與已核實現代 DOI，鎖死短碼證據卷宗；再交 Grok 嚴格閉卷正面立論，並經 QA_G1–QA_G5 零幻覺守衛驗收。</p>
+  </section>
+
+  <section class="ask-box" style="position:relative">
+    <form id="askForm" class="ask-row">
+      <input id="qInput" class="ask-input" type="text" maxlength="280" placeholder="輸入問題，例如：什麼是智慧？／信心還是行為稱義？／職場遇不公怎麼辦？／羅馬書8章..." autocomplete="off">
+      <button id="askBtn" class="btn btn-pri" type="submit">循證提問（Grok 閉卷立論）</button>
+      <button id="evBtn" class="btn btn-sec" type="button">僅看即時證據卷宗（0 LLM）</button>
+    </form>
+    <div id="ansSug" class="uni-sug-box"></div>
+    <div class="examples">
+      <span>快速試問：</span>
+      <span id="exChips"></span>
+    </div>
+  </section>
+
+  <div id="statusBar" class="status-bar"></div>
+
+  <section id="ansPanel" class="ans-panel"></section>
+  <section id="dossierPanel" class="ans-panel"></section>
+
+  <section style="margin-top:26px">
+    <div class="sec-title">
+      <span>📚 已驗證循證問答百科庫（零幻覺快取秒讀）</span>
+      <span id="wikiCount" style="font-size:13px;color:var(--muted);font-weight:600"></span>
+    </div>
+    <div id="wikiTabs" class="wiki-tabs"></div>
+    <div id="wikiGrid" class="ev-grid"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    Bibleome Answer · Project 170 · Evidence-First Bottom-Up Q&amp;A (31,102 verses · 5,565 LXX Bridges · 182 Canonical Motifs · 41 Opposite Pairs · 124 Realia · 140 Verified Modern DOI Units · Grok Closed-Book + QA_G1–QA_G5 Guards)
+  </div>
+</footer>
+
+<script>
+const T = {"lang": "zh-HK", "brand": "Bibleome 循證問答引擎", "nav_home": "查經主站", "nav_motifs": "意思聯網", "nav_meaning": "跨詞呼應", "nav_opposite": "相反張力", "nav_scholar": "現代七科", "nav_docs": "探索總覽", "hero_h1": "輸入任何聖經問題：程式先算六層證據卷宗，Grok 閉卷正面立論", "hero_p": "不同於普通聖經 AI 靠預訓練記憶背書：系統先由確定性程式掃描全經 31,102 節無偏統計與 PMI 共現、LXX 跨約詞橋、無監督 OIA 聚類、正典母題、相反張力對、考古實物與已核實現代 DOI，鎖死短碼證據卷宗；再交 Grok 嚴格閉卷正面立論，並經 QA_G1–QA_G5 零幻覺守衛驗收。", "placeholder": "輸入問題，例如：什麼是智慧？／信心還是行為稱義？／職場遇不公怎麼辦？／羅馬書8章...", "btn_ask": "循證提問（Grok 閉卷立論）", "btn_ev": "僅看即時證據卷宗（0 LLM）", "examples_lbl": "快速試問：", "examples": [["概念定義", "什麼是智慧？"], ["張力矛盾", "人稱義是因著信心，還是因著行為？（保羅與雅各是否矛盾？）"], ["處境應用", "在職場遇到不公義、上司推卸責任或欺壓，聖經怎麼回應？"], ["經文歷史", "羅馬書第8章的核心論證與神學結構是什麼？"]], "status_loading_ev": "正在純程式計算全經 31,102 節統計與六層證據卷宗（0% GPU）...", "status_queued": "六層證據卷宗已鎖定！背景正以 Grok 進行閉卷正面立論與 QA_G1–QA_G5 零幻覺守衛驗收（約 15–30 秒），您可先檢視下方即時證據儀表板...", "status_cached": "命中已驗證快取百科（0 LLM 秒回）", "status_done": "閉卷正面立論已完成並通過守衛驗收", "sec_thesis": "正面核心立論（直面問題）", "sec_dims": "由下而上浮現維度", "sec_tension": "反面張力與四傳統光譜", "sec_hist_mod": "歷史實境與現代跨學科對話", "sec_open": "延伸探索問題", "sec_cov": "數據覆蓋與樣本偏差聲明（程式自動計算）", "sec_dossier": "鎖定版六層證據卷宗（點擊上方任何 [短碼] 即定位至原證據卡）", "sec_wiki": "已驗證循證問答百科庫（零幻覺快取秒讀）", "copy_link": "複製分享連結", "copied": "已複製！", "type_labels": {"all": "全部", "concept": "概念定義", "tension": "張力矛盾", "situational": "處境應用", "passage_history": "經文歷史"}, "lbl_verses": "全經命中節數（共 31,102 節）", "lbl_codes": "鎖定證據短碼數", "lbl_clusters": "無監督聚類維度", "lbl_dois": "已核實現代 DOI", "lbl_read_study": "打開查經頁 →", "lbl_pmi": "全經無偏 PMI 共現詞（[P#]）與 LXX 跨約詞橋（[L#]）", "lbl_cl": "無監督 OIA 語意聚類（[C#]）", "lbl_pass": "核心證據經文段（[V#]）", "lbl_mot": "正典母題（[M#]）、相反張力對（[O#]）、多傳統張力（[T#]）與跨詞呼應（[X#]）", "lbl_real_doi": "考古實物與時代背景（[R#]）× 已核實現代跨學科 DOI（[D#]）"};
+const LANG = T.lang;
+let pollTimer = null;
+let wikiItems = [];
+let activeWikiType = "all";
+
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function linkifyCodes(text){
+  const safe = esc(text || "");
+  return safe.replace(/\[([PLCVMOTXRD]\d{1,2}(?:\s*[,，、/]\s*[PLCVMOTXRD]\d{1,2})*)\]/g, (_, inner) => {
+    const codes = inner.match(/[PLCVMOTXRD]\d{1,2}/g) || [];
+    return codes.map(c => `<button type="button" class="code-pill" onclick="jumpCode('${c}')">[${c}]</button>`).join("");
+  });
+}
+
+window.jumpCode = function(code){
+  const el = document.getElementById("ev-" + code);
+  if(!el) return;
+  el.scrollIntoView({behavior:"smooth", block:"center"});
+  el.classList.remove("flash");
+  void el.offsetWidth;
+  el.classList.add("flash");
+  setTimeout(() => el.classList.remove("flash"), 2200);
+};
+
+function setStatus(kind, msg){
+  const bar = document.getElementById("statusBar");
+  bar.className = "status-bar show " + kind;
+  bar.innerHTML = (kind === "loading" ? '<span class="spinner"></span>' : '') + '<span>' + esc(msg) + '</span>';
+}
+
+function clearStatus(){
+  const bar = document.getElementById("statusBar");
+  bar.className = "status-bar";
+  bar.innerHTML = "";
+}
+
+function renderAnswer(res, dossier, slug, cacheHit){
+  const panel = document.getElementById("ansPanel");
+  const ans = res.answer || {};
+  const gr = res.guard_report || {};
+  const cov = (dossier && dossier.coverage_disclosure) || ans.coverage_disclosure || {};
+  const bindPct = gr.binding_rate != null ? Math.round(gr.binding_rate * 100) + "%" : "100%";
+  const shareUrl = location.origin + "/answer/?slug=" + encodeURIComponent(slug || "");
+
+  let html = `<div class="thesis-card">
+    <div class="badges">
+      <span class="badge b-green">✓ QA_G1–G5 ${gr.passed === false ? 'Warn' : 'Verified'}</span>
+      <span class="badge b-pri">Bind ${bindPct}</span>
+      ${cacheHit ? `<span class="badge b-teal">⚡ ${esc(T.status_cached)}</span>` : ''}
+      ${res.critic_score ? `<span class="badge b-amber">★ Critic ${res.critic_score}/5</span>` : ''}
+      <span class="badge b-violet">${esc(res.model_used || 'grok-4.7-build-fast')}</span>
+      ${slug ? `<button type="button" class="code-pill" style="margin-left:auto" onclick="copyShare('${esc(shareUrl)}', this)">🔗 ${esc(T.copy_link)}</button>` : ''}
+    </div>
+    <div style="font-size:12.5px;font-weight:800;color:var(--pri);margin-bottom:5px">${esc(T.sec_thesis)}</div>
+    <p class="thesis-text">${linkifyCodes(ans.thesis || res.thesis_summary || '')}</p>
+  </div>`;
+
+  const dims = ans.dimensions || [];
+  if(dims.length){
+    html += `<div class="sec-title"><span>🧩 ${esc(T.sec_dims)}</span></div><div class="dim-grid">`;
+    dims.forEach((d, idx) => {
+      const extraCodes = (d.codes || []).map(c => `<button type="button" class="code-pill" onclick="jumpCode('${esc(c)}')">[${esc(c)}]</button>`).join("");
+      html += `<div class="card">
+        <h3>${idx+1}. ${esc(d.heading || '')}</h3>
+        <p>${linkifyCodes(d.summary || '')}</p>
+        ${extraCodes ? `<div style="margin-top:8px">${extraCodes}</div>` : ''}
+      </div>`;
+    });
+    html += `</div>`;
+  }
+
+  const ts = ans.tensions_and_spectrum || {};
+  const hm = ans.historical_and_modern_dialogue || {};
+  if(ts.summary || hm.summary){
+    html += `<div class="two-col">`;
+    if(ts.summary){
+      html += `<div class="card tension-card">
+        <h3>⚖️ ${esc(T.sec_tension)}</h3>
+        <p>${linkifyCodes(ts.summary)}</p>
+        ${ts.traditions_note ? `<div class="trad-note">${linkifyCodes(ts.traditions_note)}</div>` : ''}
+      </div>`;
+    }
+    if(hm.summary){
+      html += `<div class="card mod-card">
+        <h3>🏺🧪 ${esc(T.sec_hist_mod)}</h3>
+        <p>${linkifyCodes(hm.summary)}</p>
+      </div>`;
+    }
+    html += `</div>`;
+  }
+
+  const oq = ans.open_questions || [];
+  if(oq.length){
+    html += `<div class="card" style="margin-top:12px"><h3>💭 ${esc(T.sec_open)}</h3><ul class="open-q">`
+      + oq.map(q => `<li onclick="askDirect('${esc(q).replace(/'/g, "\'")}')">${esc(q)}</li>`).join("")
+      + `</ul></div>`;
+  }
+
+  const covText = LANG === "en" ? (cov.summary_en || cov.summary) : (cov.summary_zh || cov.summary);
+  if(covText){
+    html += `<div class="cov-card"><strong>📊 ${esc(T.sec_cov)}：</strong>${esc(covText)}</div>`;
+  }
+
+  panel.innerHTML = html;
+  panel.classList.add("show");
+}
+
+window.copyShare = function(url, btn){
+  navigator.clipboard.writeText(url).then(() => {
+    const old = btn.textContent;
+    btn.textContent = "✓ " + T.copied;
+    setTimeout(() => btn.textContent = old, 1600);
+  });
+};
+
+function studyLink(b, c, v){
+  return `/#/study/${b}/${c}?v=${v || 1}`;
+}
+
+function renderDossier(dossier){
+  const panel = document.getElementById("dossierPanel");
+  if(!dossier || !dossier.corpus_overview){ panel.classList.remove("show"); return; }
+  const co = dossier.corpus_overview;
+  const cl = dossier.clustering || {};
+  const wl = dossier.whitelist || {};
+
+  let html = `<div class="sec-title">
+    <span>🗂️ ${esc(T.sec_dossier)}</span>
+    <span class="badge b-pri">SHA ${esc((dossier.dossier_sha256 || '').slice(0, 10))} · ${esc(T.type_labels[dossier.query_type] || dossier.query_type)}</span>
+  </div>`;
+
+  html += `<div class="kpi-bar">
+    <div class="kpi"><div class="num">${co.total_verses_matched || 0}</div><div class="lbl">${esc(T.lbl_verses)} (OT ${co.ot_verses||0} / NT ${co.nt_verses||0})</div></div>
+    <div class="kpi"><div class="num">${(wl.allowed_codes || []).length}</div><div class="lbl">${esc(T.lbl_codes)}</div></div>
+    <div class="kpi"><div class="num">${cl.clustering_degraded ? 'Degraded' : ('k=' + (cl.k || 0))}</div><div class="lbl">${esc(T.lbl_clusters)} (n=${cl.n_clustered_passages || 0})</div></div>
+    <div class="kpi"><div class="num">${(wl.allowed_dois || []).length}</div><div class="lbl">${esc(T.lbl_dois)}</div></div>
+  </div>`;
+
+  // Genre distribution + PMI + LXX
+  html += `<div class="card" style="margin-bottom:12px"><h3>📈 ${esc(T.lbl_pmi)}</h3>`;
+  if((co.genre_distribution || []).length){
+    html += `<div style="margin:8px 0 12px">` + co.genre_distribution.slice(0, 6).map(g => `
+      <div class="genre-bar-row">
+        <span style="width:105px;font-weight:650">${esc(LANG==='en'?g.genre_en:g.genre_zh)}</span>
+        <div class="genre-bar-track"><div class="genre-bar-fill" style="width:${Math.min(100, g.pct)}%"></div></div>
+        <span style="width:82px;text-align:right;color:var(--muted)">${g.pct}% (${g.verses})</span>
+      </div>`).join("") + `</div>`;
+  }
+  if((dossier.pmi || []).length){
+    html += `<div class="ev-grid">` + dossier.pmi.map(p => `
+      <div class="ev-card" id="ev-${esc(p.code)}">
+        <div class="ev-head"><span class="ev-code">${esc(p.code)}</span><span class="badge b-violet">${esc(p.testament)} · PMI ${p.pmi}</span></div>
+        <strong>${esc(p.strong_no)} ${esc(p.lemma)}</strong> — ${esc(LANG==='en'?p.gloss_en:(p.gloss_zh||p.gloss_en))}
+        <div style="font-size:12px;color:var(--muted);margin-top:3px">co-occurrence: ${p.co_verses} verses · df=${p.df}</div>
+      </div>`).join("") + `</div>`;
+  }
+  if((dossier.lxx_bridges || []).length){
+    html += `<div class="ev-grid" style="margin-top:8px">` + dossier.lxx_bridges.map(l => `
+      <div class="ev-card" id="ev-${esc(l.code)}">
+        <div class="ev-head"><span class="ev-code">${esc(l.code)}</span><span class="badge b-teal">LXX · ${l.score}</span></div>
+        <div><strong>${esc(l.ot_strong)}</strong> (${esc(l.ot_lemma)}: ${esc(l.ot_gloss)}) ↔ <strong>${esc(l.nt_strong)}</strong> (${esc(l.nt_lemma)}: ${esc(l.nt_gloss)})</div>
+      </div>`).join("") + `</div>`;
+  }
+  html += `</div>`;
+
+  // Clusters [C#]
+  if((cl.clusters || []).length){
+    html += `<div class="card" style="margin-bottom:12px"><h3>🔬 ${esc(T.lbl_cl)}</h3><div class="ev-grid">` + cl.clusters.map(c => `
+      <div class="ev-card" id="ev-${esc(c.code)}">
+        <div class="ev-head"><span class="ev-code">${esc(c.code)}</span><span class="badge b-pri">${c.size} passages (${c.pct}%)</span></div>
+        <div><strong>${esc(c.medoid.ref)} — ${esc(c.medoid.title)}</strong></div>
+        <div style="margin:5px 0;color:var(--muted)">${esc(c.medoid.principle || c.medoid.insight || '')}</div>
+        <div style="font-size:12px;margin-bottom:6px">TF-IDF: ${esc((c.tfidf_terms||[]).join(', '))}</div>
+        <a class="ref-link" href="${studyLink(c.medoid.book_no, c.medoid.chapter, c.medoid.v_start)}">${esc(T.lbl_read_study)}</a>
+      </div>`).join("") + `</div></div>`;
+  }
+
+  // Passages [V#]
+  if((dossier.passages || []).length){
+    html += `<div class="card" style="margin-bottom:12px"><h3>📖 ${esc(T.lbl_pass)}</h3><div class="ev-grid">` + dossier.passages.map(v => `
+      <div class="ev-card" id="ev-${esc(v.code)}">
+        <div class="ev-head"><span class="ev-code">${esc(v.code)}</span><a class="ref-link" href="${studyLink(v.book_no, v.chapter, v.v_start)}">${esc(v.ref)} →</a></div>
+        <div><strong>${esc(v.title)}</strong></div>
+        <div style="margin-top:4px;color:var(--muted)">${esc(v.principle || v.excerpt || '')}</div>
+      </div>`).join("") + `</div></div>`;
+  }
+
+  // Motifs [M#], Opposites [O#], Tensions [T#], Cross-Lexical [X#]
+  const hasNet = (dossier.motifs||[]).length || (dossier.opposites||[]).length || (dossier.tensions||[]).length || (dossier.cross_lexical||[]).length;
+  if(hasNet){
+    html += `<div class="card" style="margin-bottom:12px"><h3>🧵⚖️ ${esc(T.lbl_mot)}</h3><div class="ev-grid">`;
+    (dossier.motifs||[]).forEach(m => {
+      html += `<div class="ev-card" id="ev-${esc(m.code)}">
+        <div class="ev-head"><span class="ev-code">${esc(m.code)}</span><span class="badge b-violet">Motif · OT ${m.ot_books}b / NT ${m.nt_books}b</span></div>
+        <strong>${esc(m.title)}</strong>
+        <div style="margin-top:4px;color:var(--muted)">${esc(m.arc_summary)}</div>
+      </div>`;
+    });
+    (dossier.opposites||[]).forEach(o => {
+      html += `<div class="ev-card" id="ev-${esc(o.code)}" style="border-left:3px solid var(--crimson)">
+        <div class="ev-head"><span class="ev-code">${esc(o.code)}</span><span class="badge b-crimson">${esc(o.tension_type)}</span></div>
+        <strong>${esc(o.ref_a)} ↔ ${esc(o.ref_b)}: ${esc(o.headline)}</strong>
+        <div style="margin-top:4px">${esc(o.clash)}</div>
+        <div style="margin-top:4px;font-size:12.5px;color:var(--muted)">${esc(o.four_traditions)}</div>
+      </div>`;
+    });
+    (dossier.tensions||[]).forEach(t => {
+      html += `<div class="ev-card" id="ev-${esc(t.code)}">
+        <div class="ev-head"><span class="ev-code">${esc(t.code)}</span><a class="ref-link" href="${studyLink(t.book_no, t.chapter, t.v_start)}">${esc(t.ref)} →</a></div>
+        <strong>${esc(t.issue)}</strong>
+        <div style="margin-top:4px;font-size:12.5px;color:var(--muted)">${(t.traditions||[]).map(x => `<div><b>${esc(x.tradition)}:</b> ${esc(x.reading)}</div>`).join("")}</div>
+      </div>`;
+    });
+    (dossier.cross_lexical||[]).forEach(x => {
+      html += `<div class="ev-card" id="ev-${esc(x.code)}">
+        <div class="ev-head"><span class="ev-code">${esc(x.code)}</span><span class="badge b-amber">Cross-Lexical · cos ${x.cosine}</span></div>
+        <strong>${esc(x.ref_a)} ↔ ${esc(x.ref_b)}</strong>
+        <div style="margin-top:4px;color:var(--muted)">${esc(x.reason)}</div>
+      </div>`;
+    });
+    html += `</div></div>`;
+  }
+
+  // Realia [R#] & Verified Modern DOIs [D#]
+  if((dossier.realia||[]).length || (dossier.modern_dois||[]).length){
+    html += `<div class="card"><h3>🏺🧪 ${esc(T.lbl_real_doi)}</h3><div class="ev-grid">`;
+    (dossier.realia||[]).forEach(r => {
+      html += `<div class="ev-card" id="ev-${esc(r.code)}">
+        <div class="ev-head"><span class="ev-code">${esc(r.code)}</span><span class="badge b-amber">${esc(r.culture_sphere)}</span></div>
+        <strong>${esc(r.title)}</strong>
+        <div style="margin-top:4px;color:var(--muted)">${esc(r.material_fact)}</div>
+      </div>`;
+    });
+    (dossier.modern_dois||[]).forEach(d => {
+      const links = (d.verified_dois||[]).map(vr => `<div><a class="ref-link" href="${esc(vr.url)}" target="_blank" rel="noopener">DOI: ${esc(vr.doi)}</a> (${esc(vr.year||'n.d.')}, ${esc(vr.venue||'')})</div>`).join("");
+      html += `<div class="ev-card" id="ev-${esc(d.code)}" style="border-left:3px solid var(--teal)">
+        <div class="ev-head"><span class="ev-code">${esc(d.code)}</span><span class="badge b-teal">${esc(d.discipline)}</span></div>
+        <strong>${esc(d.title)}</strong>
+        <div style="margin-top:4px;color:var(--muted)">${esc(d.core_finding)}</div>
+        <div style="margin-top:6px;font-size:12px">${links}</div>
+      </div>`;
+    });
+    html += `</div></div>`;
+  }
+
+  panel.innerHTML = html;
+  panel.classList.add("show");
+}
+
+async function runAsk(q, evidenceOnly){
+  q = (q || "").trim();
+  if(q.length < 2) return;
+  if(pollTimer){ clearInterval(pollTimer); pollTimer = null; }
+  document.getElementById("qInput").value = q;
+  document.getElementById("askBtn").disabled = true;
+  document.getElementById("evBtn").disabled = true;
+  document.getElementById("ansPanel").classList.remove("show");
+  setStatus("loading", T.status_loading_ev);
+
+  try{
+    if(evidenceOnly){
+      const r = await fetch(`/api/answer/evidence?q=${encodeURIComponent(q)}&lang=${encodeURIComponent(LANG)}`);
+      const data = await r.json();
+      if(!r.ok) throw new Error(data.detail || "Request failed");
+      renderDossier(data.dossier);
+      if(data.cached_answer){
+        renderAnswer(data.cached_answer, data.dossier, data.slug, true);
+        setStatus("ok", T.status_cached);
+      } else {
+        setStatus("ok", `Evidence Dossier Ready (${data.dossier.elapsed_ms || 0}ms · 0 LLM)`);
+      }
+    } else {
+      const r = await fetch("/api/answer/ask", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({q, lang: LANG})
+      });
+      const data = await r.json();
+      if(!r.ok) throw new Error(data.detail || "Request failed");
+      renderDossier(data.dossier);
+      if(data.status === "done" && data.result){
+        renderAnswer(data.result, data.dossier, data.slug, !!data.cache_hit);
+        setStatus("ok", data.cache_hit ? T.status_cached : T.status_done);
+        if(data.slug) history.replaceState(null, "", `/answer/?slug=${encodeURIComponent(data.slug)}`);
+      } else if(data.job_id){
+        setStatus("loading", T.status_queued);
+        const jid = data.job_id;
+        const slug = data.slug;
+        const dossier = data.dossier;
+        pollTimer = setInterval(async () => {
+          try{
+            const jr = await fetch(`/api/answer/job/${jid}`);
+            const jd = await jr.json();
+            if(jd.status === "done" && jd.result){
+              clearInterval(pollTimer); pollTimer = null;
+              const finalDossier = jd.result.dossier || dossier;
+              if(jd.result.dossier) renderDossier(finalDossier);
+              renderAnswer(jd.result, finalDossier, jd.result.slug || slug, false);
+              setStatus("ok", `${T.status_done} (${Math.round((jd.result.elapsed_ms||0)/1000)}s)`);
+              if(slug) history.replaceState(null, "", `/answer/?slug=${encodeURIComponent(slug)}`);
+              loadLibrary();
+            } else if(jd.status === "error"){
+              clearInterval(pollTimer); pollTimer = null;
+              setStatus("err", "Synthesis error: " + (jd.error || "unknown"));
+            }
+          } catch(e){}
+        }, 2000);
+      }
+    }
+  } catch(err){
+    setStatus("err", String(err.message || err));
+  } finally {
+    document.getElementById("askBtn").disabled = false;
+    document.getElementById("evBtn").disabled = false;
+  }
+}
+
+window.askDirect = function(q){
+  runAsk(q, false);
+  window.scrollTo({top: 0, behavior: "smooth"});
+};
+
+async function loadSlug(slug){
+  setStatus("loading", T.status_loading_ev);
+  try{
+    const r = await fetch(`/api/answer/library/${encodeURIComponent(slug)}`);
+    const data = await r.json();
+    if(!r.ok) throw new Error(data.detail || "Not found");
+    document.getElementById("qInput").value = data.query || "";
+    renderDossier(data.dossier);
+    renderAnswer(data, data.dossier, data.slug, true);
+    setStatus("ok", T.status_cached);
+    history.replaceState(null, "", `/answer/?slug=${encodeURIComponent(slug)}`);
+    window.scrollTo({top: 0, behavior: "smooth"});
+  } catch(err){
+    setStatus("err", String(err.message || err));
+  }
+}
+
+function renderWiki(){
+  const grid = document.getElementById("wikiGrid");
+  const filtered = activeWikiType === "all" ? wikiItems : wikiItems.filter(x => x.query_type === activeWikiType);
+  document.getElementById("wikiCount").textContent = `${filtered.length} / ${wikiItems.length}`;
+  grid.innerHTML = filtered.map(x => `
+    <div class="wiki-card" onclick="loadSlug('${esc(x.slug)}')">
+      <div class="ev-head">
+        <span class="badge b-pri">${esc(T.type_labels[x.query_type] || x.query_type)}</span>
+        <span style="font-size:12px;color:var(--muted)">${x.critic_score ? '★ ' + x.critic_score + '/5 · ' : ''}${esc(x.lang)}</span>
+      </div>
+      <h4>${esc(x.query)}</h4>
+      <p>${esc(x.thesis_summary)}</p>
+    </div>`).join("");
+}
+
+async function loadLibrary(){
+  try{
+    const r = await fetch(`/api/answer/library?lang=${encodeURIComponent(LANG)}&limit=50`);
+    const data = await r.json();
+    wikiItems = data.items || [];
+    if(!wikiItems.length){
+      const r2 = await fetch(`/api/answer/library?limit=50`);
+      wikiItems = (await r2.json()).items || [];
+    }
+    renderWiki();
+  } catch(e){}
+}
+
+// Init
+document.getElementById("exChips").innerHTML = T.examples.map(([lbl, q]) =>
+  `<button type="button" class="ex-chip" onclick="askDirect('${esc(q).replace(/'/g, "\'")}')"><b>${esc(lbl)}</b>: ${esc(q.slice(0, 26))}${q.length>26?'…':''}</button>`
+).join("");
+
+document.getElementById("wikiTabs").innerHTML = Object.entries(T.type_labels).map(([k, lbl]) =>
+  `<button type="button" class="fbtn ${k==='all'?'active':''}" onclick="selectWikiType('${k}', this)">${esc(lbl)}</button>`
+).join("");
+
+window.selectWikiType = function(k, btn){
+  activeWikiType = k;
+  document.querySelectorAll("#wikiTabs .fbtn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  renderWiki();
+};
+
+document.getElementById("askForm").addEventListener("submit", e => {
+  e.preventDefault();
+  runAsk(document.getElementById("qInput").value, false);
+});
+document.getElementById("evBtn").addEventListener("click", () => {
+  runAsk(document.getElementById("qInput").value, true);
+});
+
+loadLibrary();
+const params = new URLSearchParams(location.search);
+if(params.get("slug")){
+  loadSlug(params.get("slug"));
+} else if(params.get("q")){
+  runAsk(params.get("q"), false);
+}
+</script>
+<script src="/app/unified-search.js?v=20261214u9"></script>
+<script src="/app/app-shell.js?v=20261214u9"></script>
+<script>
+(function(){
+  if(window.BibleomeUnified){
+    var inp = document.getElementById('qInput');
+    var sug = document.getElementById('ansSug');
+    if(inp && sug) window.BibleomeUnified.attachLiveSuggest(inp, sug);
+  }
+})();
+</script>
+</body>
+</html>

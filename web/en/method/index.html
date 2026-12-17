@@ -1,0 +1,430 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Methodology — Bibleome</title>
+<meta name="description" content="Full public disclosure of Bibleome's methodology: data bedrock, mathematical formulas, 8-stage OIA verification pipeline, Answer Engine, Grounding Constitution, and known limits.">
+<script>(function(){var t=localStorage.getItem("bib_theme")||"auto";
+var d=t==="dark"||(t==="auto"&&!matchMedia("(prefers-color-scheme: light)").matches);
+if(!d)document.documentElement.classList.add("light");})();</script>
+<style>
+:root{
+  --bg:#0b1018; --bg2:#121a26; --card:#16202f; --line:#25344a;
+  --ink:#e9eef7; --muted:#8b9ab3; --accent:#5b8cff; --accent2:#2fd6a6;
+  --warn:#f2a33c; --bad:#ef5b6b; --ai:#8a7fd6; --r:12px;
+  --gk:#ffd9a8; --sig-c:#7df0cd; --sig-d:#ffc06b; --head:#cbd6ea;
+}
+html.light{
+  --bg:#f6f8fc; --bg2:#eaeff7; --card:#ffffff; --line:#d5dde9;
+  --ink:#141c28; --muted:#4d5a70; --accent:#2f5fd0; --accent2:#0b8462;
+  --warn:#a86400; --bad:#c9334a; --ai:#5d4fc0;
+  --head:#101826; --gk:#6b4310; --sig-c:#05684c; --sig-d:#6d4200;
+}
+html.light .tag.math{background:#d5f7ed}
+html.light .tag.ai{background:#e6e1ff}
+html.light .tag.human{background:#ffeccd}
+html.light .tag.zero{background:#dfe9ff}
+html.light .formula{color:#4a2f08}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Inter","Noto Sans",sans-serif;
+  line-height:1.75;font-size:16px}
+.wrap{max-width:820px;margin:0 auto;padding:24px 18px 90px}
+h1{font-size:1.75rem;margin:18px 0 4px}
+h2{font-size:1.25rem;color:var(--head);border-left:4px solid var(--accent);
+   padding-left:12px;margin:44px 0 14px}
+h3{font-size:1.05rem;color:var(--head);margin:26px 0 8px}
+p{margin:10px 0}
+a{color:var(--accent)}
+.sub{color:var(--muted);font-size:.95rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+      padding:16px 18px;margin:14px 0}
+.formula{background:var(--bg2);border:1px solid var(--line);border-radius:8px;
+  padding:10px 14px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:.85rem;overflow-x:auto;color:var(--gk);margin:10px 0;white-space:pre}
+.tag{display:inline-block;border-radius:6px;padding:1px 9px;font-size:.78rem;
+     margin-right:6px;vertical-align:1px}
+.tag.math{background:#123b2e;color:var(--sig-c)}
+.tag.ai{background:#2a2450;color:#c3b8ff}
+.tag.human{background:#3b2d12;color:var(--sig-d)}
+.tag.zero{background:#1a2740;color:#9fc0ff}
+ul{padding-left:22px;margin:8px 0}
+li{margin:5px 0}
+.limits{border-left:3px solid var(--warn);background:var(--bg2);
+        border-radius:0 8px 8px 0;padding:10px 14px;margin:12px 0;font-size:.93rem}
+.limits b{color:var(--warn)}
+.honest{border-left:3px solid var(--accent2);background:var(--bg2);
+        border-radius:0 8px 8px 0;padding:10px 14px;margin:12px 0;font-size:.93rem}
+table{width:100%;border-collapse:collapse;font-size:.88rem;margin:12px 0}
+td,th{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;background:var(--bg2)}
+.toc{columns:2;column-gap:28px;font-size:.92rem}
+.toc a{display:block;padding:2px 0;text-decoration:none}
+.toc a:hover{text-decoration:underline}
+@media(max-width:600px){.toc{columns:1}}
+hr{border:0;border-top:1px solid var(--line);margin:36px 0}
+.fab{position:fixed;right:14px;bottom:76px;display:flex;gap:8px;z-index:9}
+@media(min-width:1024px){.fab{bottom:14px}}
+.fab a,.fab button{background:var(--card);border:1px solid var(--line);
+  border-radius:999px;padding:8px 14px;font-size:.85rem;text-decoration:none;
+  color:var(--ink);cursor:pointer;font-family:inherit;line-height:1.3}
+.fab button:hover,.fab a:hover{border-color:var(--accent)}
+.arch-fig{margin:18px 0 6px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);text-align:center}.arch-fig img{width:100%;height:auto;display:block;border-radius:8px}.arch-fig figcaption{margin-top:8px;font-size:.86rem;color:var(--muted)}
+</style><link rel="stylesheet" href="/app/app-shell.css?v=20261215d">
+</head><body><div class="wrap">
+
+<p class="sub"><a href="/">← Back to Bibleome</a></p>
+<h1>Methodology</h1>
+<p class="sub">How every feature is computed, where AI is used, what is pure math versus judgment, and every known limitation—openly documented here.</p>
+
+<div class="card">
+<p><b>Why publish our entire methodology?</b></p>
+<p>The biblical corpus is fixed and well-bounded (31,102 verses). That makes every analysis in Bibleome <b>reproducible, inspectable, and falsifiable</b>. For a tool that promises "never to fabricate Scripture", the only honest way to earn trust is to lay the entire method open to public scrutiny.</p>
+<p>Three commitments:</p>
+<ul>
+<li><b>Traceable</b> — Every output traces back to real biblical text and original tokens</li>
+<li><b>Verifiable</b> — Every citation is programmatically checked against the database; mismatches are rejected</li>
+<li><b>Zero Fabricated Scripture</b> — When retrieval misses threshold, the system honestly says "not found" rather than guessing</li>
+</ul>
+<p>If you spot an error or disagree with any design choice, please tell us—critique is this project's free quality control.</p>
+</div>
+
+<h2 id="arch-diagram">Architecture Diagram (Part 1 of 2): Data Bedrock, Math Engine &amp; AI Integrity</h2>
+<figure class="arch-fig">
+  <a href="/method/architecture-engine-en.png" target="_blank" rel="noopener">
+    <img src="/method/architecture-engine-en.png" alt="Bibleome Architecture Diagram (Part 1 of 2): Original Hebrew and Greek dual-atom bedrock, public-domain alignments, multilingual vector space, eight signal lamps, pure math algorithms, and 5-gate LLM integrity engine" loading="lazy">
+  </a>
+  <figcaption>Click the diagram to open full resolution in a new tab (2640×4048) · <a href="/main/#features-diagram">See Part 2: Five Surface Features &amp; OIA Discipline →</a></figcaption>
+</figure>
+
+<h2 id="toc">Contents</h2>
+<div class="toc">
+<a href="#arch-diagram">◦ Architecture Diagram (At a Glance)</a>
+<a href="#labels">◦ Reading the Color Tags</a>
+<a href="#foundation">◦ Five-Layer Data Bedrock</a>
+<a href="#seg">◦ Passage Segmentation</a>
+<a href="#search">◦ Semantic Search &amp; Abstention</a>
+<a href="#signals">◦ Signal Lamps Explained</a>
+<a href="#allusion">◦ Echo &amp; Allusion Detection</a>
+<a href="#loss">◦ Translation-Loss Thermometer</a>
+<a href="#xt">◦ Translation Divergence</a>
+<a href="#chiasm">◦ Chiastic Structures (Chiasm)</a>
+<a href="#theme">◦ Theme Trajectories (Topics)</a>
+<a href="#support">◦ Doctrinal Support &amp; Sermon Check</a>
+<a href="#orig">◦ Original-Language Lookup</a>
+<a href="#starmap">◦ Star Map &amp; Emotional Resonance</a>
+<a href="#oia">◦ OIA Inductive Study Pipeline (8 Stages + Flowchart)</a>
+<a href="#ai">◦ "What AI Says" Integrity Safeguards</a>
+<a href="#answer-engine">◦ Bibleome Answer Engine (Bottom-Up × Closed-Book + Flowchart)</a>
+<a href="#xref">◦ Connected Cross-Reference Guide</a>
+<a href="#grounding">◦ Grounding Constitution</a>
+<a href="#boundaries">◦ Spiritual &amp; Academic Boundaries</a>
+<a href="#sources">◦ Data Sources &amp; Licensing</a>
+<a href="#limits">◦ Known Limits (Honest List)</a>
+</div>
+
+<h2 id="labels">Reading the Color Tags</h2>
+<p>Every feature below is labeled by how it works:</p>
+<p>
+<span class="tag math">Pure Math</span>No AI text generation—identical input always yields identical output and can be independently recomputed<br>
+<span class="tag ai">LLM Generated</span>Language-model judgment or prose—can err; always passes deterministic verification and is marked 🤖 in the UI<br>
+<span class="tag human">Human Benchmark</span>Human scholarly annotations or ground-truth audits<br>
+<span class="tag zero">0 LLM</span>Feature uses zero language models anywhere
+</p>
+
+<h2 id="foundation">Five-Layer Data Bedrock</h2>
+<p>Every feature stands on the same five-layer foundation. Once you see the foundation, each feature reduces to a transparent formula.</p>
+<div class="card">
+<p><b>Layer 1: Aligned Text Corpus</b> (Dual-Atom Design) — "Verse" is the universal alignment unit across translations and languages (John 3:16 aligns across Greek, WEB, KJV, and CUV); "Word" is the original-language analytical unit (surface form, Strong's ID, morphology) permanently anchored under each verse.</p>
+<p><b>Layer 2: Scholarly Annotation Layer</b> — Strong's lexicon, original morphology, ancient paragraph markers, canonical chronology, and Treasury of Scripture Knowledge (TSK) cross-references. 100% public-domain or open scholarly resources.</p>
+<p><b>Layer 3: Vector Layer</b> — Every word, verse, and passage is embedded via a multilingual model (<code>bge-m3</code>) into one high-dimensional semantic space, giving "meaning" computable coordinates.</p>
+<p><b>Layer 4: Dual Engines</b> — (A) Pure similarity mathematics (cosine distance, kNN, graph traversal—runs with zero AI); (B) LLM semantic judgment (e.g., whether a verse supports or stands in tension with a claim).</p>
+<p><b>Layer 5: Grounding Constitution</b> — Three cross-cutting iron rules governing every layer; see <a href="#grounding">below</a>.</p>
+</div>
+
+<h2 id="seg">Passage Segmentation <span class="tag math">Pure Math</span><span class="tag human">Human Benchmark</span></h2>
+<p>Passages in Study Mode are not sliced arbitrarily by chapter or fixed verse counts—they follow semantic shifts and ancient manuscript paragraph breaks.</p>
+<p><b>Method</b>: Uses the ancient <b>Masoretic Text paragraph markers</b> as ground truth—Hebrew scribes marked open paragraphs (<b>פ</b>, 1,181 breaks) and closed half-paragraphs (<b>ס</b>, 1,952 breaks) over a millennium ago; the New Testament uses World English Bible paragraph breaks (14,648 markers). The algorithm treats פ as a hard constraint, ס as a conditional constraint, and translation breaks as candidate boundaries.</p>
+<p><b>Validation</b>: Our earliest heuristic crossed 53.1% of Masoretic boundaries (over half wrong). The current algorithm achieves a <b>4.7%</b> crossing rate and <b>93.9%</b> boundary hit rate across 5,883 whole-Bible passages.</p>
+<div class="honest">We once tried tuning segmentation weights without a ground-truth benchmark—and made accuracy worse. That build was never deployed, leaving a permanent rule: <b>tuning without ground truth is blind tuning</b>. Every segmentation revision must pass the Masoretic benchmark first.</div>
+<div class="limits"><b>Limit</b>: Automated passages do not always coincide with literary macro-units (for example, Genesis 11's literary structure differs slightly from automated breaks). Every passage carries a "Where should it split?" button so reader reports continuously refine the boundaries.</div>
+
+<h2 id="search">Semantic Search &amp; Abstention <span class="tag math">Pure Math</span></h2>
+<p>Searching by meaning ("strength made perfect in weakness" → 2 Cor 12:9) computes cosine similarity between your query vector and all 31,102 verse vectors.</p>
+<p><b>Abstention Mechanism</b> (critical): Even an off-topic query (such as "best coffee shop nearby") still has a mathematically "nearest" verse—but that match is noise. Empirically, raw top-1 similarity alone cannot separate real hits from noise (an off-topic query can score 0.562 while a genuine query scores 0.564), so we enforce a second criterion—<b>peak prominence</b>:</p>
+<div class="formula">margin = top1 − mean(rank 6..20)
+Accept only if: top1 ≥ 0.56 AND margin ≥ 0.045</div>
+<p>A genuine match stands out sharply above the background; a false match sits flat among equally distant verses. Below threshold, the engine honestly says "not found" instead of forcing a spurious answer.</p>
+<div class="limits"><b>Limit</b>: Thresholds are calibrated on test sets, meaning occasional false rejections (valid queries refused) and false accepts (off-topic noise slipping through) still occur. Our calibration benchmark continues to grow.</div>
+
+<h2 id="signals">Signal Lamps Explained</h2>
+<p>The small badges above each passage highlight features invisible to the naked eye. <b>Solid = backed by objective tradition or math; Hollow/Dashed = pure algorithmic candidate, unconfirmed.</b></p>
+<table>
+<tr><th>Lamp</th><th>Meaning</th><th>Trigger Condition</th><th>Nature</th></tr>
+<tr><td>🔗 Solid</td><td>Confirmed OT Echo</td><td>Algorithmic echo matches historical TSK cross-reference</td><td>Math + scholarly tradition</td></tr>
+<tr><td>🔗 Hollow</td><td>Candidate Echo</td><td>Detected algorithmically without historical TSK backing</td><td>Pure algorithm (potential discovery or false positive)</td></tr>
+<tr><td>🌡️</td><td>High Translation Loss</td><td>Passage loss ranks ≥ 80th percentile Bible-wide</td><td>Pure math</td></tr>
+<tr><td>🔀</td><td>High Translation Split</td><td>Cross-translation variance ranks ≥ 90th percentile</td><td>Pure math · 0 LLM</td></tr>
+<tr><td>🔄</td><td>Chiasm Candidate</td><td>Permutation test z ≥ 2 symmetry candidate</td><td>Pure math · labeled candidate</td></tr>
+<tr><td>🏷️</td><td>Theme Tag</td><td>Passage vector exceeds theme similarity threshold</td><td>Pure math</td></tr>
+<tr><td>📊</td><td>Frequently Cited</td><td>≥ 25 TSK cross-references point to this passage</td><td>Historical reader data</td></tr>
+</table>
+
+<h2 id="allusion">Echo &amp; Allusion Detection <span class="tag math">Pure Math</span></h2>
+<p>New Testament authors frequently echo the Old Testament without an explicit "it is written" formula. Inspired by Richard Hays's lifetime of intertextual scholarship, we formalize echo detection into a whole-canon pairwise scan:</p>
+<div class="formula">Allusion(a,b) = α·cos(E(a), E(b))         ← semantic similarity
+              + β·RareWordOverlap(a, b)    ← shared rare words (IDF-weighted)
+              + γ·SyntacticParallelism</div>
+<p><b>Comparison Basis</b>: Greek New Testament (SBLGNT) × Greek Septuagint (LXX, 22,984 verses)—since NT authors predominantly echoed the Greek OT, same-language Greek IDF weighting yields far higher precision.</p>
+<p><b>Validation</b>: Compared against known TSK cross-references, algorithmic detections reach a <b>62.3%</b> confirmation rate (249/400). Confirmed matches render solid; unrecorded algorithmic hits render hollow as candidates.</p>
+<div class="honest">During development we discovered that LXX Psalm numbering is shifted by one chapter relative to the Hebrew Bible (LXX Ps 9 = Hebrew Ps 9+10). Before fixing that offset, Psalm echo confirmation sat at 2% (versus 81% outside Psalms)—an entire book systematically mis-scored. We added a Psalm numbering crosswalk and tolerance check. We keep this story public as a reminder: <b>data traps like this always exist, and we fix them one by one as we uncover them</b>.</div>
+
+<h2 id="loss">Translation-Loss Thermometer <span class="tag math">Pure Math</span></h2>
+<p>"How far does reading this verse in translation drift from reading the original?" Computed verse by verse inside the shared multilingual semantic space:</p>
+<div class="formula">Loss(v) = 1 − cos(E_original(v), E_translation(v))</div>
+<p>High loss does not mean a bad translation—often the original contains concepts without a clean single-word equivalent (such as Hebrew <i>hesed</i> or Greek verbal aspect). The thermometer simply tells you: <b>this passage rewards tapping into the original words</b>.</p>
+<div class="limits"><b>Limit</b>: Cross-lingual embeddings carry inherent language bias. Treat loss scores as directional pointers rather than absolute verdicts; comparing translations of the same passage is safer than comparing absolute scores across unrelated language families.</div>
+
+<h2 id="xt">Translation Divergence <span class="tag math">Pure Math</span><span class="tag zero">0 LLM</span></h2>
+<p>Every translation represents a generation of scholars' exegetical judgment. When multiple translations split sharply on the same verse, there is usually a famous <b>translation crux</b> underneath. We align public-domain translations (WEB, KJV, ASV, YLT, CUV Traditional/Simplified, Classical CUV, and more) by (book, chapter, verse), compute cross-translation embedding variance, and light the 🔀 lamp at the 90th percentile and above.</p>
+<p>The entire signal uses <b>zero LLM</b>—divergence is reported directly by the translations themselves, validated against a quality gate of famous known cruxes.</p>
+<p>Prose explanations of <i>why</i> translations differ are a separate layer generated by LLM under the same hard gates described under <a href="#ai">"What AI Says"</a>.</p>
+
+<h2 id="chiasm">Chiastic Structures (Chiasm) <span class="tag math">Pure Math</span></h2>
+<p>Hebrew literature frequently arranges ideas in mirrored A-B-C-B'-A' symmetry where the center carries the turning point. We scan the entire Bible programmatically:</p>
+<div class="formula">ChiasmScore(passage) = max symmetric pairing Σ cos(E(unitᵢ), E(unit₋ᵢ))</div>
+<p><b>Anti-Self-Deception Guard</b>: High raw symmetry happens by chance even in random text. We therefore run a <b>permutation test</b> shuffling units to build a null distribution, accepting only candidates with <code>z ≥ 2</code> above random chance—filtering 18,290 raw candidates down to 213 (and 60 top displayed candidates).</p>
+<div class="honest">Tightening the threshold caused two classic scholarly chiasms (Genesis 11 Tower of Babel and Matthew 6) to drop out of the candidate list because their literary boundaries do not match our automated passage breaks. We chose to disclose this honestly rather than loosen the gate to force desired results. Every chiasm lamp stays explicitly labeled "candidate".</div>
+
+<h2 id="theme">Theme Trajectories (Topics) <span class="tag math">Pure Math</span></h2>
+<p>Where does a theme like "Holy Spirit" first sprout and where does it surge across the 66 books? Each theme vector is measured across canonical order:</p>
+<div class="formula">Intensity(theme, book) = mean cos(E(verse), E(theme))
+Volume(theme, book)    = count of verses above the 99th Bible-wide percentile</div>
+<p><b>Reported separately</b>: Intensity measures how concentrated a book is on the theme; Volume measures raw quantity (the surge of the Spirit in Acts shows up in Volume). Each theme uses <b>cross-testament multi-term variants taking the per-verse maximum</b> so New Testament terminology never blinds the engine to Old Testament vocabulary.</p>
+<div class="honest">Early prototypes built theme vectors using only New Testament phrasing and systematically missed Old Testament verses like Judges 6:34 ("the Spirit of the LORD clothed Gideon"). Adding cross-testament multi-term max-pooling and length-bias correction fixed all specification benchmark cases.</div>
+
+<h2 id="support">Doctrinal Support &amp; Sermon Check <span class="tag ai">LLM Judgment</span></h2>
+<p>"How much of this statement is actually supported by Scripture?" Doctrinal propositions are split into atomic claims and evaluated verse by verse into three classes (Support / Neutral / Tension):</p>
+<div class="formula">SupportScore(claim) = Σ wᵢ · entail(verseᵢ, claim)</div>
+<p>Outputs supporting verses, tension verses, and an aggregate score—useful for checking sermon drafts and spotting verses frequently cited against their own context.</p>
+<div class="limits"><b>Limit</b>: Entailment is LLM judgment, not pure math, and can miss theological subtlety. Treat the output as organized scriptural evidence, never as a doctrinal tribunal. For weighty doctrinal questions, anchor yourself in Scripture and your church community.</div>
+
+<h2 id="orig">Original-Language Lookup <span class="tag math">Pure Math</span><span class="tag human">Public-Domain Data</span></h2>
+<p>Word-by-word Hebrew (WLC) and Greek (SBLGNT / OpenGNT) with Strong's numbers and full morphological parsing—100% public-domain scholarly datasets. An additional 7,332 Strong's lemma vectors (form + transliteration + gloss) measure lexical proximity such as <i>agapaō</i> vs. <i>phileō</i> mathematically without invented AI etymologies.</p>
+
+<h2 id="starmap">Star Map &amp; Emotional Resonance <span class="tag math">Pure Math</span></h2>
+<p><b>Star Map</b>: Projects all 31,102 verse vectors via UMAP into a 2D galaxy where related ideas cluster into nebulae. Dimensionality reduction inevitably loses detail, so the star map is a navigation interface rather than a precise metric chart.</p>
+<p><b>Resonance</b> (sharing what is on your heart): Matches your situation semantically across the whole Bible to surface resonant verses and trace a path across the star map.</p>
+<div class="card"><b>Crisis Routing Safety Net</b>: Whenever an input touches self-harm or crisis signals, the system halts verse matching and immediately displays crisis helplines. This check runs via a <b>deterministic server-side lexicon</b>—never an AI classifier—because safety cannot tolerate probabilistic failure.</div>
+
+<h2 id="oia">OIA Inductive Study Methodology (Physically Isolated Pure O × Dual-Axis Duet Audits × Unified A+Insight) <span class="tag math">O</span><span class="tag ai">I</span><span class="tag human">A</span></h2>
+<p>Group study follows the three layers of <b>OIA (Observation / Interpretation / Application)</b> under two core disciplines: first, the <b>Automation Gradient</b> (pre-fill objective O, place competing traditions side-by-side in I, never write life choices for you in A); second, the <b>Physical O/I Firewall</b>—during Stage 1a Observation, our code physically strips external dates, place backstories, cross-book links, and theological commentary so the text is observed first before historical context enters.</p>
+
+<figure class="arch-fig">
+  <a href="/method/oia-methodology-flowchart-v4-icontext-tacit-en.png" target="_blank" rel="noopener">
+    <img src="/method/oia-methodology-flowchart-v4-icontext-tacit-en.png" alt="Bibleome Complete OIA Inductive Bible Study Methodology Flowchart: Stage 0 deterministic original-text bedrock and 21 zero-GPU lenses, Stage 1a physically isolated blind-read Observation, O-to-I high-confidence historical context bridge (OpenBible GPS distances, STEPBible TIPNR kinship, 26 timeline anchors and Hebrew calendar, R1-R4 concentric links), Stage 1b dual-armor collaborative Pure I interpretation with oia-craft v0.8.0 55 study moves, 5-Gate and OC1.2-1.6 guards plus A+ grafting, Stage 1.3a/1.3b dual-axis 5-bucket audits, Stage 1.5 two-step principle abstraction bridge and Light A+, and Stage 2 Plain-Think localization and 6-way site publishing" loading="lazy">
+  </a>
+  <figcaption>Bibleome Complete OIA Inductive Bible Study Methodology Architecture (High-Confidence I-Layer Context Bridge × Dual-Armor 55-Move Tacit v0.8.0 · Click to open full resolution 1600×3149)</figcaption>
+</figure>
+
+<h3>Automation Gradient (Tool Discipline)</h3>
+<ul>
+<li><b>O · Observation (Blind-Read · Text-Locked)</b> — Sees only the passage text and word-by-word original table, focusing on segmentation, genre, repeated roots, literary symmetry, and textual tension; objective facts pre-filled from deterministic data.</li>
+<li><b>I · Interpretation (Context Bridge + Multi-Tradition Parity)</b> — Unlocked only after O is locked: introduces timeline anchors, place backstories, grounded kinship, allusions, and translation splits; theological cruxes must present competing traditions neutrally with zero verdicts.</li>
+<li><b>A · Application (Ancient-to-Modern Ladder · Zero Preaching)</b> — Structured as "original audience situation → cross-era principle (<code>meta.principle</code>) → open modern reflection question", strictly forbidding imperative preaching; AI reflection prompts always appear after your own blank space.</li>
+</ul>
+<p>This gradient is a <b>deliberate discipline</b>, not a technical limitation—filling out Layer A automatically would be trivial, but it would overstep what a Bible study tool should ever do.</p>
+
+<h3>Eight-Stage OIA Production &amp; Dual-Axis Verification Pipeline</h3>
+<table>
+<tr><th style="width:24%">Stage</th><th>Method &amp; Hard Specifications</th></tr>
+<tr>
+  <td><b>Stage 0</b><br>Deterministic Original Bedrock<br><span class="tag zero">0 GPU</span></td>
+  <td>Word-level Hebrew WLC + Greek OpenGNT/SBLGNT morphology, Strong's lexicon, whole-Bible rare words (<code>df ≤ 5</code>), exact root counts, and pure-math structural signals: BibleML discourse cues, clause indentation (<code>mechanical_layout</code>), Chiasm, same-root wordplay, and 21 zero-GPU data lenses. 100% deterministic, zero hallucination.</td>
+</tr>
+<tr>
+  <td><b>Stage 1a</b><br>Blind-Read Pure O Observation<br><span class="tag math">Physical Firewall</span></td>
+  <td>Isolated blind-read pass (~8s): the model sees <b>only the current passage text and original-word table</b>; code physically strips BC/AD years, place backstories, cross-book references, and theological commentary. Locks <code>segments</code>, standardized <code>observations</code>, and <code>layer_notes</code>, enforced by seamless verse coverage, coordinate lock, and anti-smuggling checks.</td>
+</tr>
+<tr>
+  <td><b>O → I Bridge</b><br>High-Confidence Context Unlock<br><span class="tag zero">0 GPU · Blocked from O</span></td>
+  <td>Injected on demand only after Pure O is locked (<b>4 Objective Firewalls: never written into O-layer <code>observations[]</code>; mandatory scripture/historical citation; disputed dates &amp; sites listed side-by-side without taking sides; zero injection when no signal matches</b>): ① <b>Timeline pins + Hebrew lunisolar calendar &amp; 9 festivals</b> (26 astronomical/archaeological anchors with <code>precision ≤ 1y</code>; e.g. AD 30 ∥ AD 33 side-by-side); ② <b>OpenBible high-confidence GPS distances &amp; bearings</b> (computed only for <code>geo_confidence ≥ 300</code> sites; uncertain sites explicitly flagged); ③ <b>STEPBible TIPNR grounded kinship &amp; homonym disambiguation</b> (1–2 hop scripture-cited <code>kg_edges</code>, zero invented psychology); ④ <b>Concentric cross-book anchors R1–R4</b> + place/person backstory across 7,994 micro-events + translation splits.</td>
+</tr>
+<tr>
+  <td><b>Stage 1b</b><br>Dual-Armor Pure I Interpretation<br><span class="tag ai">Qwen ∥ Gemma</span><span class="tag math">55 Tacit Moves</span></td>
+  <td>WorkerHost Primary (<code>qwen4-35b-a3b</code>) and PrimaryHost Peer (<code>gemma26-duet</code>) receive Locked O + I-Layer Context Bridge + 21 zero-GPU lenses + <a href="/tacit/"><code>tacit</code> Armor <code>oia-craft v0.8.0</code> (55 objective study moves)</a>, dynamically routing 4 genre-matched micro-moves under the 4-Tradition Knife-Edge Rule (teaches method without prescribing sectarian conclusions). Produces <b>I-1 Inner-Textual Core</b> (<code>meta.genre_frame</code>, <code>reading_lens</code>, <code>parallel_comparison</code>, <code>theses</code>, <code>answers</code>, neutral 4-tradition tensions, glossary) + <b>I-2 Historical &amp; Cultural Context</b> (<code>context_insight</code> when high-confidence signals hit). Defers A, <code>bridge</code>, insight, and hashtags to Stage 1.5.</td>
+</tr>
+<tr>
+  <td><b>5-Gate + A+</b><br>Hard Verification &amp; Safe Grafting<br><span class="tag math">1+1 &gt; 2</span></td>
+  <td>Five hard gates: ① Schema &amp; completeness, ② Verse coordinate allowlist, ③ Original word &amp; Strong's allowlist, ④ Zero preaching / sectarian verdicts, ⑤ Seamless segment coverage—plus <code>OC1.2–1.6</code> deterministic anti-error checks. Passing drafts undergo <b>Append-Only A+ Grafting</b>: keeps the winner's Pure O+I base intact and tests runner-up complementary findings one by one, rolling back immediately on any regression.</td>
+</tr>
+<tr>
+  <td><b>Stage 1.3a</b><br>Divine Character &amp; Father-Heart Audit<br><span class="tag ai">5-Bucket Duet</span><span class="tag math">Consensus Light A+</span></td>
+  <td>PrimaryHost (Gemma <code>think=True</code>) ∥ WorkerHost (Qwen) run an independent <b>5-bucket neutral audit</b>: <code>explicit_love_mercy</code>, <code>protective_covenant</code> | <code>holy_judgment</code>, <code>sovereign_wisdom</code>, <code>human_or_silent</code>. Matching buckets pass via <b>Consensus Light A+ (0 GPU)</b> merging verse unions and non-overlapping <code>peer_note</code>; disagreements go to blind adjudication with zero cross-bucket mixing. Buckets 3–5 or ungrounded claims force Python to clear <code>love_signal</code>.</td>
+</tr>
+<tr>
+  <td><b>Stage 1.3b</b><br>Human Emotion &amp; Struggle Audit<br><span class="tag ai">5-Bucket Duet</span><span class="tag math">Consensus Light A+</span></td>
+  <td>Isomorphic dual-node <b>5-bucket neutral audit</b>: <code>vulnerability_pain</code>, <code>conflict_defense</code>, <code>rupture_longing</code>, <code>trust_or_worship</code> | <code>non_emotional</code>. Focuses strictly on explicit speech, actions, and textual silences; tabernacle dimensions, genealogies, and legal statutes are locked to bucket 5 with <code>human_signal</code> cleared—forbidding invented psychological projection.</td>
+</tr>
+<tr>
+  <td><b>Stage 1.5</b><br>Unified A + Insight + Hashtags + Light A+<br><span class="tag ai">Blind Eval</span><span class="tag math">1+1 &gt; 2</span></td>
+  <td>Combines Stage 1.3a × 1.3b signals with the A+ base to generate 2–3 <code>applications</code> (with two-step <code>bridge</code> from ancient situation → cross-era principle) + 1 high-order <code>insight</code> + 2–5 standard <code>hashtags</code> (controlled vocabulary powering <a href="/hashtags/">Hybrid RRF Situation Search</a>), enforcing zero preachiness and anti-cliché checks before randomized blind selection. <b>Light A+</b> selectively appends up to 1 complementary application (cap 4) and 1 standard hashtag (cap 5) under full 5-gate + <code>OC1.6</code> verification.</td>
+</tr>
+<tr>
+  <td><b>Stage 2</b><br>Plain-Think Localization &amp; Publishing<br><span class="tag math">EN ⇄ Multi-Lang</span></td>
+  <td>JSON-free fluent localization (<code>bibleome.com</code> → <code>zh.bibleome.com</code> and future languages): Python locks all JSON structure and coordinates → fluent translation aligned to local public-domain Bibles → code-switch rescue + zero-untranslated gate + Traditional Chinese purity guard; published across <a href="/timeline/">/timeline/</a>, <a href="/tree/">/tree/</a>, <a href="/map/">/map/</a>, <a href="/book/">/book/</a>, <a href="/character/">/character/</a>, and <a href="/tacit/">/tacit/</a>.</td>
+</tr>
+</table>
+
+<div class="honest"><b>Why build a physical two-step firewall instead of simply prompting AI "don't spoil O with historical background"?</b> Empirical testing proved that whenever dates and cross-references sit inside the same prompt, language models unconsciously leak "970 BC" or "foreshadows the NT" into Observation. Physically splitting Stage 1a and Stage 1b in code is the only reliable way to enforce "observe the text first, then interpret in historical context".</div>
+
+<h2 id="ai">"What AI Says" Integrity Safeguards <span class="tag ai">LLM Generated</span></h2>
+<p>🤖 "What AI says" is our deepest LLM workflow, generating observations, candidate theses, multi-tradition tensions, open reflection prompts, passage segments, echo notes, and an original-word glossary. Precisely because it uses an LLM, it faces our strictest programmatic verification—<b>failing any single check rejects the entire output for retry</b>:</p>
+<table>
+<tr><th>Check</th><th>How It Works</th></tr>
+<tr><td>Citation Allowlist</td><td>AI may cite only verses retrieved by the system; every reference is checked against the database and rejected on any mismatch</td></tr>
+<tr><td>Original-Word Verification</td><td>Every original form, transliteration, and Strong's number cited must exist in the current passage's word table—guessing from memory counts as fabrication</td></tr>
+<tr><td>Multi-Tradition Parity</td><td>Exegetical cruxes must list competing traditions by name—no single viewpoint may masquerade as settled consensus</td></tr>
+<tr><td>Zero Imperative Preaching</td><td>Layer A forbids commanding readers how to live their lives</td></tr>
+<tr><td>Structured Glossary</td><td>Every original word includes a verified lexical gloss rather than vague paraphrasing</td></tr>
+<tr><td>⚑ Crowd Takedown</td><td>Anyone can flag problematic AI output; one vote per reader, automatic takedown at 3 reports</td></tr>
+<tr><td>Versioning</td><td>Upgraded prompts can regenerate passages safely while retaining prior versions as fallback with a public version changelog</td></tr>
+</table>
+<p><b>Caching Model</b>: On-demand generation + permanent caching—once generated and verified, every reader worldwide accesses it instantly for free. All AI text is permanently marked 🤖 and never mixed silently with human scholarship.</p>
+<div class="limits"><b>Limit</b>: Mechanical gates catch fabricated verses and fake Strong's IDs—they cannot guarantee infallible exegesis. Treat AI output as a well-prepared study partner, never as spiritual authority, and always verify citations against Scripture itself.</div>
+
+<h2 id="answer-engine">Bibleome Answer Engine (Bottom-Up × Closed-Book × Zero-Hallucination Guards) <span class="tag math">Compute-First</span><span class="tag ai">Closed-Book Grok</span><span class="tag zero">0% GPU</span></h2>
+<p>Conventional Bible AI / RAG tools retrieve a handful of snippets and let an LLM recite pre-trained dogma backed by cherry-picked verses. The <a href="/answer/"><b>Bibleome Answer Engine (/answer/)</b></a> reverses that order: <b>pure code first computes unbiased whole-Bible statistics across all 31,102 verses, retrieves six Dataome layers, runs unsupervised clustering, and locks an immutable short-code Evidence Dossier—only then does Grok synthesize a strictly closed-book answer audited by deterministic gates <code>QA_G1–QA_G5</code></b>.</p>
+
+<figure class="arch-fig">
+  <a href="/method/answer-engine-flowchart-en.png" target="_blank" rel="noopener">
+    <img src="/method/answer-engine-flowchart-en.png" alt="Bibleome Answer Engine Flowchart: Stage 0 normalization and semantic cache, Stage 1 4-type query router and DB allowlist, Stage 2 unbiased 31,102-verse math and 6-layer Dataome retrieval, Stage 3 unsupervised clustering and locked short-code Evidence Dossier, Stage 4 Grok closed-book thesis-first synthesis, and Stage 5 QA_G1-QA_G5 zero-hallucination verification and cache flywheel" loading="lazy">
+  </a>
+  <figcaption>Click the diagram to open full resolution in a new tab (2560×2950 Retina PNG) · <a href="/answer/">Try the Bibleome Answer Engine (/answer/) →</a></figcaption>
+</figure>
+
+<h3>When Code? When LLM? (Six-Stage Split)</h3>
+<p>Core rule: <b>Everything involving looking up, counting, computing, clustering, linking, verifying, and blocking hallucination runs 100% in code (0% GPU, ≤1s, reproducible). LLMs are restricted to interpreting fuzzy natural language, synthesizing locked evidence into a direct thesis, and blind-auditing soft clichés under a strict schema.</b></p>
+<table>
+<tr><th style="width:24%">Stage &amp; Executor</th><th>Method &amp; Hard Specifications</th></tr>
+<tr>
+  <td><b>Stage 0</b><br>Normalize &amp; Semantic Cache<br><span class="tag math">100% Code</span></td>
+  <td>Cleans and normalizes Traditional/Simplified Chinese and English input, checking exact SHA and semantic vector cache (<code>bge-m3</code> cosine ≥ 0.94) against verified <code>qa_answers</code>. Verified popular or equivalent questions return instantly with <b>0 LLM</b>.</td>
+</tr>
+<tr>
+  <td><b>Stage 1</b><br>4-Type Router &amp; Seed Resolver<br><span class="tag math">Code-First</span></td>
+  <td>Classifies queries into <b>① Concept / Definition</b> ("What is wisdom?"), <b>② Tension / Contradiction</b> ("Faith vs. works?"), <b>③ Situational / Ethics</b> ("Unfairness at work?"), or <b>④ Passage &amp; History</b> ("Romans 8"); extracts Strong's families, passage coordinates, canonical motifs, and Layer-2 hashtags with every ID verified against MySQL (<b>0% fake IDs</b>).</td>
+</tr>
+<tr>
+  <td><b>Stage 2</b><br>Whole-Bible Math × 6-Layer Retrieval<br><span class="tag math">100% Code</span><span class="tag zero">0% GPU</span></td>
+  <td>Retrieves six evidence layers in parallel (~0.5s): ① 31,102-verse unbiased genre census, original-language <b>PMI co-occurrences</b> <code>[P#]</code> &amp; 5,565 <b>LXX OT↔NT bridges</b> <code>[L#]</code>; ② 182 <b>Canonical Meaning Network motifs</b> <code>[M#]</code> (92.6% passage coverage); ③ 41 blind-audited <b>opposite pairs</b> <code>[O#]</code>, 14,916 multi-tradition tensions <code>[T#]</code> &amp; 49 cross-lexical echoes <code>[X#]</code>; ④ pure-CPU <code>bge-m3</code> dual-track semantic hits over <b>OIA passages + real Scripture</b> <code>[V#]</code>; ⑤ 124 <b>archaeology &amp; historical realia</b> entries <code>[R#]</code>; ⑥ 140 peer-reviewed <b>modern 7-discipline DOI</b> units <code>[D#]</code>.</td>
+</tr>
+<tr>
+  <td><b>Stage 3</b><br>Emergent Clustering &amp; Locked Dossier<br><span class="tag math">100% Code</span><span class="tag zero">Fast Mode</span></td>
+  <td>Runs <b>Silhouette auto-k K-Means clustering</b> <code>[C#]</code> on matched OIA vectors (extracting TF-IDF keywords &amp; mathematical Medoids; degrades gracefully under 12 passages); compares whole-Bible genre shares against current OIA sample shares to auto-build <code>coverage_disclosure</code>; seals an immutable <code>SHA-256</code> <b>Evidence Dossier v1.0</b> with strict allowlists. The UI renders the free 6-layer <b>Evidence Dashboard</b> in 1–2s (<code>GET /api/answer/evidence</code>).</td>
+</tr>
+<tr>
+  <td><b>Stage 4</b><br>Closed-Book Synthesis<br><span class="tag ai">Closed-Book Grok</span><span class="tag zero">0% GPU</span></td>
+  <td>Async background worker (<code>grok-4.7-build-fast</code>) reads <i>only</i> the locked <code>Evidence Dossier</code> and produces four structured sections: <b>Thesis-First Direct Answer</b> → <b>Bottom-Up Emergent Dimensions</b> → <b>Tensions &amp; Four-Tradition Spectrum</b> → <b>Historical Realia &amp; Modern DOI Dialogue</b>. Every core claim cites inline short codes clickable in the browser to highlight the exact source card.</td>
+</tr>
+<tr>
+  <td><b>Stage 5</b><br><code>QA_G1–QA_G5</code> Hard Guards<br><span class="tag math">100% Mandatory</span></td>
+  <td><b>QA_G1</b> 100% allowlist verification for verses, Strong's IDs, and DOIs; <b>QA_G2</b> all short codes valid with ≥90% core binding; <b>QA_G3</b> neutral 4-tradition stance &amp; mandatory citation of dossier tensions; <b>QA_G4</b> zh-HK OpenCC+HK variant guard / strict 0-CJK on English; <b>QA_G5</b> programmatic attachment of coverage &amp; sample-bias disclosure. Any gate failure triggers targeted 1× repair with the exact error list; public wiki entries also pass an independent anti-cliché blind critic.</td>
+</tr>
+</table>
+
+<div class="honest"><b>Benchmark Performance &amp; Honest Scope</b>: Across a 20-question cross-type benchmark, the engine achieved <b>20/20 (100%) zero-hallucination pass on QA_G1–QA_G5</b>, <b>1.00</b> short-code binding rate, <b>514ms</b> median pure-code dossier latency, and a <b>4/4 sweep</b> against bare Grok in blind evaluation. Because our deep OIA corpus continues expanding daily (1,660+ / 5,883 passages live), every answer programmatically attaches a live coverage and genre-bias card so partial OIA samples are never presented as finished whole-Bible coverage.</div>
+
+<h2 id="xref">Connected Cross-Reference Guide <span class="tag math">Pure Math</span><span class="tag zero">0 LLM Ranking</span></h2>
+<p>Related cross-references under each passage are ranked by a composite score combining TSK scholarly backing, semantic similarity, and shared original roots. Each link displays an explicit "evidence line" explaining <i>why</i> the two passages connect (which rare original word or theme they share). Ranking and evidence use zero LLM; optional prose explanations are on-demand, verified, and marked 🤖.</p>
+
+<h2 id="grounding">Grounding Constitution</h2>
+<div class="card">
+<p>Three cross-cutting iron rules—without them, nothing above deserves trust:</p>
+<ul>
+<li><b>Retrieved-Only</b> — AI may cite only verified text retrieved by code, never memorized Scripture (misquoting from memory counts as fabrication)</li>
+<li><b>Per-Citation Verification</b> — Every verse reference in an output is programmatically verified against the database for existence and textual match; any failure rejects the entire output</li>
+<li><b>Honest Abstention</b> — When retrieval yields no qualified match, the system answers "not found"; better no answer than a fabricated answer</li>
+</ul>
+</div>
+
+<h2 id="boundaries">Spiritual &amp; Academic Boundaries</h2>
+<h3>Spiritual Boundaries</h3>
+<ul>
+<li>Bibleome is a <b>study assistant, not a spiritual authority</b>—software never replaces prayer, the Holy Spirit, or your church community</li>
+<li>On sensitive theological questions, competing traditions are presented side by side alongside a reminder to consult your pastor and faith community</li>
+<li>AI output can still err—always check references against your own Bible</li>
+</ul>
+<h3>Academic Boundaries</h3>
+<ul>
+<li>❌ <b>Strictly rejects</b> gematria, Bible Code (equidistant letter sequences), and letter numerology—demonstrated by scholarship to be pattern-hunting illusions</li>
+<li>✅ Computes <b>semantic mathematics</b> (meaning-bearing embeddings and lexical alignment), never surface-letter number games; every claim traces back to real text</li>
+<li>Built-in anti-self-deception guards: permutation testing (chiasms), Masoretic ground truth (segmentation), known-crux QA gates (translation divergence), and calibrated abstention (semantic search)</li>
+</ul>
+
+<h2 id="sources">Data Sources &amp; Licensing</h2>
+<table>
+<tr><th>Category</th><th>Source</th><th>License</th></tr>
+<tr><td>English Bibles</td><td>KJV, World English Bible (WEB), ASV, YLT, Darby, BBE, Webster</td><td>Public Domain</td></tr>
+<tr><td>Chinese Bibles</td><td>Chinese Union Version (1919), Classical Wenli CUV (1919)</td><td>Public Domain</td></tr>
+<tr><td>Hebrew OT</td><td>Westminster Leningrad Codex (WLC)</td><td>Open Academic Resource</td></tr>
+<tr><td>Greek NT</td><td>SBLGNT / OpenGNT</td><td>Open License</td></tr>
+<tr><td>Septuagint</td><td>LXX (public-domain digital text)</td><td>Public Domain</td></tr>
+<tr><td>Original Lexicon</td><td>Strong's Concordance</td><td>Public Domain</td></tr>
+<tr><td>Cross-References</td><td>Treasury of Scripture Knowledge (TSK)</td><td>Public Domain</td></tr>
+<tr><td>Paragraph Markers</td><td>Masoretic פ/ס markers (BHS tradition), WEB paragraph breaks</td><td>Open Academic Resource</td></tr>
+</table>
+<p class="sub">We intentionally build our bedrock exclusively on public-domain and open-licensed resources so everything produced can be openly shared back. Copyrighted modern translations (ESV, NIV, etc.) are not hosted in full.</p>
+
+<h2 id="limits">Known Limits (Honest List)</h2>
+<ul>
+<li><b>Auto-segmentation ≠ literary structure</b> — A 4.7% Masoretic crossing rate is not 0%; individual passages can still diverge from literary boundaries</li>
+<li><b>Embeddings carry bias</b> — Cross-lingual vector spaces are imperfect; loss and divergence scores are pointers, not final verdicts</li>
+<li><b>Candidate echoes contain false positives</b> — Hollow lamps are algorithmic hypotheses; a 62.3% confirmation rate implies both missed echoes and false detections</li>
+<li><b>LLMs can still misinterpret Scripture</b> — Mechanical verification guarantees zero fabricated verses, not infallible exegesis</li>
+<li><b>Abstention can over-refuse</b> — Semantic search thresholds err on the strict side and occasionally reject valid queries</li>
+<li><b>Human spot audits are ongoing</b> — Systematic human review of AI-generated outputs remains continuous</li>
+</ul>
+<p>This list evolves alongside development. Our rule: <b>when we find a flaw, we document it openly rather than hiding it</b>.</p>
+
+<section id="kg-attribution" style="margin-top:28px;padding:18px;border:1px solid var(--line, #2a3345);border-radius:12px">
+  <h2>Biblical Fact Knowledge Graph — Open Licensing &amp; Attribution (CC BY 4.0)</h2>
+  <p>Bibleome's people, places, kinship edges, cross-testament Strong's links, and ancient geocoding graphs are built strictly on authoritative open datasets licensed under <b>Creative Commons Attribution 4.0 International (CC BY 4.0)</b> (zero ShareAlike restriction):</p>
+  <ul>
+    <li><b>STEPBible TIPNR</b> (<i>Translators Individualised Proper Names with all References</i>): Created by <a href="https://www.stepbible.org" target="_blank" rel="noopener">STEPBible.org</a> based on work at Tyndale House, Cambridge (<a href="https://github.com/STEPBible/STEPBible-Data" target="_blank" rel="noopener">GitHub</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Organized by Bibleome into relational MySQL graphs aligned to both English and CUV Chinese names.</li>
+    <li><b>OpenBible.info Bible Geocoding Data</b>: Ancient biblical place identifications and GPS coordinates provided by <a href="https://www.openbible.info/geo/" target="_blank" rel="noopener">OpenBible.info</a> (<a href="https://github.com/openbibleinfo/Bible-Geocoding-Data" target="_blank" rel="noopener">GitHub</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>).</li>
+  </ul>
+</section>
+
+<hr>
+<p class="sub">Bibleome — Helping every believer see what the naked eye misses in Scripture.<br>
+Methodology last updated: 2026-12-15. Corrections or questions are always welcome via the in-app ⚑ Report button or by email.</p>
+
+<div class="fab">
+  <button id="themeBtn" type="button" aria-label="Toggle dark/light theme"></button>
+  <a href="#toc">↑ Contents</a>
+</div>
+
+<script>
+(function(){
+  var btn = document.getElementById('themeBtn');
+  var LABEL = {auto:'🌗 Auto', dark:'🌙 Dark', light:'☀️ Light'};
+  function isLight(t){
+    return t === 'light' || (t === 'auto' && matchMedia('(prefers-color-scheme: light)').matches);
+  }
+  function apply(t){
+    document.documentElement.classList.toggle('light', isLight(t));
+    btn.textContent = LABEL[t];
+  }
+  var cur = localStorage.getItem('bib_theme') || 'auto';
+  apply(cur);
+  btn.onclick = function(){
+    cur = cur === 'auto' ? 'dark' : (cur === 'dark' ? 'light' : 'auto');
+    localStorage.setItem('bib_theme', cur);
+    apply(cur);
+  };
+})();
+</script>
+</div>
+<script src="/app/auth-sync.js?v=20261208d"></script>
+<script src="/app/app-shell.js?v=20261215d"></script>
+</body></html>

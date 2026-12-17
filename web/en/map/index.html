@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5">
+<title>Interactive Biblical Map — Bibleome (1,148 Ancient Sites · CC BY 4.0)</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/map/vendor/leaflet.css">
+<link rel="stylesheet" href="/map/vendor/MarkerCluster.css">
+<link rel="stylesheet" href="/map/vendor/MarkerCluster.Default.css">
+<style>
+:root{
+  --bg:#f7f5f0; --card:#ffffff; --tx:#1d2433; --mut:#5c667a; --bd:#e2ded4;
+  --pri:#1f5fa8; --pri-bg:#eaf2fc; --gold:#b87814; --gold-bg:#fdf4e3;
+  --ok:#1b7a4a; --ok-bg:#e8f6ee; --shadow:0 2px 10px rgba(20,30,50,.08);
+}
+@media (prefers-color-scheme:dark){
+  :root:not(.light){
+    --bg:#0f141e; --card:#171f2e; --tx:#e8edf5; --mut:#9aa7bd; --bd:#29354a;
+    --pri:#6aa6ff; --pri-bg:#1a2b45; --gold:#f0b94f; --gold-bg:#332814;
+    --ok:#4cd38c; --ok-bg:#143024;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang HK",sans-serif;background:var(--bg);color:var(--tx)}
+body{display:flex;flex-direction:column;min-height:100vh}
+.topbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--bd);z-index:1000}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--tx);font-weight:800;font-size:17px}
+.brand img{height:28px;width:28px;border-radius:6px}
+.brand small{font-weight:600;color:var(--pri);font-size:13px;background:var(--pri-bg);padding:2px 8px;border-radius:999px}
+.navlinks{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}
+.navlinks a{text-decoration:none;color:var(--tx);padding:5px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);font-weight:600}
+.navlinks a:hover{border-color:var(--pri);color:var(--pri)}
+
+.controls{padding:10px 16px;background:var(--card);border-bottom:1px solid var(--bd);display:flex;flex-direction:column;gap:8px;z-index:900}
+.ctrl-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{padding:6px 12px;border-radius:999px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:13px;font-weight:600;cursor:pointer}
+.pill.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.pill.gold.on{background:var(--gold);color:#fff;border-color:var(--gold)}
+.ctrl-select,.ctrl-input{padding:6px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:13px}
+.ctrl-select{min-width:170px}
+.ctrl-input{flex:1;min-width:180px;max-width:340px}
+.stat-badge{margin-left:auto;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--ok-bg);color:var(--ok)}
+
+.map-shell{position:relative;flex:1;min-height:62vh;display:flex;flex-direction:column}
+#map{flex:1;width:100%;min-height:62vh;background:#c9dceb}
+
+/* Custom ancient place markers */
+.bm-dot{border-radius:50%;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.45)}
+.bm-hub{background:#b87814;width:14px;height:14px}
+.bm-mid{background:#1f5fa8;width:11px;height:11px}
+.bm-sm{background:#4f799e;width:9px;height:9px}
+.bm-step{background:#b84514;color:#fff;font-size:11px;font-weight:800;width:22px;height:22px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.45)}
+
+/* Permanent non-overlapping ancient atlas labels + guaranteed crisp layer-control SVG icon */
+.bm-wrap{display:inline-flex;align-items:center;gap:4px;transform:translate(-5px,-50%);white-space:nowrap;cursor:pointer}
+.bm-wrap.step{transform:translate(-11px,-50%)}
+.bm-tag{font-size:11.5px;font-weight:700;color:#1d2433;background:rgba(255,252,245,.86);border:1px solid rgba(130,105,65,.35);padding:1px 5px;border-radius:4px;line-height:1.25;box-shadow:0 1px 3px rgba(0,0,0,.18);pointer-events:auto}
+.bm-tag.hub{font-size:12px;color:#5c3706;background:rgba(255,248,232,.95);border-color:rgba(184,120,20,.55)}
+.bm-tag.hide{display:none}
+.leaflet-control-layers-toggle{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d2433' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolygon points='12 2 2 7 12 12 22 7 12 2'/%3E%3Cpolyline points='2 12 12 17 22 12'/%3E%3Cpolyline points='2 17 12 22 22 17'/%3E%3C/svg%3E") !important;background-size:20px 20px !important;background-position:center !important;background-repeat:no-repeat !important}
+
+.bm-lbl{background:rgba(255,252,244,.92);color:#1d2433;border:1px solid rgba(140,110,60,.45);padding:1px 5px;border-radius:4px;font-size:11.5px;font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.18);white-space:nowrap}
+
+.trail-bar{display:none;padding:8px 14px;background:var(--gold-bg);border-top:1px solid var(--bd);overflow-x:auto;white-space:nowrap;font-size:12.5px}
+.trail-bar.show{display:block}
+.trail-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;margin-right:6px;border-radius:999px;background:var(--card);border:1px solid var(--bd);color:var(--tx);cursor:pointer;font-weight:600}
+.trail-chip:hover{border-color:var(--gold)}
+.trail-num{background:#b84514;color:#fff;border-radius:50%;width:17px;height:17px;display:inline-flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:800}
+
+.footer{padding:8px 16px;font-size:12px;color:var(--mut);background:var(--card);border-top:1px solid var(--bd);line-height:1.5}
+.footer a{color:var(--pri);text-decoration:none}
+
+.leaflet-popup-content{margin:11px 13px;line-height:1.45;font-size:13px;color:#1d2433}
+.pop-hd{font-size:15.5px;font-weight:800;margin:0 0 3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pop-tag{font-size:11px;font-weight:700;padding:1px 6px;border-radius:999px;background:#eaf2fc;color:#1f5fa8}
+.pop-meta{font-size:12px;color:#526075;margin:3px 0}
+.pop-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;padding-top:6px;border-top:1px solid #ece8df}
+.pop-links a{text-decoration:none;font-size:12px;font-weight:700;padding:4px 9px;border-radius:7px;background:#eaf2fc;color:#1f5fa8}
+.pop-links a.sec{background:#fdf4e3;color:#99610b}
+
+@media (max-width:640px){
+  .topbar{padding:8px 12px}
+  .controls{padding:8px 12px}
+  .stat-badge{margin-left:0}
+  .ctrl-select{flex:1;min-width:140px}
+}
+</style>
+<link rel="stylesheet" href="/app/app-shell.css?v=20261214u9">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/">
+    <img src="/favicon.svg" alt="Bibleome">
+    <span>Bibleome</span>
+    <small>Biblical Map</small>
+  </a>
+  <nav class="navlinks">
+    <a href="/">← Bible Study (OIA)</a>
+    <a href="/tree/">🌳 Family Tree</a>
+    <a href="/timeline/">⏳ Timeline</a>
+    <a href="/theology/">🧩 Theology & KG</a>
+    <a href="https://zh.bibleome.com/map/">繁體中文</a>
+  </nav>
+</header>
+
+<section class="controls">
+  <div class="ctrl-row">
+    <button class="pill on" data-scope="ALL">All Bible</button>
+    <button class="pill" data-scope="OT">Old Testament</button>
+    <button class="pill" data-scope="NT">New Testament</button>
+    <select id="bookSel" class="ctrl-select"><option value="">All 66 Books</option></select>
+    <input id="qInput" class="ctrl-input" type="search" placeholder="Search ancient place (e.g. Jerusalem, Bethlehem, Sinai)">
+    <span id="statBadge" class="stat-badge">Loading 1,148 biblical sites...</span>
+  </div>
+  <div class="ctrl-row" style="font-size:12.5px">
+    <span style="color:var(--mut);font-weight:700">🧭 Person Sites:</span>
+    <span id="presetRow" style="display:inline-flex;gap:6px;flex-wrap:wrap"></span>
+    <span id="scopeToggle" style="display:none;gap:4px;align-items:center"><button class="pill on" data-pscope="lifetime" style="padding:4px 9px;font-size:12px">Lifetime Books</button><button class="pill" data-pscope="all" style="padding:4px 9px;font-size:12px">All 66 Books (incl. later refs)</button></span>
+    <button id="clearTrailBtn" class="pill" style="display:none;padding:4px 9px;font-size:12px">✕ Clear</button>
+  </div>
+</section>
+
+<main class="map-shell">
+  <div id="map"></div>
+  <div id="trailBar" class="trail-bar"></div>
+</main>
+
+<footer class="footer"><b>📜 Open Data Attribution (Pure CC BY 4.0)</b>: Biblical place names &amp; verse references adapted from <a href="https://www.stepbible.org" target="_blank" rel="noopener">STEPBible.org TIPNR</a> (Tyndale House, Cambridge, CC BY 4.0); ancient GPS coordinates from <a href="https://www.openbible.info/geo/" target="_blank" rel="noopener">OpenBible.info</a> (CC BY 4.0); map engine: <a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>.</footer>
+
+<script src="/map/vendor/leaflet.js"></script>
+<script src="/map/vendor/leaflet.markercluster.js"></script>
+<script>
+const CFG = {"html_lang": "en", "api_lang": "en", "title": "Interactive Biblical Map — Bibleome (1,148 Ancient Sites · CC BY 4.0)", "brand_sub": "Biblical Map", "back_study": "← Bible Study (OIA)", "to_theology": "🧩 Theology & KG", "other_href": "https://zh.bibleome.com/map/", "other_label": "繁體中文", "all_lbl": "All Bible", "ot_lbl": "Old Testament", "nt_lbl": "New Testament", "book_all": "All 66 Books", "search_ph": "Search ancient place (e.g. Jerusalem, Bethlehem, Sinai)", "trail_lbl": "Person Trails:", "clear_trail": "✕ Clear", "loading": "Loading 1,148 biblical sites...", "layer_phys": "🏔️ Ancient Physical Terrain (No Modern Labels)", "layer_relief": "🗺️ Shaded Relief (No Labels)", "layer_sat": "🛰️ Satellite Terrain (No Borders)", "layer_mod": "🌐 Modern Reference Map", "trail_title": "Associated Sites (scripture co-occurrence, ordered by first mention)", "pop_mentions": "Mentions", "pop_verses": "verses", "pop_ot": "OT", "pop_nt": "NT", "pop_first": "Scripture Ref", "pop_kg": "🕸️ Open Entity KG Profile →", "pop_study": "📖 Study Passage", "places_unit": "places", "trail_unit": "associated sites", "presets": [["Abraham", "Abraham"], ["Moses", "Moses"], ["David", "David"], ["Elijah", "Elijah"], ["Jesus", "Jesus"], ["Paul", "Paul"]], "attr_html": "<b>📜 Open Data Attribution (Pure CC BY 4.0)</b>: Biblical place names &amp; verse references adapted from <a href=\"https://www.stepbible.org\" target=\"_blank\" rel=\"noopener\">STEPBible.org TIPNR</a> (Tyndale House, Cambridge, CC BY 4.0); ancient GPS coordinates from <a href=\"https://www.openbible.info/geo/\" target=\"_blank\" rel=\"noopener\">OpenBible.info</a> (CC BY 4.0); map engine: <a href=\"https://leafletjs.com\" target=\"_blank\" rel=\"noopener\">Leaflet</a>."};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+// Apply synced Bibleome theme class
+(function(){
+  const t = localStorage.getItem('bib_theme') || 'auto';
+  if(t === 'light') document.documentElement.classList.add('light');
+})();
+
+// 1. Initialize Leaflet Map centered on Jerusalem & Fertile Crescent
+const map = L.map('map', {
+  center: [31.78, 35.23],
+  zoom: 7,
+  minZoom: 3,
+  maxZoom: 15,
+  preferCanvas: true
+});
+
+// Pure natural terrain layers (ZERO modern country borders, ZERO modern road/city labels!)
+const esriPhysical = L.tileLayer(
+  'https://server.arcgisonline.com/ArcGIS/rest/services/World_Physical_Map/MapServer/tile/{z}/{y}/{x}',
+  { maxNativeZoom: 8, maxZoom: 15, attribution: 'Tiles &copy; Esri &mdash; US National Park Service' }
+);
+const esriRelief = L.tileLayer(
+  'https://server.arcgisonline.com/ArcGIS/rest/services/World_Shaded_Relief/MapServer/tile/{z}/{y}/{x}',
+  { maxNativeZoom: 13, maxZoom: 15, attribution: 'Tiles &copy; Esri' }
+);
+const esriSatellite = L.tileLayer(
+  'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+  { maxNativeZoom: 16, maxZoom: 16, attribution: 'Tiles &copy; Esri' }
+);
+const cartoModern = L.tileLayer(
+  'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+  { subdomains: 'abcd', maxZoom: 18, attribution: '&copy; OpenStreetMap &copy; CARTO' }
+);
+
+// Default: ESRI Shaded Relief (crisp mountains/valleys/seas up to z13, ZERO modern borders or labels!)
+esriRelief.addTo(map);
+const baseLayers = {};
+baseLayers[CFG.layer_relief] = esriRelief;
+baseLayers[CFG.layer_phys] = esriPhysical;
+baseLayers[CFG.layer_sat] = esriSatellite;
+baseLayers[CFG.layer_mod] = cartoModern;
+L.control.layers(baseLayers, null, { position: 'topright' }).addTo(map);
+
+const clusterLayer = L.markerClusterGroup({
+  maxClusterRadius: 42,
+  spiderfyOnMaxZoom: true,
+  showCoverageOnHover: false,
+  disableClusteringAtZoom: 11
+});
+map.addLayer(clusterLayer);
+
+const trailGroup = L.layerGroup().addTo(map);
+let markerById = new Map();
+let state = { testament: '', book: '', person: '', person_scope: 'lifetime', q: '', focusPlace: '' };
+let booksLoaded = false;
+
+// Render Person Trail preset chips
+const presetRow = document.getElementById('presetRow');
+CFG.presets.forEach(([key, label]) => {
+  const b = document.createElement('button');
+  b.className = 'pill gold';
+  b.style.padding = '4px 10px';
+  b.style.fontSize = '12px';
+  b.dataset.person = key;
+  b.textContent = label;
+  b.onclick = () => {
+    state.person = (state.person === key) ? '' : key;
+    state.book = '';
+    state.testament = '';
+    syncControls();
+    loadMap();
+  };
+  presetRow.appendChild(b);
+});
+
+document.querySelectorAll('#scopeToggle button[data-pscope]').forEach(btn => {
+  btn.onclick = () => {
+    state.person_scope = btn.dataset.pscope;
+    syncControls();
+    loadMap();
+  };
+});
+
+document.getElementById('clearTrailBtn').onclick = () => {
+  state.person = '';
+  syncControls();
+  loadMap();
+};
+
+document.querySelectorAll('.pill[data-scope]').forEach(btn => {
+  btn.onclick = () => {
+    const sc = btn.dataset.scope;
+    state.testament = (sc === 'ALL') ? '' : sc;
+    state.book = '';
+    state.person = '';
+    syncControls();
+    loadMap();
+  };
+});
+
+document.getElementById('bookSel').onchange = e => {
+  state.book = e.target.value;
+  state.testament = '';
+  state.person = '';
+  syncControls();
+  loadMap();
+};
+
+let qTimer = null;
+document.getElementById('qInput').oninput = e => {
+  clearTimeout(qTimer);
+  qTimer = setTimeout(() => {
+    state.q = e.target.value.trim();
+    loadMap();
+  }, 260);
+};
+
+function syncControls(){
+  document.querySelectorAll('.pill[data-scope]').forEach(b => {
+    const sc = b.dataset.scope;
+    const active = !state.person && !state.book && ((sc === 'ALL' && !state.testament) || sc === state.testament);
+    b.classList.toggle('on', active);
+  });
+  document.querySelectorAll('#presetRow .pill').forEach(b => {
+    b.classList.toggle('on', state.person && state.person.toLowerCase() === b.dataset.person.toLowerCase());
+  });
+  document.getElementById('bookSel').value = state.book || '';
+  document.getElementById('clearTrailBtn').style.display = state.person ? 'inline-block' : 'none';
+  const stg = document.getElementById('scopeToggle');
+  if(stg){
+    stg.style.display = state.person ? 'inline-flex' : 'none';
+    stg.querySelectorAll('button[data-pscope]').forEach(b => b.classList.toggle('on', b.dataset.pscope === state.person_scope));
+  }
+}
+
+
+map.on('popupopen', async (ev) => {
+  const root = ev.popup && ev.popup.getElement && ev.popup.getElement();
+  const box = root && root.querySelector('.pop-mesh');
+  if(!box || box.dataset.loaded) return;
+  box.dataset.loaded = '1';
+  const nid = box.dataset.node;
+  if(!nid) return;
+  try{
+    const r = await fetch(`/api/mesh/place/${encodeURIComponent(nid)}?lang=${encodeURIComponent(CFG.api_lang)}&limit=6`);
+    if(!r.ok) return;
+    const d = await r.json();
+    const list = d.events || [];
+    if(!list.length) return;
+    const rows = list.map(m => {
+      const acts = (m.actors||[]).slice(0,3).map(a => `<a style="color:#1f5fa8;text-decoration:none" href="/tree/?root=${encodeURIComponent(a.node_id)}">👤${esc(a.name)}</a>`).join(' ');
+      return `<div style="padding:4px 0;border-top:1px dashed #d5d0c4;font-size:12px">
+        <a style="font-weight:700;color:#1f5fa8;text-decoration:none" href="/#/group/${encodeURIComponent(m.osis)}/${m.chapter}">📖 ${esc(m.ref_label)} · ${esc(m.title)}</a>
+        ${m.timeline_event_id ? ` <a style="color:#b87814;text-decoration:none;font-size:11px" href="/timeline/?event=${encodeURIComponent(m.timeline_event_id)}">⏳${esc(m.year_label)}</a>` : ''}
+        ${acts ? `<div style="margin-top:2px;font-size:11px">${acts}</div>` : ''}
+      </div>`;
+    }).join('');
+    box.innerHTML = `<div style="font-size:12px;font-weight:800;color:#1d2433;margin-bottom:3px">📌 Biblical Events at This Site (4-Way Mesh) (${d.total})</div>` + rows;
+  }catch(_){}
+});
+
+function buildPopup(p, stepNo){
+  const refHtml = p.first_ref
+    ? `<div class="pop-meta"><b>${CFG.pop_first}:</b> <a href="/${p.first_ref.study_hash}">${esc(p.first_ref.ref)}</a></div>`
+    : '';
+  const areaTxt = p.geo_area ? ` · ${esc(p.geo_area)}` : '';
+  const stepBadge = stepNo ? `<span class="pop-tag" style="background:#fdf4e3;color:#99610b">#${stepNo}</span>` : '';
+  const enSub = (CFG.api_lang !== 'en' && p.name_en && p.name_en !== p.name) ? `<span style="font-size:12.5px;font-weight:500;color:#667">${esc(p.name_en)}</span>` : '';
+  return `
+    <div class="pop-hd">${stepBadge}<span>${esc(p.name)}</span> ${enSub} <span class="pop-tag">${esc(p.sub_kind || 'place')}</span></div>
+    ${p.brief ? `<div class="pop-meta">${esc(p.brief)}</div>` : ''}
+    <div class="pop-meta"><b>${CFG.pop_mentions}:</b> ${p.mention_count} ${CFG.pop_verses} (${CFG.pop_ot} ${p.ot_mentions} / ${CFG.pop_nt} ${p.nt_mentions})${areaTxt}</div>
+    <div class="pop-meta" style="font-family:monospace;font-size:11.5px">GPS: ${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}${p.u_strong ? ' · ' + esc(p.u_strong) : ''}</div>
+    ${refHtml}
+    <div class="pop-mesh" data-node="${esc(p.node_id)}" style="margin-top:6px"></div>
+    <div class="pop-links">
+      ${p.first_ref ? `<a href="/${p.first_ref.study_hash}">${CFG.pop_study}</a>` : ''}
+      <a class="sec" href="/theology/?tab=kg&entity=${encodeURIComponent(p.node_id)}">${CFG.pop_kg}</a>
+    </div>`;
+}
+
+function makePlaceIcon(p, stepNo){
+  if(stepNo){
+    return L.divIcon({
+      className: '',
+      html: `<div class="bm-wrap step" data-prio="${10000 - stepNo}"><div class="bm-step">${stepNo}</div><span class="bm-tag hub">${esc(p.name)}</span></div>`,
+      iconSize: [22, 22],
+      iconAnchor: [0, 0]
+    });
+  }
+  const isHub = p.mention_count >= 50;
+  const cls = isHub ? 'bm-hub' : (p.mention_count >= 10 ? 'bm-mid' : 'bm-sm');
+  return L.divIcon({
+    className: '',
+    html: `<div class="bm-wrap" data-prio="${p.mention_count || 0}"><div class="bm-dot ${cls}"></div><span class="bm-tag${isHub ? ' hub' : ''}">${esc(p.name)}</span></div>`,
+    iconSize: [12, 12],
+    iconAnchor: [0, 0]
+  });
+}
+
+// Hide only colliding lower-priority labels so every visible marker displays its name cleanly
+function refreshAtlasLabels(){
+  const tags = Array.from(document.querySelectorAll('#map .bm-wrap'));
+  tags.sort((a, b) => Number(b.dataset.prio || 0) - Number(a.dataset.prio || 0));
+  const placed = [];
+  for(const wrap of tags){
+    const tag = wrap.querySelector('.bm-tag');
+    if(!tag) continue;
+    tag.classList.remove('hide');
+    const r = tag.getBoundingClientRect();
+    if(r.width === 0 || r.height === 0) continue;
+    const pad = 2;
+    let collide = false;
+    for(const o of placed){
+      if(!(r.right + pad < o.left || r.left - pad > o.right || r.bottom + pad < o.top || r.top - pad > o.bottom)){
+        collide = true;
+        break;
+      }
+    }
+    if(collide){
+      tag.classList.add('hide');
+    } else {
+      placed.push(r);
+    }
+  }
+}
+let lblTimer = null;
+function scheduleLabels(){
+  clearTimeout(lblTimer);
+  lblTimer = setTimeout(refreshAtlasLabels, 80);
+}
+map.on('zoomend moveend', scheduleLabels);
+clusterLayer.on('animationend spiderfied unspiderfied', scheduleLabels);
+
+async function loadMap(){
+  const badge = document.getElementById('statBadge');
+  badge.textContent = CFG.loading;
+
+  const qs = new URLSearchParams({ lang: CFG.api_lang });
+  if(state.book) qs.set('book', state.book);
+  if(state.testament) qs.set('testament', state.testament);
+  if(state.person){ qs.set('person', state.person); qs.set('person_scope', state.person_scope || 'lifetime'); }
+  if(state.q) qs.set('q', state.q);
+
+  try{
+    const resp = await fetch('/api/kg/map?' + qs.toString());
+    if(!resp.ok) throw new Error('HTTP ' + resp.status);
+    const data = await resp.json();
+
+    if(!booksLoaded && data.books){
+      const sel = document.getElementById('bookSel');
+      data.books.forEach(b => {
+        if(!b.places_count) return;
+        const opt = document.createElement('option');
+        opt.value = String(b.b);
+        opt.textContent = `${b.name} (${b.places_count})`;
+        sel.appendChild(opt);
+      });
+      booksLoaded = true;
+      if(state.book) sel.value = state.book;
+    }
+
+    clusterLayer.clearLayers();
+    trailGroup.clearLayers();
+    markerById.clear();
+
+    const places = data.places || [];
+    const isTrail = Boolean(data.person);
+    const trailBar = document.getElementById('trailBar');
+
+    if(isTrail){
+      badge.textContent = `${data.person.name}: ${places.length} ${CFG.trail_unit}`;
+      const latlngs = [];
+      const chips = [];
+      places.forEach((p, idx) => {
+        const step = idx + 1;
+        latlngs.push([p.lat, p.lng]);
+        const mk = L.marker([p.lat, p.lng], { icon: makePlaceIcon(p, step) })
+          .bindPopup(buildPopup(p, step), { maxWidth: 300 });
+        mk.addTo(trailGroup);
+        markerById.set(p.node_id, mk);
+        chips.push(`<span class="trail-chip" data-nid="${esc(p.node_id)}"><span class="trail-num">${step}</span>${esc(p.name)}${p.first_ref ? ` <small style="opacity:.7">(${esc(p.first_ref.ref)})</small>` : ''}</span>`);
+      });
+      if(latlngs.length >= 2 && state.person_scope !== 'all'){
+        L.polyline(latlngs, { color: '#b84514', weight: 2.5, opacity: 0.72, dashArray: '6,6' }).addTo(trailGroup);
+      }
+      trailBar.className = 'trail-bar show';
+      trailBar.innerHTML = `<b style="margin-right:8px">🧭 ${esc(data.person.name)} — ${CFG.trail_title}:</b>` + chips.join('');
+      trailBar.querySelectorAll('.trail-chip').forEach(ch => {
+        ch.onclick = () => {
+          const mk = markerById.get(ch.dataset.nid);
+          if(mk){ map.flyTo(mk.getLatLng(), Math.max(map.getZoom(), 9), { duration: 0.6 }); mk.openPopup(); }
+        };
+      });
+      if(latlngs.length){
+        map.fitBounds(L.latLngBounds(latlngs).pad(0.18), { maxZoom: 10 });
+      }
+    } else {
+      trailBar.className = 'trail-bar';
+      trailBar.innerHTML = '';
+      badge.textContent = `${places.length} ${CFG.places_unit}`;
+      const markers = [];
+      const bounds = [];
+      places.forEach(p => {
+        const mk = L.marker([p.lat, p.lng], { icon: makePlaceIcon(p, null) })
+          .bindPopup(buildPopup(p, null), { maxWidth: 300 });
+        markers.push(mk);
+        markerById.set(p.node_id, mk);
+        bounds.push([p.lat, p.lng]);
+      });
+      clusterLayer.addLayers(markers);
+
+      if(state.focusPlace && markerById.has(state.focusPlace)){
+        const mk = markerById.get(state.focusPlace);
+        state.focusPlace = '';
+        map.setView(mk.getLatLng(), 11);
+        setTimeout(() => mk.openPopup(), 250);
+      } else if((state.book || state.q) && bounds.length){
+        map.fitBounds(L.latLngBounds(bounds).pad(0.18), { maxZoom: 10 });
+      } else if(!state.book && !state.q){
+        map.setView([31.78, 35.23], state.testament === 'NT' ? 6 : 7);
+      }
+    }
+
+    scheduleLabels();
+
+    // Update browser URL cleanly without reload
+    const u = new URL(location.href);
+    ['book','testament','person','person_scope','q'].forEach(k => {
+      if(state[k]) u.searchParams.set(k, state[k]); else u.searchParams.delete(k);
+    });
+    history.replaceState(null, '', u);
+  }catch(err){
+    badge.textContent = 'Error: ' + err.message;
+  }
+}
+
+// Parse initial URL params (?book=44, ?person=Paul, ?place=tipnr:..., ?q=...)
+(function init(){
+  const sp = new URLSearchParams(location.search);
+  state.book = sp.get('book') || '';
+  state.testament = (sp.get('testament') || '').toUpperCase();
+  state.person = sp.get('person') || '';
+  state.person_scope = sp.get('person_scope') === 'all' ? 'all' : 'lifetime';
+  state.q = sp.get('q') || '';
+  state.focusPlace = sp.get('place') || '';
+  if(state.q) document.getElementById('qInput').value = state.q;
+  syncControls();
+  loadMap();
+})();
+</script>
+<script src="/app/auth-sync.js?v=20261208d"></script>
+<script src="/app/app-shell.js?v=20261214u9"></script>
+</body>
+</html>

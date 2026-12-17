@@ -1,0 +1,114 @@
+<!DOCTYPE html><html lang="zh-Hant-HK"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>備課 | Bibleome</title><link rel="stylesheet" href="/app/style.css?v=1786437327">
+<script>(function(){var t=localStorage.getItem("bib_theme")||"auto";var d=t==="dark"||(t==="auto"&&!matchMedia("(prefers-color-scheme: light)").matches);if(!d)document.documentElement.classList.add("light");})();</script>
+</head><body>
+<div class="wrap">
+  <div style="padding:20px 0 6px">
+    <h1 style="font-size:26px;font-weight:850">備課模式</h1>
+    <p class="note">為傳道人／查經組長而設。兩個工具：<b>研經簡報</b>同<b>驗講章</b>。</p>
+  </div>
+  <div style="display:flex;gap:8px;margin:10px 0"><button class="btn pri" id="t1" onclick="tab(1)">研經簡報</button>
+    <button class="btn" id="t2" onclick="tab(2)">驗講章</button></div>
+
+  <div id="p1">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <select id="bk" style="padding:9px;background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:9px"></select>
+      <input id="ch" type="number" value="8" min="1" style="width:80px" placeholder="章">
+      <input id="v0" type="number" value="28" min="1" style="width:80px" placeholder="起">
+      <input id="v1" type="number" value="30" min="1" style="width:80px" placeholder="止">
+      <button class="btn pri" onclick="genBrief()">生成簡報</button>
+    </div>
+    <div id="o1"></div>
+  </div>
+
+  <div id="p2" style="display:none">
+    <textarea id="sermon" rows="10" placeholder="貼低你嘅講章草稿（段落之間用空行分隔）……"></textarea>
+    <button class="btn pri" style="margin-top:8px" onclick="audit()">驗講章</button>
+    <div id="o2"></div>
+  </div>
+</div>
+<script src="/app/common.js?v=1786437327"></script>
+<script>
+mountChrome('/brief/');
+api('/books').then(bs=>{$('#bk').innerHTML=bs.map(b=>`<option value="${b.no}" ${b.no===45?'selected':''}>${b.zh}</option>`).join('');});
+function tab(n){$('#p1').style.display=n===1?'':'none';$('#p2').style.display=n===2?'':'none';
+  $('#t1').className='btn'+(n===1?' pri':'');$('#t2').className='btn'+(n===2?' pri':'');}
+
+async function poll(jid,out,render){
+  for(let i=0;i<90;i++){
+    const j=await api('/job/'+jid);
+    if(j.status==='done'){render(j.result);return;}
+    if(j.status==='error'){out.innerHTML=`<div class="warnbox">生成失敗：${esc(j.error||'')}</div>`;return;}
+    out.innerHTML=`<div class="loading">計算中…（${i*2}s）LLM 生成需時，唔好閂頁</div>`;
+    await new Promise(r=>setTimeout(r,2000));
+  }
+  out.innerHTML='<div class="warnbox">逾時，稍後再試。</div>';
+}
+
+async function genBrief(){
+  const out=$('#o1'); out.innerHTML='<div class="loading">排隊中…</div>';
+  try{
+    const j=await apiPost('/brief',{b:+$('#bk').value,c:+$('#ch').value,v0:+$('#v0').value,v1:+$('#v1').value});
+    poll(j.job_id,out,r=>{
+      const b=r.brief||{};
+      out.innerHTML=`<h3 style="margin-top:16px">${esc(r.ref)} — 研經簡報</h3>
+        <p class="note">下面<b style="color:var(--accent2)">實線白底</b>＝真實經文（撳到可驗）；
+        <b style="color:var(--ai)">虛線紫框</b>＝AI 組織內容。呢個分別喺整份簡報一致。</p>
+        <h3>經文</h3>
+        <div class="scripture">${(r.material.verses||[]).map(v=>
+          `<div style="margin:4px 0"><span class="mono">${v.v}</span> ${esc(v.cut)}</div>`).join('')}</div>
+        ${aiBlock(`<b>段落主旨</b><div class="vtext">${esc(b['段落主旨']||'')}</div>
+          <b style="display:block;margin-top:8px">文學文脈</b><div class="vtext">${esc(b['文學文脈']||'')}</div>`)}
+        <h3>原文關鍵詞（真數據）</h3>
+        <div class="scripture"><table><tbody>${(r.material.words||[]).slice(0,10).map(w=>
+          `<tr><td class="gk">${esc(w.g)}</td><td>${esc(w.translit||'')}</td>
+           <td class="mono">${esc(w.strong||'')}</td><td>${esc((w.def||'').slice(0,60))}</td></tr>`).join('')}</tbody></table></div>
+        ${aiBlock(`<b>原文亮點</b><ul style="padding-left:18px;font-size:13.5px">${
+          (b['原文亮點']||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`)}
+        <h3>跨卷呼應（系統①檢索）</h3>
+        ${(r.material.allusions||[]).map(a=>`<div class="scripture" style="cursor:pointer"
+          onclick="openVerse(${0},0,0)"><span class="ref">${esc(a.ref)}</span>
+          <span class="mono"> cos ${a.cos}</span><div class="vtext">${esc(a.text)}</div></div>`).join('')}
+        <h3>兩個解經體系</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          ${aiBlock(`<b style="color:var(--accent)">時代論</b><div class="vtext">${esc(b['時代論觀點']||'')}</div>`)}
+          ${aiBlock(`<b style="color:var(--accent2)">聖約神學</b><div class="vtext">${esc(b['聖約神學觀點']||'')}</div>`)}
+        </div>
+        ${aiBlock(`<b>小組討論題</b><ol style="padding-left:18px;font-size:13.5px">${
+          (b['小組討論題']||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+          <b style="display:block;margin-top:8px">應用</b><div class="vtext">${esc(b['應用']||'')}</div>`,
+          r.citations)}
+        <div class="warnbox">AI 輸出可能有錯，引用一律自行核對原文。工具唔代替禱告、聖靈同教會群體。</div>
+        <button class="btn" onclick="window.print()">🖨 列印／存 PDF</button>`;
+    });
+  }catch(e){out.innerHTML=`<div class="warnbox">${e.message.includes('登入')?'需要登入':esc(e.message)}</div>`;}
+}
+
+async function audit(){
+  const out=$('#o2'); const text=$('#sermon').value.trim();
+  if(text.length<30){out.innerHTML='<div class="warnbox">請貼多啲內容（至少 30 字）。</div>';return;}
+  out.innerHTML='<div class="loading">排隊中…</div>';
+  try{
+    const j=await apiPost('/sermon/audit',{text});
+    poll(j.job_id,out,r=>{
+      out.innerHTML=`<h3 style="margin-top:16px">驗講章結果</h3>
+        <p class="note">${esc(r.summary)}。每段同全經 31,002 節比對：
+        「支持度低」＝喺聖經搵唔到語義上貼題嘅經文（唔等於錯，但值得再諗）。</p>
+        ${r.paragraphs.map((p,i)=>`
+        <div class="${p.grounded?'scripture':'refusal'}" style="margin:10px 0">
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px">
+            <b>第 ${i+1} 段</b>
+            <span class="mono">${p.grounded?'✅ ':'⚠️ '}${esc(p.verdict)}　top1=${p.top1} margin=${p.margin}</span></div>
+          <div class="vtext" style="margin:6px 0">${esc(p.para)}</div>
+          <div class="mono">最貼近經文：</div>
+          ${p.support.map(s=>`<div style="font-size:13px;margin:2px 0">
+            <span class="ref">${esc(s.ref)}</span> <span class="mono">cos ${s.cos}</span> ${esc(s.text)}</div>`).join('')}
+          ${renderCitations(p.citations)}
+        </div>`).join('')}
+        <div class="warnbox">呢個工具量度嘅係「經文語義支持度」，唔係神學正確性。
+        講章嘅價值唔止於經文密度——但如果一段完全搵唔到支持，值得再檢視。</div>`;
+    });
+  }catch(e){out.innerHTML=`<div class="warnbox">${e.message.includes('登入')?'需要登入':esc(e.message)}</div>`;}
+}
+</script></body></html>

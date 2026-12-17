@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="zh-Hant-HK"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>設定 | Bibleome</title><link rel="stylesheet" href="/app/style.css?v=1786437327">
+<script>(function(){var t=localStorage.getItem("bib_theme")||"auto";var d=t==="dark"||(t==="auto"&&!matchMedia("(prefers-color-scheme: light)").matches);if(!d)document.documentElement.classList.add("light");})();</script>
+<style>
+.opts{display:flex;flex-direction:column;gap:9px;margin:12px 0 4px}
+.opt{display:flex;align-items:center;gap:11px;padding:12px 14px;border-radius:11px;cursor:pointer;
+  border:1px solid var(--line);background:var(--bg2);transition:border-color .12s}
+.opt:hover{border-color:var(--accent)}
+.opt.on{border-color:var(--accent2);background:var(--card)}
+.opt input{accent-color:var(--accent2);width:17px;height:17px;flex:none;cursor:pointer}
+.opt .lb{font-weight:700;font-size:15px}
+.opt .ds{font-size:12.5px;color:var(--muted)}
+.swatch{margin-left:auto;display:flex;gap:3px;flex:none}
+.swatch i{width:13px;height:22px;border-radius:3px;border:1px solid var(--line)}
+</style></head><body>
+<div class="wrap" style="max-width:720px">
+  <div style="padding:18px 0 6px">
+    <h1 style="font-size:26px;font-weight:850">⚙️ 設定</h1>
+    <p class="note">設定只存喺你部機（localStorage），唔會上傳，換部機要重新設定。</p>
+  </div>
+
+  <div class="pane">
+    <h3 style="margin-top:0">外觀</h3>
+    <p class="note">選「跟隨系統」嘅話，你部機轉夜間模式呢度會即刻跟住轉。</p>
+    <div class="opts" id="themeopts"></div>
+    <p class="note" style="margin-top:10px">
+      首頁嘅語義星雲<b>維持深色</b>——星圖要黑底先見到星，呢個係圖表本身嘅需要，唔係漏咗改。</p>
+  </div>
+
+  <div class="pane" style="margin-top:14px">
+    <h3 style="margin-top:0">提示訊息</h3>
+    <p class="note">讀經頁第一次到訪會解釋訊號燈係咩，睇過就唔再出。</p>
+    <button class="btn" onclick="resetHints(this)">重新顯示入門提示</button>
+  </div>
+
+  <div class="pane" style="margin-top:14px">
+    <h3 style="margin-top:0">引擎 Demo</h3>
+    <p class="note">開發階段嘅引擎測試頁，已經由導航移走。內容仲喺度，需要嘅話直接開
+      <a href="/demo/">/demo/</a>。</p>
+  </div>
+</div>
+<script src="/app/common.js?v=1786437327"></script>
+<script>
+mountChrome('/settings/');
+
+const THEMES=[
+  ['auto', '跟隨系統', '同你部機嘅深色／淺色設定一致', ['var(--bg)','#0b1018','#f6f8fc']],
+  ['dark', '深色',     '長時間讀經、夜晚用',           ['#0b1018','#16202f','#e9eef7']],
+  ['light','淺色',     '光線充足、打印前預覽',         ['#f6f8fc','#ffffff','#141c28']],
+];
+
+function renderThemes(){
+  const cur=getTheme();
+  $('#themeopts').innerHTML=THEMES.map(([v,lb,ds,sw])=>`
+    <label class="opt${cur===v?' on':''}">
+      <input type="radio" name="theme" value="${v}" ${cur===v?'checked':''}
+             onchange="pickTheme('${v}')">
+      <span><span class="lb">${lb}</span><br><span class="ds">${ds}</span></span>
+      <span class="swatch">${sw.map(c=>`<i style="background:${c}"></i>`).join('')}</span>
+    </label>`).join('');
+}
+function pickTheme(v){ setTheme(v); renderThemes(); }
+renderThemes();
+
+// 揀咗「跟隨系統」嘅話，部機轉主題要即刻跟住轉——唔使 reload
+matchMedia('(prefers-color-scheme: light)').addEventListener('change',()=>{
+  if(getTheme()==='auto') applyTheme('auto');
+});
+
+function resetHints(btn){
+  Object.keys(localStorage).filter(k=>k.startsWith('bib_hint_')).forEach(k=>localStorage.removeItem(k));
+  btn.textContent='已重設 ✓'; setTimeout(()=>btn.textContent='重新顯示入門提示',1800);
+}
+</script></body></html>

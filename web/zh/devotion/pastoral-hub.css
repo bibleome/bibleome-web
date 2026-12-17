@@ -1,0 +1,108 @@
+/* Bibleome Pastoral Discovery Hub (Project 163: DEV2 / DEV3 / DEV4)
+ * Uses zh/devotion/index.html CSS variables (--bg, --card, --bg2, --tx, --mut, --bd, --pri, --gold, --ok, --pro)
+ */
+.phub{display:flex;flex-direction:column;gap:16px;margin-bottom:22px}
+.phub-jump{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--bd)}
+.phub-jump a{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:750;text-decoration:none;background:var(--bg2);color:var(--tx);border:1px solid var(--bd);transition:border-color .15s,color .15s}
+.phub-jump a:hover{border-color:var(--pri);color:var(--pri)}
+
+.pcard{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px 20px;box-shadow:0 2px 10px rgba(0,0,0,.035);position:relative;overflow:hidden}
+.pcard::before{content:"";position:absolute;top:0;left:0;right:0;height:3.5px}
+.pcard.p-plan::before{background:var(--gold)}
+.pcard.p-struggle::before{background:var(--pri)}
+.pcard.p-links::before{background:var(--pro)}
+
+.pcard-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.pcard-title{margin:0;font-size:clamp(17px,2.3vw,20px);font-weight:850;display:flex;align-items:center;gap:8px;line-height:1.35}
+.pcard-sub{margin:3px 0 0;font-size:13px;color:var(--mut);line-height:1.5}
+.pbadge{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:750;padding:3px 9px;border-radius:999px;background:var(--bg2);color:var(--mut);border:1px solid var(--bd);white-space:nowrap}
+.pbadge.gold{background:var(--gold-bg);color:var(--gold);border-color:transparent}
+.pbadge.pri{background:var(--pri-bg);color:var(--pri);border-color:transparent}
+.pbadge.ok{background:var(--ok-bg);color:var(--ok);border-color:transparent}
+.pbadge.pro{background:var(--pro-bg);color:var(--pro);border-color:transparent}
+
+/* Plan 365 card */
+.plan-nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pbtn{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:9px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:12.5px;font-weight:700;cursor:pointer;text-decoration:none;transition:border-color .15s,background .15s,color .15s}
+.pbtn:hover{border-color:var(--pri);color:var(--pri)}
+.pbtn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.pbtn.pri:hover{opacity:.92;color:#fff}
+.pbtn.ok{background:var(--ok-bg);border-color:transparent;color:var(--ok)}
+.pbtn.ok:hover{border-color:var(--ok)}
+.pbtn.pro{background:var(--pro-bg);border-color:transparent;color:var(--pro)}
+.pbtn.pro:hover{border-color:var(--pro)}
+.pbtn.sm{padding:4px 9px;font-size:12px;border-radius:8px}
+
+.plan-box{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:var(--bg);border:1px solid var(--bd);border-radius:13px;padding:15px 17px}
+.plan-main{flex:1;min-width:220px}
+.plan-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:7px}
+.plan-ref{font-size:clamp(20px,2.8vw,25px);font-weight:850;color:var(--tx);text-decoration:none;display:inline-block;line-height:1.3}
+.plan-ref:hover{color:var(--pri)}
+.plan-en{font-size:12.5px;color:var(--mut);margin-top:2px}
+.plan-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+.plan-month-wrap{margin-top:12px;padding-top:12px;border-top:1px solid var(--bd)}
+.plan-months{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+.pmonth-btn{padding:4px 10px;border-radius:999px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:12px;font-weight:700;cursor:pointer}
+.pmonth-btn.on{background:var(--gold);border-color:var(--gold);color:#fff}
+.plan-month-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:7px;max-height:260px;overflow-y:auto;padding-right:4px}
+.pmday{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);cursor:pointer;text-align:left;color:var(--tx)}
+.pmday:hover{border-color:var(--gold)}
+.pmday.on{border-color:var(--gold);background:var(--gold-bg)}
+.pmday-top{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--mut);font-weight:750}
+.pmday-ref{font-size:13px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Struggles card */
+.emo-bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.emo-btn{padding:5px 11px;border-radius:999px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:12.5px;font-weight:700;cursor:pointer}
+.emo-btn:hover{border-color:var(--pri);color:var(--pri)}
+.emo-btn.on{background:var(--pri);border-color:var(--pri);color:#fff}
+
+.slug-bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;max-height:142px;overflow-y:auto;padding:2px 2px 4px}
+.slug-pill{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:12.5px;font-weight:650;cursor:pointer;transition:border-color .12s,background .12s}
+.slug-pill:hover{border-color:var(--pri);color:var(--pri)}
+.slug-pill.on{background:var(--pri-bg);border-color:var(--pri);color:var(--pri);font-weight:800}
+.slug-pill .scnt{font-size:11px;color:var(--mut);font-weight:700}
+.slug-pill.on .scnt{color:var(--pri)}
+
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:10px}
+.pitem{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:12px 13px;display:flex;flex-direction:column;justify-content:space-between;gap:9px;transition:border-color .15s}
+.pitem:hover{border-color:var(--pri)}
+.pitem-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.pitem-ref{font-size:15.5px;font-weight:800;color:var(--tx);text-decoration:none;line-height:1.3}
+.pitem-ref:hover{color:var(--pri)}
+.pitem-sub{font-size:12px;color:var(--mut);margin-top:2px}
+.pitem-acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+
+/* Pastoral Links card */
+.links-ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}
+.pselect{padding:7px 11px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:13.5px;font-weight:650;outline:none}
+.pselect:focus{border-color:var(--pro)}
+.hot-chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:13px;font-size:12px;color:var(--mut)}
+.hot-chip{padding:4px 10px;border-radius:999px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:12px;font-weight:700;cursor:pointer}
+.hot-chip:hover,.hot-chip.on{border-color:var(--pro);background:var(--pro-bg);color:var(--pro)}
+
+.pnote{margin-top:12px;font-size:12px;color:var(--mut);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pstate{padding:18px;text-align:center;color:var(--mut);background:var(--bg);border:1px dashed var(--bd);border-radius:12px;font-size:13.5px}
+
+/* Divider before the 15 static devotionals */
+.dev-sec-head{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:24px 0 12px;padding-top:18px;border-top:1px solid var(--bd)}
+.dev-sec-head h2{margin:0;font-size:19px;font-weight:850}
+.dev-sec-head span{font-size:13px;color:var(--mut)}
+
+/* Inline Video Modal */
+.pmodal{position:fixed;inset:0;z-index:999;background:rgba(10,14,22,.76);display:none;align-items:center;justify-content:center;padding:16px}
+.pmodal.open{display:flex}
+.pmodal-box{width:100%;max-width:780px;background:var(--card);border:1px solid var(--bd);border-radius:16px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.pmodal-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 16px;border-bottom:1px solid var(--bd)}
+.pmodal-hd b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pmodal-x{background:var(--bg2);border:1px solid var(--bd);color:var(--tx);width:34px;height:34px;border-radius:9px;cursor:pointer;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.pmodal-bd{padding:12px 14px 14px;background:#000}
+.pmodal-bd video{width:100%;max-height:70vh;display:block;border-radius:8px;background:#000}
+.pmodal-ft{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 16px;background:var(--card);border-top:1px solid var(--bd);font-size:12.5px}
+
+@media(max-width:640px){
+  .pcard{padding:15px 14px}
+  .plan-box{padding:13px}
+  .pgrid{grid-template-columns:1fr}
+}

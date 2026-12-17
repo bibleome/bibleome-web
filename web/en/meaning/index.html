@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OIA Cross-Lexical Deep Echoes (Beyond Concordance Blind Spots) | Bibleome</title>
+<link rel="icon" href="/favicon.svg">
+<style>
+:root{--bg:#f8f9fb;--card:#ffffff;--ink:#1b2430;--muted:#5a6577;--line:#e2e7ef;--pri:#1f5fa8;--pri-soft:rgba(31,95,168,.10);--amber:#9a5d08;--amber-soft:rgba(180,116,18,.13);--ok:#187948}
+@media (prefers-color-scheme:dark){:root{--bg:#0f141b;--card:#171e28;--ink:#e7edf5;--muted:#9aa7b8;--line:#273244;--pri:#63a4ff;--pri-soft:rgba(99,164,255,.14);--amber:#f0b356;--amber-soft:rgba(240,179,86,.14);--ok:#52c788}}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang HK",sans-serif;background:var(--bg);color:var(--ink);line-height:1.65}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:14px 20px;position:sticky;top:0;z-index:20}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:850;font-size:17px;text-decoration:none;color:var(--ink)}
+.nav{display:flex;gap:12px;flex-wrap:wrap;font-size:13.5px}
+.nav a{color:var(--pri);text-decoration:none;font-weight:650}
+.hero{padding:26px 0 16px}
+.hero h1{margin:0 0 10px;font-size:28px;font-weight:850}
+.hero p{margin:0;color:var(--muted);max-width:900px;font-size:14.8px}
+.kpi-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin:18px 0 8px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:12px 14px}
+.kpi .num{font-size:22px;font-weight:850;color:var(--amber)}
+.kpi .lbl{font-size:12px;color:var(--muted);margin-top:2px}
+.sec-h{margin:26px 0 12px;font-size:20px;font-weight:850;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.hl-card{background:var(--card);border:1px solid var(--line);border-left:4px solid #b47412;border-radius:12px;padding:16px 17px}
+.rare-card{border-left-color:var(--ok)}
+.hl-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.hl-card h3{margin:4px 0 10px;font-size:16.5px;line-height:1.45}
+.hl-card p{margin:10px 0 0;font-size:13.6px;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;padding:2px 9px;border-radius:999px;font-weight:750}
+.pill-amber{background:var(--amber-soft);color:var(--amber)}
+.pill-ok{background:rgba(24,121,72,.13);color:var(--ok)}
+.pill-pri{background:var(--pri-soft);color:var(--pri)}
+.stars{font-size:12px;font-weight:800;color:var(--amber)}
+.stars-ok{font-size:12px;font-weight:800;color:var(--ok)}
+.pair-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.ref-btn{text-decoration:none;font-size:12.5px;font-weight:750;padding:4px 10px;border-radius:8px;background:var(--pri-soft);color:var(--pri);border:1px solid rgba(31,95,168,.22)}
+.ref-btn:hover{background:var(--pri);color:#fff}
+.swap{font-weight:800;opacity:.55;font-size:13px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0}
+input[type=search]{flex:1;min-width:220px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:14px}
+.fbtn{padding:8px 13px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-size:13px;font-weight:700;cursor:pointer}
+.fbtn.active{background:var(--pri);color:#fff;border-color:var(--pri)}
+.echo-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px;margin:12px 0 30px}
+.echo-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.echo-card:hover{border-color:var(--amber)}
+.echo-title{font-size:12.5px;color:var(--muted);margin-top:3px}
+.echo-reason{margin:10px 0 0;font-size:13.8px;line-height:1.6}
+.callout{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--pri);border-radius:12px;padding:15px 18px;margin:20px 0;font-size:13.8px}
+footer{border-top:1px solid var(--line);padding:18px 0 30px;color:var(--muted);font-size:12.5px;margin-top:26px}
+</style>
+<link rel="stylesheet" href="/app/app-shell.css?v=20261214u9">
+</head>
+<body>
+<header>
+  <div class="wrap topbar">
+    <a class="brand" href="/">📖 Bibleome · OIA Cross-Lexical Echoes</a>
+    <nav class="nav">
+      <a href="/">Home</a>
+      <a href="/answer/">Answer</a><a href="/motifs/">🧵 Canonical Motifs (182)</a>
+      <a href="/opposite/">⚖️ Opposites</a>
+      <a href="/scholar/">🧪 Scholar (7 Disciplines)</a>
+      <a href="/docs/">📚 Docs</a>
+      <a href="https://zh.bibleome.com/meaning/">繁體中文</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>💡 OIA Cross-Lexical Deep Echoes</h1>
+    <p>Traditional concordances and cross-reference tables only connect passages that share the same Hebrew/Greek root or explicit quotation. Without relying on commentaries, shared Strong's numbers, or direct cross-reference edges, Bibleome's Engine B embeds our v10 OIA deep-meaning layer and applies an Anti-Echo-Chamber Blind Critic (culling 59.2% generic AI phrasing overlap) — independently surfacing structural and theological echoes across distant books and testaments, including classic exegetical parallels and subtle links missed by lexical tools.</p>
+    <div class="kpi-bar" id="kpi-bar">
+      <div class="kpi"><div class="num" id="k-ver">49</div><div class="lbl">Verified Cross-Lexical Echoes</div></div>
+      <div class="kpi"><div class="num" id="k-rej">59.2%</div><div class="lbl">AI Echo-Chamber Fluff Culled</div></div>
+      <div class="kpi"><div class="num">0 / 0</div><div class="lbl">Shared Strongs / Direct Cross-Refs</div></div>
+      <div class="kpi"><div class="num" id="k-oia">1,593+</div><div class="lbl">Indexed v10 OIA Passages (66 Books)</div></div>
+    </div>
+  </section>
+
+  <h2 class="sec-h">🌟 Representative Deep Echoes (Zero Shared Strong's · Zero Direct Cross-Refs)</h2>
+  <section class="hl-grid">
+    
+        <article class="hl-card">
+          <div class="hl-top">
+            <span class="pill pill-amber">Narrative Structure Reversal</span>
+            <span class="stars">★★★★☆ 4/5</span>
+          </div>
+          <h3>Jacob Refusing to Believe Joseph Lives ↔ Thomas Refusing to Believe the Resurrection</h3>
+          <div class="pair-row">
+            <a class="ref-btn" href="/#/study/1/45?v=25">📖 Genesis 45:25-28 →</a>
+            <span class="swap">↔</span>
+            <a class="ref-btn" href="/#/study/43/20?v=24">📖 John 20:24-28 →</a>
+          </div>
+          <p>Zero shared words, zero traditional cross-references — yet both share the exact structural pattern: grief-induced disbelief of a 'dead-yet-alive' return that is only overturned by tangible physical proof (Pharaoh's wagons reviving Jacob's spirit; pierced hands and side turning Thomas to worship).</p>
+        </article>
+        <article class="hl-card">
+          <div class="hl-top">
+            <span class="pill pill-amber">Sinai & Transfiguration</span>
+            <span class="stars">★★★★★ 5/5</span>
+          </div>
+          <h3>Sinai Cloud, Fire-Glory & Mediator ↔ Mount of Transfiguration 'Exodus'</h3>
+          <div class="pair-row">
+            <a class="ref-btn" href="/#/study/2/24?v=12">📖 Exodus 24:12-18 →</a>
+            <span class="swap">↔</span>
+            <a class="ref-btn" href="/#/study/42/9?v=28">📖 Luke 9:28-36 →</a>
+          </div>
+          <p>Sinai's cloud, consuming glory, and covenant mediator on the mountain are structurally reenacted at the Transfiguration—glory, overshadowing cloud, heavenly voice, and Moses conversing with Jesus about his impending 'departure' (exodus).</p>
+        </article>
+        <article class="hl-card">
+          <div class="hl-top">
+            <span class="pill pill-amber">Ritual Boundary Reversal</span>
+            <span class="stars">★★★★★ 5/5</span>
+          </div>
+          <h3>Fins & Scales Cleanliness Law ↔ Peter's Threefold Vision Redefining Cleanliness</h3>
+          <div class="pair-row">
+            <a class="ref-btn" href="/#/study/3/11?v=9">📖 Leviticus 11:9-12 →</a>
+            <span class="swap">↔</span>
+            <a class="ref-btn" href="/#/study/44/10?v=5">📖 Acts 10:5-16 →</a>
+          </div>
+          <p>Leviticus draws strict ritual boundaries between clean and detestable creatures by anatomy; Acts 10's threefold vision shifts the boundary directly to God's own cleansing declaration—a deliberate divine reversal of ritual demarcation.</p>
+        </article>
+        <article class="hl-card">
+          <div class="hl-top">
+            <span class="pill pill-amber">Covenant & Priesthood Structure</span>
+            <span class="stars">★★★★★ 5/5</span>
+          </div>
+          <h3>Covenant of Day & Night Guaranteeing Lineage ↔ Indestructible Life Replacing Genealogy</h3>
+          <div class="pair-row">
+            <a class="ref-btn" href="/#/study/24/33?v=17">📖 Jeremiah 33:17-22 →</a>
+            <span class="swap">↔</span>
+            <a class="ref-btn" href="/#/study/58/7?v=4">📖 Hebrews 7:4-17 →</a>
+          </div>
+          <p>Jeremiah anchors the continuity of Davidic and Levitical service in the unbreakable covenant of day and night; Hebrews reframes the priesthood around indestructible life rather than genealogy—requiring a structural shift in covenant and law.</p>
+        </article>
+        <article class="hl-card">
+          <div class="hl-top">
+            <span class="pill pill-amber">Imperial Pride & Cosmic Reversal</span>
+            <span class="stars">★★★★★ 5/5</span>
+          </div>
+          <h3>Babylon Stripped of Tomb & Name ↔ Queen Babylon's Double Reversal (+ Megiddo ↔ Armageddon)</h3>
+          <div class="pair-row">
+            <a class="ref-btn" href="/#/study/23/14?v=18">📖 Isaiah 14:18-23 →</a>
+            <span class="swap">↔</span>
+            <a class="ref-btn" href="/#/study/66/18?v=4">📖 Revelation 18:4-20 →</a>
+          </div>
+          <p>Isaiah 14 strips Babylon of burial, name, and posterity; Revelation 18 overturns the self-crowned queen's wealth and summons God's people out. Parallel structural echoes link Deborah's Megiddo star/Kishon battle (Judg 5:20-22) with Armageddon (Rev 16:15-21) and Sennacherib's hook (2 Kgs 19:20-28) with the birds' feast (Rev 19:17-21).</p>
+        </article>
+        <article class="hl-card">
+          <div class="hl-top">
+            <span class="pill pill-amber">Flood Reversal & Eden-to-Harvest</span>
+            <span class="stars">★★★★☆ 4/5</span>
+          </div>
+          <h3>Noah's Ark & Destructive Flood ↔ Earth Swallowing the Dragon's River to Shield the Woman</h3>
+          <div class="pair-row">
+            <a class="ref-btn" href="/#/study/1/6?v=13">📖 Genesis 6:13-22 →</a>
+            <span class="swap">↔</span>
+            <a class="ref-btn" href="/#/study/66/12?v=13">📖 Revelation 12:13-18 →</a>
+          </div>
+          <p>Genesis 6–7 unleashes floodwaters to sweep away everything outside the ark; Revelation 12 deliberately inverts the flood motif—the dragon's river fails because the earth opens its mouth to swallow the torrent and preserve the covenant woman.</p>
+        </article>
+  </section>
+
+  <h2 class="sec-h">✨ Rare Structural Parallels (Seldom or Never Paired Directly in Existing Commentaries)</h2>
+  <p style="margin:-6px 0 12px;font-size:13.8px;color:var(--muted)">Web-audited across all 49 verified echoes: these 6 pairs returned virtually no existing commentary or cross-reference pages linking them together, yet display tight textual and structural alignment.</p>
+  <section class="hl-grid">
+    
+        <article class="hl-card rare-card">
+          <div class="hl-top">
+            <span class="pill pill-ok">Rare · Restored Hand Sign</span>
+            <span class="stars-ok">✨ Rare · 3/5</span>
+          </div>
+          <h3>Moses' Leprous Hand Restored ↔ Jesus Restoring the Withered Hand</h3>
+          <div class="pair-row">
+            <a class="ref-btn" href="/#/study/2/4?v=5">📖 Exodus 4:5-7 →</a>
+            <span class="swap">↔</span>
+            <a class="ref-btn" href="/#/study/40/12?v=9">📖 Matthew 12:9-18 →</a>
+          </div>
+          <p>Rarely paired in standard commentaries: in both scenes, a visibly damaged hand is instantaneously restored ('like the other') before skeptical onlookers as public authentication of the sent messenger's divine authority.</p>
+        </article>
+        <article class="hl-card rare-card">
+          <div class="hl-top">
+            <span class="pill pill-ok">Rare · Suspended Grief / Reflex</span>
+            <span class="stars-ok">✨ Rare · 3/5</span>
+          </div>
+          <h3>Sanctuary Profaned: Ezekiel Forbidden to Mourn ↔ Matthew's Urgent Flight Without Turning Back</h3>
+          <div class="pair-row">
+            <a class="ref-btn" href="/#/study/26/24?v=18">📖 Ezekiel 24:18-24 →</a>
+            <span class="swap">↔</span>
+            <a class="ref-btn" href="/#/study/40/24?v=15">📖 Matthew 24:15-22 →</a>
+          </div>
+          <p>Rarely linked directly: both treat the profaning of Jerusalem's sanctuary as the decisive catastrophe signal that suspends normal human reflexes—Ezekiel must not mourn his wife; Matthew's hearers must flee immediately without returning for cloak or goods—while judgment remains bounded by God.</p>
+        </article>
+        <article class="hl-card rare-card">
+          <div class="hl-top">
+            <span class="pill pill-ok">Rare · Angel in Altar Flame vs Son</span>
+            <span class="stars-ok">✨ Rare · 3/5</span>
+          </div>
+          <h3>Angel of the LORD Ascending in Altar Flame ↔ Son Exalted Above 'Flames of Fire' Angels</h3>
+          <div class="pair-row">
+            <a class="ref-btn" href="/#/study/7/13?v=19">📖 Judges 13:19-25 →</a>
+            <span class="swap">↔</span>
+            <a class="ref-btn" href="/#/study/58/1?v=1">📖 Hebrews 1:1-7 →</a>
+          </div>
+          <p>Sharp canonical tension rarely juxtaposed: Manoah beholds the Angel of the LORD ascending in altar fire and falls prostrate believing he has seen God, whereas Hebrews 1 cites Psalm 104:4 to place angelic 'flames of fire' strictly beneath the enthroned Son.</p>
+        </article>
+        <article class="hl-card rare-card">
+          <div class="hl-top">
+            <span class="pill pill-ok">Rare · Uncured Heart Bookends</span>
+            <span class="stars-ok">✨ Rare · 3/5</span>
+          </div>
+          <h3>Post-Flood 'Evil From Youth' Met With Merciful Seasons ↔ Trumpet Plagues Met With Hardened Unrepentance</h3>
+          <div class="pair-row">
+            <a class="ref-btn" href="/#/study/1/8?v=18">📖 Genesis 8:18-22 →</a>
+            <span class="swap">↔</span>
+            <a class="ref-btn" href="/#/study/66/9?v=12">📖 Revelation 9:12-21 →</a>
+          </div>
+          <p>Canon-wide bookends rarely contrasted directly: both diagnose that catastrophic external judgment cannot cure the human heart's bent toward evil—yet Genesis places that uncured evil under God's covenant of sustaining seasons, while Revelation places the same obstinacy under escalating wrath.</p>
+        </article>
+        <article class="hl-card rare-card">
+          <div class="hl-top">
+            <span class="pill pill-ok">Rare · Bounded Destruction After Profanation</span>
+            <span class="stars-ok">✨ Rare · 3/5</span>
+          </div>
+          <h3>Moses' Intercession Restraining Total Annihilation ↔ Days of Tribulation Cut Short for the Elect</h3>
+          <div class="pair-row">
+            <a class="ref-btn" href="/#/study/5/9?v=15">📖 Deuteronomy 9:15-29 →</a>
+            <span class="swap">↔</span>
+            <a class="ref-btn" href="/#/study/40/24?v=15">📖 Matthew 24:15-22 →</a>
+          </div>
+          <p>Not paired in standard cross-reference lists: after flagrant covenant profanation, survival does not come from human merit but from God's self-imposed restraint—sparing Israel for the patriarchal covenant in Deuteronomy, and cutting short catastrophic days for the sake of the elect in Matthew.</p>
+        </article>
+        <article class="hl-card rare-card">
+          <div class="hl-top">
+            <span class="pill pill-ok">Rare · Divine Generosity Grounding Human Giving</span>
+            <span class="stars-ok">✨ Rare · 3/5</span>
+          </div>
+          <h3>Open Hand Grounded in Yahweh's Blessing ↔ Heavenly Father's Good Gifts Grounding the Golden Rule</h3>
+          <div class="pair-row">
+            <a class="ref-btn" href="/#/study/5/15?v=7">📖 Deuteronomy 15:7-11 →</a>
+            <span class="swap">↔</span>
+            <a class="ref-btn" href="/#/study/40/7?v=6">📖 Matthew 7:6-14 →</a>
+          </div>
+          <p>Rarely linked directly: Deuteronomy forbids a tight-fisted heart because Yahweh has already blessed one's work; Matthew moves directly from the Heavenly Father giving good gifts (v. 11) to the Golden Rule of active generosity toward others (v. 12).</p>
+        </article>
+  </section>
+
+  <h2 class="sec-h">🔍 Live Verified Explorer (All Audited OIA Cross-Lexical Echoes)</h2>
+  <section class="controls">
+    <input id="q" type="search" placeholder="Filter by book, theme, or keyword (e.g. Babylon, Jacob, flood, priest, Revelation)...">
+    <button class="fbtn active" data-sc="3">All (≥3★)</button>
+    <button class="fbtn" data-sc="5">5★ Landmark</button>
+    <button class="fbtn" data-sc="4">≥4★ Strong</button>
+  </section>
+  <div id="count-line" style="font-size:13px;color:var(--muted);margin-bottom:8px"></div>
+  <section id="echo-list" class="echo-list"></section>
+
+  <section class="callout">
+    <h3 style="margin:0 0 6px;font-size:16px">⚖️ Cross-Book Theological Tension Arcs (from 14,916 OIA Tensions)</h3>
+    <p style="margin:0 0 10px;color:var(--muted)">Alongside point-to-point cross-lexical echoes, Engine B clusters 14,916 active OIA tensions into 10 macro multi-book theological tension arcs spanning 9–58 books: Theology Proper (852 passages / 45 books), Ecclesiology (481 / 58), Soteriology (456 / 50), Bibliology (336 / 38), Hamartiology (225 / 38), Anthropology (167 / 36), Christology (121 / 15), Pneumatology (36 / 18), Eschatology (25 / 11), and Sacraments (21 / 9).</p>
+    <p style="margin:0;color:var(--muted)">Incremental Growth & Method Note: Many of these parallels are well-recognized in biblical commentary and preaching traditions, while others rarely appear in automated cross-reference tables. What Engine B demonstrates is independent algorithmic retrieval without shared vocabulary. Results currently cover the first 1,593+ v10 OIA passages (spanning all 66 books) and grow automatically via pure-CPU incremental refresh.</p>
+  </section>
+</main>
+
+<footer class="wrap">
+  Powered by Bibleome Dual-Engine Meaning Network (Project 169) · Zero GPU live API: /api/motifs/cross-lexical · 
+  <a href="/motifs/" style="color:var(--pri)">Explore 182 Canonical Motifs →</a>
+</footer>
+
+<script>
+const LANG = 'en';
+const IS_EN = LANG === 'en';
+let CUR_SCORE = 3;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+async function loadEchoes(){
+  const q = (document.getElementById('q').value || '').trim();
+  const r = await fetch(`/api/motifs/cross-lexical?lang=${encodeURIComponent(LANG)}&min_score=${CUR_SCORE}&q=${encodeURIComponent(q)}&limit=200`);
+  const d = await r.json();
+  const st = d.stats || {};
+  if(st.verified_count) document.getElementById('k-ver').textContent = st.verified_count;
+  if(st.total_audited) document.getElementById('k-rej').textContent = (100 * st.rejected_count / st.total_audited).toFixed(1) + '%';
+  if(st.oia_passages_indexed) document.getElementById('k-oia').textContent = st.oia_passages_indexed.toLocaleString();
+
+  const items = d.items || [];
+  document.getElementById('count-line').textContent = IS_EN
+    ? `Showing ${items.length} verified cross-lexical echoes (5★: ${st.score_5||0}, 4★: ${st.score_4||0}, 3★: ${st.score_3||0}) · Click either scripture pill to open its OIA study page`
+    : `顯示 ${items.length} 條已核實跨詞深層呼應（5★：${st.score_5||0} 條、4★：${st.score_4||0} 條、3★：${st.score_3||0} 條）· 點擊任意經文即可直接跳轉該段 OIA 查經頁`;
+
+  const box = document.getElementById('echo-list');
+  if(!items.length){
+    box.innerHTML = `<p style="color:var(--muted)">${IS_EN ? 'No matching echoes.' : '找不到相符的跨詞呼應。'}</p>`;
+    return;
+  }
+  box.innerHTML = items.map(e => {
+    const stars = '★'.repeat(Math.min(5, e.critic_score || 3));
+    const tag = e.cross_testament ? (IS_EN ? 'OT ↔ NT' : '跨約 OT↔NT') : (IS_EN ? 'Cross-Genre' : '跨卷書');
+    const urlA = `/#/study/${e.book_a}/${e.ch_a}?v=${e.vs_a}`;
+    const urlB = `/#/study/${e.book_b}/${e.ch_b}?v=${e.vs_b}`;
+    return `<article class="echo-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px">
+        <span class="pill pill-amber">💡 ${tag} · cos ${e.cosine}</span>
+        <span class="stars">${stars} (${e.critic_score}/5)</span>
+      </div>
+      <div class="pair-row">
+        <a class="ref-btn" href="${urlA}">${esc(e.ref_a)}</a>
+        <span class="swap">↔</span>
+        <a class="ref-btn" href="${urlB}">${esc(e.ref_b)}</a>
+      </div>
+      <div class="echo-title">${esc(e.title_a)} ↔ ${esc(e.title_b)}</div>
+      <p class="echo-reason">${esc(e.reason)}</p>
+    </article>`;
+  }).join('');
+}
+
+document.querySelectorAll('.fbtn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.fbtn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    CUR_SCORE = Number(btn.dataset.sc || 3);
+    loadEchoes();
+  };
+});
+document.getElementById('q').addEventListener('input', () => loadEchoes());
+loadEchoes();
+</script>
+<script src="/app/app-shell.js?v=20261214u9"></script>
+</body>
+</html>

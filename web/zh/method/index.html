@@ -1,0 +1,436 @@
+<!DOCTYPE html><html lang="zh-Hant-HK"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>方法論 — Bibleome</title>
+<meta name="description" content="Bibleome 每個功能背後嘅完整方法論：數據、公式、AI 用喺邊、誠信機制、已知限制。全部公開，供公眾檢驗。">
+<!-- 主題要喺畫第一格之前定，否則深色用戶會見到白閃。同主 app 共用 localStorage
+     key（bib_theme），咁喺 app 揀咗淺色，入到呢頁一樣係淺色。 -->
+<script>(function(){var t=localStorage.getItem("bib_theme")||"auto";
+var d=t==="dark"||(t==="auto"&&!matchMedia("(prefers-color-scheme: light)").matches);
+if(!d)document.documentElement.classList.add("light");})();</script>
+<style>
+:root{
+  --bg:#0b1018; --bg2:#121a26; --card:#16202f; --line:#25344a;
+  --ink:#e9eef7; --muted:#8b9ab3; --accent:#5b8cff; --accent2:#2fd6a6;
+  --warn:#f2a33c; --bad:#ef5b6b; --ai:#8a7fd6; --r:12px;
+  --gk:#ffd9a8; --sig-c:#7df0cd; --sig-d:#ffc06b; --head:#cbd6ea;
+}
+/* 淺色值直接跟主 app style.css（嗰邊逐個計過對比 ≥4.5:1），
+   唔好喺呢頁另開一套——「同一件事兩套實作必 drift」係呢個 project 中過最多次嘅病。 */
+html.light{
+  --bg:#f6f8fc; --bg2:#eaeff7; --card:#ffffff; --line:#d5dde9;
+  --ink:#141c28; --muted:#4d5a70; --accent:#2f5fd0; --accent2:#0b8462;
+  --warn:#a86400; --bad:#c9334a; --ai:#5d4fc0;
+  --head:#101826; --gk:#6b4310; --sig-c:#05684c; --sig-d:#6d4200;
+}
+html.light .tag.math{background:#d5f7ed}
+html.light .tag.ai{background:#e6e1ff}
+html.light .tag.human{background:#ffeccd}
+html.light .tag.zero{background:#dfe9ff}
+html.light .formula{color:#4a2f08}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,"Noto Sans CJK TC","Noto Sans TC",sans-serif;
+  line-height:1.75;font-size:16px}
+.wrap{max-width:820px;margin:0 auto;padding:24px 18px 80px}
+h1{font-size:1.7rem;margin:18px 0 4px}
+h2{font-size:1.25rem;color:var(--head);border-left:4px solid var(--accent);
+   padding-left:12px;margin:44px 0 14px}
+h3{font-size:1.05rem;color:var(--head);margin:26px 0 8px}
+p{margin:10px 0}
+a{color:var(--accent)}
+.sub{color:var(--muted);font-size:.95rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+      padding:16px 18px;margin:14px 0}
+.formula{background:var(--bg2);border:1px solid var(--line);border-radius:8px;
+  padding:10px 14px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:.85rem;overflow-x:auto;color:var(--gk);margin:10px 0;white-space:pre}
+.tag{display:inline-block;border-radius:6px;padding:1px 9px;font-size:.78rem;
+     margin-right:6px;vertical-align:1px}
+.tag.math{background:#123b2e;color:var(--sig-c)}
+.tag.ai{background:#2a2450;color:#c3b8ff}
+.tag.human{background:#3b2d12;color:var(--sig-d)}
+.tag.zero{background:#1a2740;color:#9fc0ff}
+ul{padding-left:22px;margin:8px 0}
+li{margin:5px 0}
+.limits{border-left:3px solid var(--warn);background:var(--bg2);
+        border-radius:0 8px 8px 0;padding:10px 14px;margin:12px 0;font-size:.93rem}
+.limits b{color:var(--warn)}
+.honest{border-left:3px solid var(--accent2);background:var(--bg2);
+        border-radius:0 8px 8px 0;padding:10px 14px;margin:12px 0;font-size:.93rem}
+table{width:100%;border-collapse:collapse;font-size:.88rem;margin:12px 0}
+td,th{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;background:var(--bg2)}
+.toc{columns:2;column-gap:28px;font-size:.92rem}
+.toc a{display:block;padding:2px 0;text-decoration:none}
+.toc a:hover{text-decoration:underline}
+@media(max-width:600px){.toc{columns:1}}
+hr{border:0;border-top:1px solid var(--line);margin:36px 0}
+.fab{position:fixed;right:14px;bottom:14px;display:flex;gap:8px;z-index:9}
+.fab a,.fab button{background:var(--card);border:1px solid var(--line);
+  border-radius:999px;padding:8px 14px;font-size:.85rem;text-decoration:none;
+  color:var(--ink);cursor:pointer;font-family:inherit;line-height:1.3}
+.fab button:hover,.fab a:hover{border-color:var(--accent)}
+.arch-fig{margin:18px 0 6px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);text-align:center}.arch-fig img{width:100%;height:auto;display:block;border-radius:8px}.arch-fig figcaption{margin-top:8px;font-size:.86rem;color:var(--muted)}
+</style><link rel="stylesheet" href="/app/app-shell.css?v=20261214u9">
+</head><body><div class="wrap">
+
+<p class="sub"><a href="/">← 返回 Bibleome</a></p>
+<h1>方法論</h1>
+<p class="sub">每個功能背後點計、AI 用喺邊、邊啲係數學邊啲係判斷、有咩已知限制——全部喺呢頁公開。</p>
+
+<div class="card">
+<p><b>點解要公開方法論？</b></p>
+<p>聖經內容唔會改變，範圍明確（31,102 節）。呢個特性令 Bibleome 嘅每一個分析都可以<b>重複、檢驗、質疑</b>——而一個講自己「唔作經文」嘅工具，唯一取信於人嘅方法就係將成套方法攤開畀人睇。</p>
+<p>三個承諾：</p>
+<ul>
+<li><b>可追溯</b> — 每個輸出都可以追返去真實聖經文本</li>
+<li><b>可驗證</b> — 引用逐個對返資料庫，唔對就攔截</li>
+<li><b>唔作經文</b> — 檢索唔到就誠實答「搵唔到」，唔准填空</li>
+</ul>
+<p>發現任何錯誤或者唔同意任何方法，歡迎指正——批評係呢個項目嘅免費品質檢查。</p>
+</div>
+
+<h2 id="arch-diagram">原理架構圖（一）：數據地基、數學引擎與 AI 誠信機制</h2>
+<figure class="arch-fig">
+  <a href="/method/architecture-engine.png" target="_blank" rel="noopener">
+    <img src="/method/architecture-engine.png" alt="Bibleome 原理架構圖（一）：由最底層希伯來／希臘雙原子原文基因庫、公版對齊、跨語向量空間、八盞訊號燈到純數學與三層閘道 AI 誠信雙軌引擎" loading="lazy">
+  </a>
+  <figcaption>點擊圖片可開新分頁放大查閱原圖（2640×3456） · <a href="/main/#features-diagram">睇埋圖二：五大面層功能與 OIA 紀律 →</a></figcaption>
+</figure>
+
+<h2 id="toc">目錄</h2>
+<div class="toc">
+<a href="#arch-diagram">◦ 原理架構圖（一圖睇清）</a>
+<a href="#labels">◦ 三色標籤點讀</a>
+<a href="#foundation">◦ 數據地基（五層）</a>
+<a href="#seg">◦ 經文分段</a>
+<a href="#search">◦ 語義搜尋（同拒答機制）</a>
+<a href="#signals">◦ 訊號燈逐粒解</a>
+<a href="#allusion">◦ 迴響／引喻偵測</a>
+<a href="#loss">◦ 中譯損耗溫度計</a>
+<a href="#xt">◦ 譯本分歧</a>
+<a href="#chiasm">◦ 對稱結構（Chiasm）</a>
+<a href="#theme">◦ 主題軌跡（專題）</a>
+<a href="#support">◦ 教義支持度／驗講章</a>
+<a href="#orig">◦ 原文查詢</a>
+<a href="#starmap">◦ 星圖同共鳴</a>
+<a href="#oia">◦ OIA 歸納研經方法論（最新雙軸核查八階段＋流程圖）</a>
+<a href="#ai">◦ 「AI 點講」誠信機制</a>
+<a href="#answer-engine">◦ Bibleome 循證問答引擎（由下而上 × 閉卷立論＋流程圖）</a>
+<a href="#xref">◦ 連繫導讀</a>
+<a href="#grounding">◦ Grounding 憲法</a>
+<a href="#boundaries">◦ 屬靈界線・學術界線</a>
+<a href="#sources">◦ 數據來源同版權</a>
+<a href="#limits">◦ 已知限制（誠實清單）</a>
+</div>
+
+<h2 id="labels">三色標籤點讀</h2>
+<p>下面每個功能都標明佢嘅性質：</p>
+<p>
+<span class="tag math">純數學</span>唔涉及 AI 生成——同一輸入永遠同一輸出，任何人可重算<br>
+<span class="tag ai">LLM 生成</span>大型語言模型嘅判斷或文字——有錯嘅可能，全部經機械驗證，介面一律 🤖 標示<br>
+<span class="tag human">人手</span>人做嘅標註或審核<br>
+<span class="tag zero">零 LLM</span>成個功能完全冇用語言模型
+</p>
+
+<h2 id="foundation">數據地基（五層）</h2>
+<p>所有功能都起喺同一個地基上。理解咗地基，每個功能其實只係「一條公式」。</p>
+<div class="card">
+<p><b>第一層：對齊文本庫</b>（雙原子設計）——「節」係跨譯本、跨語言嘅對齊單位（約3:16 喺希臘文、和合本、KJV 都係約3:16）；「字」係原文分析單位（詞形、Strong's 編號、morphology），永遠掛喺節下面。</p>
+<p><b>第二層：標註層</b>——Strong's 詞典、原文形態學、段落分界、正典時序、Treasury of Scripture Knowledge（TSK）cross-reference。全部公版學術資源，唔係我哋作嘅。</p>
+<p><b>第三層：向量層</b>——每個字／節／段經 multilingual embedding model（bge-m3）變成高維向量，投入同一個意義空間。「意思」由此有咗座標，先至計得距離。</p>
+<p><b>第四層：兩個引擎</b>——A. 相似度數學（cos 距離、kNN、圖遍歷，冇 AI 都行）；B. LLM 判斷（「呢節支持呢個命題嗎？」呢類語義判斷）。</p>
+<p><b>第五層：Grounding 憲法</b>——橫跨所有層嘅鐵律，詳見<a href="#grounding">下文</a>。</p>
+</div>
+
+<h2 id="seg">經文分段 <span class="tag math">純數學</span><span class="tag human">人手標尺</span></h2>
+<p>你喺讀經模式見到嘅段落唔係跟章節切，係按語義同古代抄本證據切。</p>
+<p><b>方法</b>：以<b>馬所拉抄本（Masoretic Text）嘅古代段落標記</b>做地面真相——希伯來抄士喺公元一千年前已經標低段落開口（פ 開段 1,181 個、ס 半開段 1,952 個），新約用 World English Bible 嘅段落標記（14,648 個）。演算法以 פ 做硬約束、ס 做條件約束、譯本段標做候選點。</p>
+<p><b>驗證結果</b>：舊算法 53.1% 嘅切線穿越咗 Masoretic 邊界（即係一半係錯）；現行算法穿越率 4.7%、邊界命中率 93.9%，全經 5,883 段。</p>
+<div class="honest">我哋曾經試過「冇標尺調權重」——結果越調越差。嗰個版本冇部署，教訓記低咗：<b>冇地面真相嘅調參等於盲調</b>。而家每次改分段算法都要過 Masoretic 標尺先算數。</div>
+<div class="limits"><b>限制</b>：自動分段同文學結構嘅邊界唔完全一致（例如創世記 11 章嘅文學單元同自動段界有出入）。段落頁有「回報分段」掣，你嘅回報係我哋改善嘅數據。</div>
+
+<h2 id="search">語義搜尋（同拒答機制）<span class="tag math">純數學</span></h2>
+<p>你用「意思」搜經文（「軟弱變剛強嗰句」→ 林後 12:9），背後係向量距離：你嘅查詢同 31,102 節逐節計 cos 相似度，攞最近嘅。</p>
+<p><b>拒答機制</b>（重要）：離題查詢（例如「邊間茶餐廳好食」）都會有「最近」嘅經文，但嗰種近係假嘅。我哋實測發現單靠第一名嘅相似度分辨唔到真假（離題題可以攞 0.562，真題先 0.564），所以加咗第二判準——<b>峰值突出度</b>：</p>
+<div class="formula">margin = top1 − mean(rank 6..20)
+接受條件：top1 ≥ 0.56 且 margin ≥ 0.045</div>
+<p>意思係：真命中會「一支獨秀」，假命中係「全部都差唔多遠」。唔達標就誠實話你知搵唔到，唔會夾硬畀個答案你。</p>
+<div class="limits"><b>限制</b>：拒答門檻係喺樣本上校準嘅，會有錯殺（真問題被拒）同錯放（離題混入）。校準測試集持續擴充中。</div>
+
+<h2 id="signals">訊號燈逐粒解</h2>
+<p>查經模式每段經文頭部嘅小燈，話你知呢段有咩「肉眼睇唔到嘅嘢」。<b>實色＝有客觀背書；空心＝純演算法候選，未經確認</b>。</p>
+<table>
+<tr><th>燈</th><th>意思</th><th>亮燈條件</th><th>性質</th></tr>
+<tr><td>🔗 實色</td><td>舊約迴響（已確認）</td><td>演算法偵測結果同 TSK cross-reference（歷代讀者智慧）吻合</td><td>數學＋人類傳統背書</td></tr>
+<tr><td>🔗 空心</td><td>候選迴響</td><td>演算法偵測到、但未有傳統背書</td><td>純演算法，可能係新發現亦可能係誤判</td></tr>
+<tr><td>🌡️</td><td>中譯損耗偏高</td><td>該段損耗喺全經第 80 百分位以上</td><td>純數學</td></tr>
+<tr><td>🔀</td><td>譯本分歧偏高</td><td>跨譯本方差喺全經第 90 百分位以上</td><td>純數學、零 LLM</td></tr>
+<tr><td>🔄</td><td>對稱結構候選</td><td>置換檢定 z ≥ 2 嘅 chiasm 候選</td><td>純數學，標明候選</td></tr>
+<tr><td>🏷️</td><td>主題標籤</td><td>段落同主題向量距離達標</td><td>純數學</td></tr>
+<tr><td>📊</td><td>常被引用</td><td>TSK 有 25 條以上 cross-ref 指向呢段</td><td>歷代讀者數據</td></tr>
+</table>
+
+<h2 id="allusion">迴響／引喻偵測 <span class="tag math">純數學</span></h2>
+<p>新約作者引舊約好多時唔會寫「經上記著說」——係暗引、迴響（echo）。以前要學者畢生功力（Richard Hays 用成世人做保羅書信），我哋將佢個直覺變成公式，全配對掃描：</p>
+<div class="formula">Allusion(a,b) = α·cos(E(a),E(b))     ← 語義相似
+             + β·罕見詞重疊(a,b)      ← 共用罕見字（IDF 加權）
+             + γ·句法平行度</div>
+<p><b>比對基礎</b>：希臘文新約（SBLGNT）× 七十士譯本（LXX，22,984 節）——新約作者引嘅正正係呢個希臘文舊約，同語言比對先做得準（罕見詞要用希臘文 IDF 計）。</p>
+<p><b>驗證</b>：演算法結果同 TSK 已知 cross-reference 對照，確認率 62.3%（249/400）。呢啲吻合嘅就係「實色」；演算法搵到但傳統冇記載嘅係「空心候選」。</p>
+<div class="honest">開發途中發現 LXX 詩篇編號同希伯來聖經差一章（LXX 詩 9 = 希伯來詩 9+10）。未修正之前詩篇引用確認率得 2%（非詩篇 81%）——即係成個詩篇被系統性錯判。已加編號換算表＋容差。記低呢件事係想話你知：<b>呢類數據陷阱一定仲有，發現一個修一個</b>。</div>
+
+<h2 id="loss">中譯損耗溫度計 <span class="tag math">純數學</span></h2>
+<p>「呢節讀中文，同讀原文差幾遠？」逐節計原文同中譯喺同一意義空間嘅距離：</p>
+<div class="formula">Loss(v) = 1 − cos(E_原文(v), E_中譯(v))</div>
+<p>損耗高唔代表譯得差——好多時係原文有中文冇對應嘅概念（例如 <i>hesed</i>、動詞時態）。溫度計嘅用途係話你知：<b>呢段值得撳入去睇原文</b>。</p>
+<div class="limits"><b>限制</b>：跨語言 embedding 本身有語言偏差，損耗分數係指標唔係定論；同一段唔同譯本可比，唔同語系之間嘅絕對值要小心解讀。</div>
+
+<h2 id="xt">譯本分歧 <span class="tag math">純數學</span><span class="tag zero">零 LLM</span></h2>
+<p>每個譯本都係一代學者嘅解經判斷嘅結晶。當幾個譯本喺同一節各走各路，嗰度好可能有<b>翻譯難點（crux）</b>。方法：同一節攞齊各譯本（和合本繁／簡、文理和合本、KJV、WEB 起步，公版譯本陸續擴充），按（卷,章,節）對齊拼向量，計跨譯本方差。方差喺全經第 90 百分位以上就亮 🔀 燈。</p>
+<p>成個功能<b>零 LLM</b>——分歧係譯本自己講嘅，唔係 AI 判斷。已知翻譯難點做咗品質閘：出名嘅 crux 一定要浮得上嚟，先信呢個指標。</p>
+<p>分歧點嘅<b>解釋</b>（點解譯法唔同）係另一回事——嗰個係 LLM 生成，跟「AI 點講」同一套驗證，見<a href="#ai">下文</a>。</p>
+
+<h2 id="chiasm">對稱結構（Chiasm）<span class="tag math">純數學</span></h2>
+<p>希伯來文學鍾意 A-B-C-B'-A' 對稱寫法，中心＝重點。學者靠眼力搵咗幾十年，我哋全本掃描：</p>
+<div class="formula">ChiasmScore(段落) = max 對稱配對嘅 Σ cos(E(unitᵢ), E(unit₋ᵢ))</div>
+<p><b>防自欺機制</b>：對稱分數高唔一定係真結構——隨機文本都會撞出對稱。所以加咗<b>置換檢定</b>：將同一批段落打亂做虛無分布，z ≥ 2（明顯超出隨機水平）先算候選。候選由 18,290 個過濾剩 213 個。</p>
+<div class="honest">收緊門檻之後，兩段學界公認嘅對稱結構（創 11 巴別塔、太 6）跌出咗候選榜——因為佢哋嘅文學邊界同我哋嘅自動分段唔完全對齊。我哋選擇誠實記低呢件事，而唔係放寬門檻遷就。所有 chiasm 燈都標明「候選」。</div>
+
+<h2 id="theme">主題軌跡（專題）<span class="tag math">純數學</span></h2>
+<p>「聖靈」呢個主題喺邊卷書萌芽、邊卷書爆發？每個主題做一個主題向量，沿正典時序逐卷計：</p>
+<div class="formula">濃度 Intensity(theme, book) = mean cos(E(verse), E(theme))
+份量 Volume(theme, book)   = 超過全經第 99 百分位嘅節數</div>
+<p><b>兩個數分開報</b>：濃度＝呢卷書講呢個主題講得幾集中；份量＝講咗幾多。「使徒行傳聖靈爆發」係份量嘅事。主題向量用<b>跨約多詞彙變體逐節取最大值</b>——單一詞彙會系統性漏測舊約（舊約講聖靈嘅字眼同新約唔同）。</p>
+<div class="honest">早期版本主題向量只用新約詞彙，士師記 6:34「耶和華的靈降在基甸身上」呢類經文被漏測。修正後三個規格指定測試案例全中。另外修正過長度偏見（長節天然分高）。</div>
+
+<h2 id="support">教義支持度／驗講章 <span class="tag ai">LLM 判斷</span></h2>
+<p>「呢個講法其實有幾多經文撐？」將神學命題拆做 claim，逐節交 LLM 判斷三分類（支持／中性／張力）：</p>
+<div class="formula">SupportScore(claim) = Σ wᵢ · entail(verseᵢ, claim)</div>
+<p>輸出支持經文＋張力經文＋分數。用途：驗講章（篇道有幾多真經文支撐）、搵出「成日俾人引用但文脈唔支持」嘅經文。</p>
+<div class="limits"><b>限制</b>：entailment 係 LLM 判斷，唔係數學——判斷可能錯，尤其神學細微位。呢個工具嘅輸出係「經文證據嘅整理」，唔係神學裁決。重大教義請以聖經原文同你嘅信仰群體為準。</div>
+
+<h2 id="orig">原文查詢 <span class="tag math">純數學</span><span class="tag human">公版標註</span></h2>
+<p>逐字原文（希伯來文 WLC／希臘文 SBLGNT）＋Strong's 編號＋詞形分析，全部公版學術數據。字級另有 7,332 個 Strong's lemma 向量（詞形＋音譯＋詞典義），支援 <i>agapaō</i> vs <i>phileō</i> 呢類原文辨義——計嘅係詞義距離，唔係 AI 作解釋。</p>
+
+<h2 id="starmap">星圖同共鳴 <span class="tag math">純數學</span></h2>
+<p><b>星圖</b>：31,102 節嘅向量用 UMAP 降維成 2D 星系——意思相近嘅經文自然聚埋，跨卷主題成星雲。降維會損失資訊，星圖係導航介面，唔係精確距離圖。</p>
+<p><b>共鳴</b>（寫低你嘅心事）：你寫嘅嘢同全經做語義配對，搵出「同你而家嘅處境最有共鳴」嘅經文，並且喺星圖上畫出條路徑。</p>
+<div class="card"><b>危機分流</b>：如果輸入觸及自傷等危機訊號，系統唔會做經文配對——會直接顯示求助熱線（呢個判斷用<b>確定性詞表</b>喺伺服器端做，唔靠 AI，因為呢度唔容許有 AI 嘅不確定性）。呢個係安全網，優先過一切功能。</div>
+
+<h2 id="oia">OIA 歸納研經方法論（物理隔離純 O × 雙軸核查 Duet × 統一生成 A+洞見）<span class="tag math">O</span><span class="tag ai">I</span><span class="tag human">A</span></h2>
+<p>小組查經跟 <b>OIA（觀察 Observation／解釋 Interpretation／應用 Application）</b>三層。我哋刻意執行兩條核心紀律：第一係<b>自動化梯度</b>（O 客觀預填、I 多立場並列、A 絕不代答人生）；第二係<b>物理隔離防火牆</b>——做 O 觀察嗰陣，系統喺程式層面徹底屏蔽外部年代、地點前史、跨卷引用與神學詮釋，強制「先見經文，後見背景」，唔俾歷史解說污染純文本觀察。</p>
+
+<figure class="arch-fig">
+  <a href="/method/oia-methodology-flowchart-v4-icontext-tacit.png" target="_blank" rel="noopener">
+    <img src="/method/oia-methodology-flowchart-v4-icontext-tacit.png" alt="Bibleome 完整 OIA 歸納研經方法論架構圖：Stage 0 確定性原文本底座與 21 組 0 GPU 查經透鏡、Stage 1a 純文本盲讀 O 物理防火牆、O→I 高信心歷史時空背景橋樑（OpenBible 高信心 GPS 座標距離、STEPBible TIPNR 實證家譜、26 顆時間線鐵釘與希伯來陰陽曆九大節期、同心圓錨點 R1-R4，嚴守四條客觀防火牆且嚴禁寫入 O 層）、Stage 1b 雙甲協同（tacit 甲 oia-craft v0.8.0 55 招客觀查經技巧）與雙機生成純 I 解釋、五道硬檢與 bibleome 甲 OC1.2-1.6 客觀防錯及 A+ 嫁接、Stage 1.3a/1.3b 雙軸核查、Stage 1.5 兩步原則抽離階梯 bridge 與輕量 A+，以及 Stage 2 Plain-Think 防吃字零簡體在地化與全站六向聯網發布" loading="lazy">
+  </a>
+  <figcaption>Bibleome 完整 OIA 歸納研經方法論架構圖（I 層高信心時地人曆橋樑 × 雙甲 55 招 Tacit v0.8.0 版 · 點擊開新分頁放大查閱原圖 1600×2719）</figcaption>
+</figure>
+
+<h3>自動化梯度（工具嘅本分）</h3>
+<ul>
+<li><b>O 觀察（物理盲讀・純文本鎖定）</b>——只見本段經文與原文逐字詞表，專注段落切分、文體、重複字根、對稱結構與文本張力；客觀事實由確定性數據預填</li>
+<li><b>I 解釋（歷史橋樑＋跨傳統並列）</b>——O 鎖定後始解鎖時間線、地點前史、人物家譜、典故與譯本分歧；神學難點強制並列唔同傳統立場、零判詞，判斷留返畀你</li>
+<li><b>A 應用（古為今用三步・禁說教）</b>——依「當日受眾意義 → 一般通則（<code>meta.principle</code>）→ 今日開放式提問」呈現，嚴禁命令式祈使句；應用係聖靈同你自己嘅事，AI 內容永遠排喺你嘅留白之後</li>
+</ul>
+<p>呢條梯度係<b>紀律</b>，唔係技術限制——技術上幫你寫晒好容易，但咁樣就僭越咗工具嘅本分。</p>
+
+<h3>八階段 OIA 生產與雙軸核查流水線</h3>
+<table>
+<tr><th style="width:24%">階段</th><th>做法與硬性規格</th></tr>
+<tr>
+  <td><b>Stage 0</b><br>確定性原文本底座<br><span class="tag zero">0 GPU</span></td>
+  <td>希伯來文 WLC ＋ 希臘文 OpenGNT／SBLGNT 逐字詞法、Strong's 詞典與全經罕見詞（<code>df ≤ 5</code>）；加上純數學結構訊號：BibleML 語篇邏輯與詞態、交錯對稱（Chiasm）、同字根雙關（Polysemy）及一譯多字。全部零幻覺確定性數據。</td>
+</tr>
+<tr>
+  <td><b>Stage 1a</b><br>純文本盲讀 O 觀察<br><span class="tag math">物理防火牆</span></td>
+  <td>獨立盲讀步驟（約 8 秒）：模型<b>只見本段經文與原文詞表</b>，物理屏蔽主前／主後年份、地點前史、跨卷引用與神學詮釋，產出並鎖定 <code>segments</code>（段落切分）、<code>observations</code>（規範化 <code>OBS_KIND</code> 客觀文本觀察）與 <code>layer_notes</code>。經確定性硬檢：段落無縫鋪滿、本段座標鎖定，並強制攔截偷渡外部 BC/AD 年份或外語雜訊。</td>
+</tr>
+<tr>
+  <td><b>O → I 橋樑</b><br>高信心時地人曆解鎖<br><span class="tag zero">0 GPU・嚴禁入 O</span></td>
+  <td>純文本 O 鎖定後始按需注入（<b>四條客觀防火牆：嚴禁寫入 O 層 <code>observations[]</code>、強制標明經文／史料出處、爭議年代與遺址並列零站隊、無相關訊號段落零注入</b>）：① <b>確定性時間線＋希伯來陰陽曆／九大節期</b>（26 顆 <code>precision ≤ 1y</code> 天文考古鐵釘，爭議候選如 AD 30 ∥ AD 33 並列）；② <b>OpenBible 高信心 GPS 座標距離與方位</b>（僅就 <code>geo_confidence ≥ 300</code> 遺址計算實測公里與方位，低信心爭議遺址標註存疑不硬猜）；③ <b>STEPBible TIPNR 實證家譜＋同名消歧</b>（1–2 跳經文出處直系血親 <code>kg_edges</code>，只陳客觀關係、嚴禁腦補未明言心理動機）；④ <b>同心圓跨卷錨點 R1–R4</b> ＋ 66 卷 7,994 微事件地點／人物前史與譯本分歧。</td>
+</tr>
+<tr>
+  <td><b>Stage 1b</b><br>雙甲協同生成純 I 解釋<br><span class="tag ai">Qwen ∥ Gemma</span><span class="tag math">55 招 Tacit</span></td>
+  <td>WorkerHost 主力（<code>qwen4-35b-a3b</code>）與 PrimaryHost 協同（<code>gemma26-duet</code>）接收「已鎖定 O ＋ I 層高信心時地人曆橋樑 ＋ 21 組 0 GPU 數據透鏡 ＋ <a href="/tacit/"><code>tacit</code> 甲 <code>oia-craft v0.8.0</code> 55 招客觀查經技巧</a>」（依 66 卷文體自動路由 4 招微動作，嚴守四宗派刀切原則：只教方法、不預設神學結論），單次推理分欄產出 <b>I-1 經文內證底座</b>（<code>meta.genre_frame</code>、<code>reading_lens</code>、<code>parallel_comparison</code>、純內證 <code>theses</code>／<code>answers</code>、四傳統並列張力與詞彙表）＋ <b>I-2 時空與文化背景深化</b>（<code>context_insight</code>，僅於命中高信心地理／家譜／年曆／考古／六大文化語料時出現，零重複、零額外 GPU）；<b>A 應用、兩步抽離 <code>bridge</code>、洞見與標籤解耦後置</b>至 Stage 1.5。</td>
+</tr>
+<tr>
+  <td><b>5-Gate ＋ A+</b><br>確定性硬檢與安全嫁接<br><span class="tag math">1+1 &gt; 2</span></td>
+  <td>五道硬檢閘門：① Schema／完整作答、② 經節座標白名單、③ 原文字與 Strong's 白名單、④ 禁說教／判詞、⑤ 段落無縫鋪滿。過關後以 <b>Append-Only A+ 擇優嫁接</b>保留勝方純 O+I 底座不改寫，逐條試驗追加敗方獨有發現——任何一條導致退化即自動回滾，並設 Bounce 無損還原已驗證嘅嫁接、應用與洞見。</td>
+</tr>
+<tr>
+  <td><b>Stage 1.3a</b><br>神性與天父心腸核查<br><span class="tag ai">5 桶真 Duet</span><span class="tag math">共識輕量 A+</span></td>
+  <td>PrimaryHost（Gemma <code>think=True</code>）∥ WorkerHost（Qwen 27B）背對背執行 <b>5 桶中立核查</b>：<code>explicit_love_mercy</code>（明文神愛憐憫）、<code>protective_covenant</code>（保護性盟約）｜<code>holy_judgment</code>（聖潔審判警告）、<code>sovereign_wisdom</code>（主權與智慧）、<code>human_or_silent</code>（人類焦點／神留白）。<b>共識輕量 A+（0 GPU）</b>：兩機同桶即免裁判放行，合併節數聯集並附加第二機不重疊細節 <code>peer_note</code>；分歧交匿名證據裁決官定奪且嚴禁跨桶混併。<b>抗閃避 × 反穿鑿附會雙硬鎖</b>：明文神愛必以「對象不配 × 代價反差」核實；屬後三桶或欠缺本段精確節數證據，Python 強制清空 <code>love_signal</code> 與 <code>peer_note</code>。</td>
+</tr>
+<tr>
+  <td><b>Stage 1.3b</b><br>人性情感與掙扎核查<br><span class="tag ai">5 桶真 Duet</span><span class="tag math">共識輕量 A+</span></td>
+  <td>與 1.3a 同構之雙機真 Duet <b>5 桶中立核查</b>：<code>vulnerability_pain</code>（赤裸脆弱痛苦）、<code>conflict_defense</code>（內心撕裂防衛）、<code>rupture_longing</code>（關係裂痕渴望）、<code>trust_or_worship</code>（壓力中忠信敬拜）｜<code>non_emotional</code>（純結構無心理戲）。同桶觸發<b>共識輕量 A+（0 GPU）</b>合併節數證據與互補人物線索 <code>peer_note</code>，分歧交匿名盲裁。核查聚焦經文真實台詞、動作與留白，純會幕尺寸、家譜或律法條文強制歸入第 ⑤ 桶並由 Python 清空 <code>human_signal</code>，嚴禁過度心理化或假創傷腦補。</td>
+</tr>
+<tr>
+  <td><b>Stage 1.5</b><br>統一生成＋輕量 A+<br><span class="tag ai">匿名盲評</span><span class="tag math">1+1 &gt; 2</span></td>
+  <td>承接 <b>1.3a × 1.3b（含共識 <code>peer_note</code>）</b>雙軸信號與完整 A+ 底座，雙機並行一次過生成 <b>2–3 條 <code>applications</code> ＋ 單一高階 <code>insight</code> ＋ 2–5 個原生處境 <code>hashtags</code></b>（<b>89 個標準詞表 slug</b>＋空泛詞黑名單，支援 <a href="/hashtags/">處境標籤 Hybrid RRF 搜尋</a>），貫徹神人相遇焦點、去職場模板與禁說教／黑話／音譯鐵律後隨機換序匿名盲評二選一。<b>Stage 1.5 輕量 A+</b>：① 對敗方獨有且不重疊嘅 <code>applications[]</code> 做去職場模板預篩 → 索引揀選最多追加 <b>1 條</b>互補應用（上限 4 條）→ 全五道硬檢試跑、任何違規即自動回滾；② 零額外 GPU 擇優補入最多 <b>1 個</b> 89 詞表標準 <code>hashtags</code>（優先補齊 1.3a 天父心腸／1.3b 人性維度，上限 5 個）。</td>
+</tr>
+<tr>
+  <td><b>Stage 2</b><br>Plain-Think 在地化＋聯網<br><span class="tag math">EN ⇄ 繁中</span></td>
+  <td>去 JSON 殼高流暢在地化（<code>bibleome.com</code> → <code>zh.bibleome.com</code>）：Python 鎖定全部結構與座標 → <code>gemma26-duet (think=True)</code> 分批純文字意譯對齊現代繁體和合本 → 殘漏救援＋<b>零漏譯門檻</b>（不齊即自動回退雙機合奏）＋ <code>oia_sanitizer</code>；並將每段經文嘅人物、地點、時間與微事件同站內 <a href="/timeline/">/timeline/ 時間線</a>、<a href="/tree/">/tree/ 互動家譜</a> 及 <a href="/map/">/map/ 聖經地圖</a> 全面四向互通。</td>
+</tr>
+</table>
+
+<div class="honest"><b>點解一定要做「兩步物理隔離」而唔係一句 prompt 叫 AI 唔好劇透？</b>實測證明，只要 prompt 同時塞咗歷史年份同跨卷引用，語言模型好容易喺 O 觀察段不自覺滲入「主前 970 年」「呼應新約」等事後詮釋。將 Stage 1a 同 Stage 1b 喺程式層面物理切開，先至真正做到「先客觀觀察文本，再進入歷史背景解釋」。</div>
+
+<h2 id="ai">「AI 點講」誠信機制 <span class="tag ai">LLM 生成</span></h2>
+<p>🤖 AI 點講係全站最深度嘅 LLM 功能：對一段經文一次過生成觀察、主旨候選、難點（強制多立場）、應用建議、AI 分段、迴響註解、詞彙表。正因為佢係「AI 講嘢」，佢受最嚴嘅機械驗證——<b>任何一項唔過，成盤輸出作廢重試</b>：</p>
+<table>
+<tr><th>驗證</th><th>點做</th></tr>
+<tr><td>引用白名單</td><td>AI 只准引用系統檢索出嘅經文；每個引用逐個對返資料庫，唔存在或者文本唔一致就攔截</td></tr>
+<tr><td>原文聲稱驗證</td><td>AI 提到嘅每個原文字（字形／音譯／Strong's 編號）都必須真係喺本段嘅字級數據出現過——「憑記憶」等於「作」，一律當錯</td></tr>
+<tr><td>難點多立場</td><td>解經難點強制列出唔同傳統嘅觀點（標明傳統名稱），唔准單一立場冒充定論</td></tr>
+<tr><td>應用禁祈使句</td><td>A 層唔准用命令式口吻指揮你嘅人生</td></tr>
+<tr><td>詞彙表</td><td>每個原文字旁邊有結構化譯義，唔使估</td></tr>
+<tr><td>⚑ 回報下架</td><td>任何人可以回報有問題嘅 AI 內容；一人一票，累積三票自動下架</td></tr>
+<tr><td>版本化</td><td>生成 prompt 升級後可以重新生成，新版失敗有舊版兜底，版本清單公開</td></tr>
+</table>
+<p><b>生成模式</b>：按需生成＋永久快取——第一個人為呢段經文「開荒」之後，全世界之後打開都係即時、免費。AI 內容全部 🤖 標示，同人手內容永不混淆。</p>
+<div class="limits"><b>限制</b>：機械驗證捉到「作經文」「作原文」，捉唔到「解錯經」。AI 嘅解釋可能有錯——請當佢係一個做咗功課嘅同行者，唔係權威。引用一律自己揭返本聖經核對。</div>
+
+<h2 id="answer-engine">Bibleome 循證問答引擎（由下而上 × 閉卷立論 × 零幻覺守衛） <span class="tag math">純程式先算</span><span class="tag ai">Grok 閉卷</span><span class="tag zero">0% GPU</span></h2>
+<p>市面上普通聖經 AI／RAG 往往係「向量撈幾段經文 → LLM 憑預訓練記憶背書 → 攞經文佐證自己既定結論」。<a href="/answer/"><b>Bibleome 循證問答引擎（/answer/）</b></a>反其道而行：<b>先由純程式計算全經 31,102 節無偏統計、六層證據與無監督聚類並鎖定短碼卷宗，再讓 Grok 嚴格閉卷正面立論，最後由確定性守衛 <code>QA_G1–QA_G5</code> 驗收</b>。</p>
+
+<figure class="arch-fig">
+  <a href="/method/answer-engine-flowchart.png" target="_blank" rel="noopener">
+    <img src="/method/answer-engine-flowchart.png" alt="Bibleome 循證問答引擎（Answer Engine）原理流程圖：Stage 0 標準化與語意快取、Stage 1 四類題型路由與白名單核驗、Stage 2 全經 31,102 節統計與六層 Dataome 並行檢索、Stage 3 無監督聚類與鎖定短碼證據卷宗、Stage 4 Grok 閉卷正面立論、Stage 5 QA_G1–QA_G5 零幻覺守衛與快取飛輪" loading="lazy">
+  </a>
+  <figcaption>點擊圖片可開新分頁放大查閱原圖（2560×2950 Retina PNG） · <a href="/answer/">立即體驗 Bibleome 循證問答引擎（/answer/）→</a></figcaption>
+</figure>
+
+<h3>何時用程式？何時用 LLM？（六階段分工）</h3>
+<p>核心鐵律：<b>凡係「查、數、算、聚、連、驗、防幻覺」100% 用程式（0% GPU、≤1 秒、可重現）；凡係「理解模糊自然語言、將鎖定證據綜合成正面立論、抽檢軟性套話」先用 LLM（嚴格閉卷、受限 Schema）</b>。</p>
+<table>
+<tr><th style="width:24%">階段與執行者</th><th>做法與硬性規格</th></tr>
+<tr>
+  <td><b>Stage 0</b><br>正規化與語意快取<br><span class="tag math">100% 程式</span></td>
+  <td>清理輸入並正規化繁簡／中英，先查 <code>qa_answers</code> 精確快取與語意快取（<code>bge-m3</code> cosine ≥ 0.94）。已驗證過嘅熱門或相近題目直接 <b>0 LLM 秒回</b>。</td>
+</tr>
+<tr>
+  <td><b>Stage 1</b><br>四類題型分流與種子解析<br><span class="tag math">程式優先</span></td>
+  <td>自動區分 <b>① 概念定義</b>（如「什麼是智慧？」）、<b>② 張力矛盾</b>（如「信心定行為稱義？」）、<b>③ 處境應用</b>（如「職場遇不公怎麼辦？」）、<b>④ 經文歷史</b>（如「羅馬書 8 章」）；解析 Strong's 詞族、經文座標、正典母題與現代處境標籤，所有 ID 強制回查 MySQL 核驗（<b>虛構 ID 率 0%</b>）。</td>
+</tr>
+<tr>
+  <td><b>Stage 2</b><br>全經數學 × 六層並行檢索<br><span class="tag math">100% 程式</span><span class="tag zero">0% GPU</span></td>
+  <td>約 0.5 秒內並行拉齊六層證據：① 全經 31,102 節無偏體裁分佈、原文 <b>PMI 共現詞</b><code>[P#]</code> 與 5,565 條 <b>LXX 跨約詞橋</b><code>[L#]</code>；② 182 條<b>正典意思聯網母題</b><code>[M#]</code>（覆蓋 92.6% 段落）；③ 41 對盲審<b>相反張力對</b><code>[O#]</code>、14,916 條多傳統張力<code>[T#]</code> 與 49 對跨詞深層呼應<code>[X#]</code>；④ 純 CPU <code>bge-m3</code> 雙軌語意檢索命中之 <b>OIA 段落＋真實經文</b><code>[V#]</code>；⑤ 124 條<b>考古實物與時代背景</b><code>[R#]</code>；⑥ 140 篇已核實同儕審查<b>現代七科 DOI 研究</b><code>[D#]</code>。</td>
+</tr>
+<tr>
+  <td><b>Stage 3</b><br>無監督浮現、偏差診斷與鎖卷宗<br><span class="tag math">100% 程式</span><span class="tag zero">Fast Mode</span></td>
+  <td>對命中 OIA 向量跑 <b>Silhouette 自動選 k 聚類</b><code>[C#]</code>（抽 TF-IDF 高辨識詞與數學中心 Medoid；不足 12 段自動降級不硬湊）；自動比對「全經體裁分佈 vs 當前 OIA 樣本分佈」產出 <code>coverage_disclosure</code>；封裝帶 <code>SHA-256</code> 與白名單之不可篡改 <b>Evidence Dossier v1.0</b>。前端 1–2 秒即先渲染<b>免費即時證據儀表板</b>（<code>GET /api/answer/evidence</code>）。</td>
+</tr>
+<tr>
+  <td><b>Stage 4</b><br>Grok 嚴格閉卷正面立論<br><span class="tag ai">Grok 閉卷</span><span class="tag zero">0% GPU</span></td>
+  <td>由非同步背景 Worker（<code>grok-4.7-build-fast</code>）只讀取鎖定 <code>Evidence Dossier</code>，強制四段結構：<b>正面核心立論</b>（首段直答原題）→ <b>由下而上浮現維度</b> → <b>反面張力與四傳統光譜</b> → <b>歷史實境與現代 DOI 對話</b>；每項核心主張必內聯卷宗短碼，瀏覽器點擊短碼即定位高亮來源卡。</td>
+</tr>
+<tr>
+  <td><b>Stage 5</b><br><code>QA_G1–QA_G5</code> 確定性守衛<br><span class="tag math">100% 必跑</span></td>
+  <td><b>QA_G1</b> 經文／Strong's／DOI 白名單 100% 零幻覺；<b>QA_G2</b> 短碼全部有效且核心綁定率 ≥ 90%；<b>QA_G3</b> 四傳統中立並強制呈現卷宗張力對；<b>QA_G4</b> 繁中過 OpenCC＋港式異體守衛、英文嚴守 0 CJK；<b>QA_G5</b> 程式端強制掛載樣本覆蓋與偏差聲明卡。任何硬閘違規即帶錯誤清單自動定向重寫（最多 1 次）；公開百科入庫額外加跑反套話獨立盲審。</td>
+</tr>
+</table>
+
+<div class="honest"><b>實測表現與誠實邊界</b>：喺 20 題橫跨四類題型基準實測中，引擎達成 <b>QA_G1–QA_G5 零幻覺通過 20/20（100%）</b>、短碼綁定率 <b>1.00</b>、純程式卷宗 P50 = <b>514ms</b>，並喺對照裸 Grok 盲評中 <b>4/4 全勝</b>。深度 OIA 語意庫目前仍隨每日批次持續增長（已覆蓋 1,660+ / 5,883 段），故每次回答均由程式自動附上即時覆蓋率與書卷樣本偏差聲明，絕不將局部樣本包裝成全經定論。</div>
+
+<h2 id="xref">連繫導讀 <span class="tag math">純數學</span><span class="tag zero">排序零 LLM</span></h2>
+<p>每段經文嘅相關經文（cross-reference）用複合分數排序：TSK 傳統背書＋語義相似度＋共用原文詞。每條連繫有「證據行」——話你知<b>點解</b>呢兩段有關（共用邊個罕見原文字、邊個主題）。排序同證據完全零 LLM；連繫嘅文字解釋先係 LLM 生成（按需、經驗證、🤖 標示）。</p>
+
+<h2 id="grounding">Grounding 憲法</h2>
+<div class="card">
+<p>橫跨全站嘅三條鐵律，冇佢上面全部唔可信：</p>
+<ul>
+<li><b>Retrieved-only</b> — AI 只可引用系統檢索出嘅真實文本，唔准靠記憶「背」經文（背錯就係作）</li>
+<li><b>Citation 逐個驗證</b> — 輸出入面每個經文引用，機器對返資料庫確認存在＋文本一致，唔對就攔截成個輸出</li>
+<li><b>降級回應</b> — 檢索無結果就誠實答「搵唔到」；寧願冇答案，唔要假答案</li>
+</ul>
+</div>
+
+<h2 id="boundaries">屬靈界線・學術界線</h2>
+<h3>屬靈界線</h3>
+<ul>
+<li>Bibleome 係<b>研經助手，唔係屬靈權威</b>——工具唔代替禱告、聖靈同教會群體</li>
+<li>神學敏感題目：呈現不同宗派觀點，並提示「重大教義請諮詢你嘅牧者／信仰群體」</li>
+<li>AI 輸出可能有錯：引用請自己揭返本聖經核對</li>
+</ul>
+<h3>學術界線</h3>
+<ul>
+<li>❌ <b>絕不涉足</b>字母代碼（gematria）、Bible Code（等距字母序列）等數字命理——學界已證實係 pattern-hunting 假象</li>
+<li>✅ 我哋計嘅係<b>語義嘅數學</b>（embedding 承載意思），唔係字母表面嘅數字遊戲；每個結論可追溯真實文本證據</li>
+<li>統計方法有防自欺設計：置換檢定（chiasm）、地面真相標尺（分段）、已知案例品質閘（譯本分歧）、拒答校準（搜尋）</li>
+</ul>
+
+<h2 id="sources">數據來源同版權</h2>
+<table>
+<tr><th>類別</th><th>來源</th><th>版權</th></tr>
+<tr><td>中文譯本</td><td>和合本（1919）、文理和合本（1919）</td><td>公有領域</td></tr>
+<tr><td>英文譯本</td><td>KJV、World English Bible</td><td>公有領域</td></tr>
+<tr><td>希伯來原文</td><td>Westminster Leningrad Codex</td><td>公開學術資源</td></tr>
+<tr><td>希臘文新約</td><td>SBLGNT</td><td>公開授權</td></tr>
+<tr><td>七十士譯本</td><td>LXX（公版電子文本）</td><td>公有領域</td></tr>
+<tr><td>原文詞典</td><td>Strong's Concordance</td><td>公有領域</td></tr>
+<tr><td>Cross-reference</td><td>Treasury of Scripture Knowledge</td><td>公有領域</td></tr>
+<tr><td>段落標記</td><td>Masoretic פ／ס 標記（BHS 傳承）、WEB 段標</td><td>公開學術資源</td></tr>
+</table>
+<p class="sub">我哋刻意只用公版／公開授權資源起地基——呢個項目嘅成果先可以反過嚟開放。有版權嘅現代譯本（ESV、NIV、新譯本等）唔喺本站提供全文。</p>
+
+<h2 id="limits">已知限制（誠實清單）</h2>
+<ul>
+<li><b>自動分段 ≠ 文學邊界</b>——4.7% 穿越率唔係 0%，個別段落切法同文學結構有出入</li>
+<li><b>Embedding 有偏差</b>——跨語言向量空間唔完美，損耗／分歧分數係指標唔係定論</li>
+<li><b>迴響候選有誤判</b>——空心燈係演算法假說，62.3% 傳統確認率同時意味住有偵測唔到同錯偵測</li>
+<li><b>LLM 內容可能解錯經</b>——機械驗證保證「冇作經文」，唔保證「解得啱」</li>
+<li><b>拒答會錯殺</b>——語義搜尋門檻寧嚴勿寬，有真問題會被拒</li>
+<li><b>人手抽驗持續進行</b>——AI 生成內容嘅系統性人工覆核仲喺度做緊，未完成</li>
+</ul>
+<p>呢個清單會隨開發更新。我哋嘅原則：<b>發現問題就記低佢，唔收埋佢</b>。</p>
+
+
+<section id="kg-attribution" style="margin-top:28px;padding:18px;border:1px solid var(--line, #2a3345);border-radius:12px">
+  <h2>聖經事實型實體知識圖譜 — 開放授權與數據鳴謝（CC BY 4.0）</h2>
+  <p>Bibleome 之人物、地點、家族關係、跨約 Strong's 打通及古代地理座標圖譜，嚴格採用 <b>Creative Commons Attribution 4.0 International（CC BY 4.0）</b> 授權之權威開源數據建置（零 ShareAlike 限制）：</p>
+  <ul>
+    <li><b>STEPBible TIPNR</b>（<i>Translators Individualised Proper Names with all References</i>）：由 <a href="https://www.stepbible.org" target="_blank" rel="noopener">STEPBible.org</a> 基於劍橋丁道爾研究中心（Tyndale House, Cambridge）成果建置（<a href="https://github.com/STEPBible/STEPBible-Data" target="_blank" rel="noopener">GitHub</a>，<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>）。Bibleome 將其整理為 MySQL 關聯圖譜並自動對齊和合本繁體中文譯名。</li>
+    <li><b>OpenBible.info Bible Geocoding Data</b>：古代聖經地名鑑定與 GPS 經緯度資料由 <a href="https://www.openbible.info/geo/" target="_blank" rel="noopener">OpenBible.info</a> 提供（<a href="https://github.com/openbibleinfo/Bible-Geocoding-Data" target="_blank" rel="noopener">GitHub</a>，<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>）。</li>
+  </ul>
+</section>
+
+<hr>
+<p class="sub">Bibleome — 讓每一位信徒都能看見肉眼看不見的聖經。<br>
+方法論頁最後更新：2026-12-08。有指正或疑問，歡迎經站內 ⚑ 回報機制或聯絡我哋。</p>
+
+<div class="fab">
+  <button id="themeBtn" type="button" aria-label="切換深色／淺色"></button>
+  <a href="#toc">↑ 目錄</a>
+
+</div>
+
+<script>
+// 主題掣：寫入同主 app 一樣嘅 localStorage key，所以喺呢度揀完，返去 app 都跟得住。
+// 循環 auto → dark → light（同 settings 面板三個選項一致，唔另創一套語意）。
+(function(){
+  var btn = document.getElementById('themeBtn');
+  var LABEL = {auto:'🌗 跟系統', dark:'🌙 深色', light:'☀️ 淺色'};
+  function isLight(t){
+    return t === 'light' || (t === 'auto' && matchMedia('(prefers-color-scheme: light)').matches);
+  }
+  function apply(t){
+    document.documentElement.classList.toggle('light', isLight(t));
+    btn.textContent = LABEL[t];
+  }
+  var cur = localStorage.getItem('bib_theme') || 'auto';
+  apply(cur);
+  btn.onclick = function(){
+    cur = cur === 'auto' ? 'dark' : (cur === 'dark' ? 'light' : 'auto');
+    localStorage.setItem('bib_theme', cur);
+    apply(cur);
+  };
+})();
+</script>
+</div><script src="/app/auth-sync.js?v=20261208d"></script>
+<script src="/app/app-shell.js?v=20261214u9"></script>
+</body></html>

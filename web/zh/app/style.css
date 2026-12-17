@@ -1,0 +1,431 @@
+:root{
+  --bg:#0b1018; --bg2:#121a26; --card:#16202f; --line:#25344a;
+  --ink:#e9eef7; --muted:#8b9ab3; --accent:#5b8cff; --accent2:#2fd6a6;
+  --warn:#f2a33c; --bad:#ef5b6b; --ai:#8a7fd6; --r:12px;
+  --bgt:rgba(11,16,24,.93);   /* sticky header／picker 嘅半透明底 */
+  --on:#04122e;               /* 疊喺 accent 上面嘅字 */
+  --pop:#0f1a2e;              /* 浮層、tooltip、自動完成 */
+  --hair:rgba(255,255,255,.035);  /* 極淡底色（淺色模式要反過嚟）*/
+  --head:#cbd6ea;             /* 小標題 */
+  --link:#7ea6ff;             /* 次級連結／可撳提示 */
+  /* 以下全部原本硬編碼喺規則入面，喺白底對比 1.0–1.6:1（由隱形到幾乎隱形）。
+     收入變數先至換得到主題。淺色值逐個計過對比 ≥4.5:1，chip 仲計埋
+     半透明底混白之後嘅實際底色（確認 chip 實際底係 #d5f7ed 唔係 #fff）。*/
+  --vtext:#dae3f2;            /* 經文／引文（小組查經用緊呢個，唔係 .vt）*/
+  --gk:#ffd9a8;               /* 原文（希臘／希伯來）*/
+  --sig-c:#7df0cd;            /* 訊號燈：學者已確認 */
+  --sig-d:#ffc06b;            /* 訊號燈：AI 候選 */
+  --hint-ink:#c9d9ff; --hint-b:#ffffff;
+  --warn-ink:#f3d5a8; --bad-ink:#f0c0c6;
+  --vt-hover:#ffffff;
+  --shadow:rgba(0,0,0,.55);
+}
+/* 淺色模式。深色值全部收喺變數度先做得到——所以上面加咗 --bgt/--on/--pop/--hair。
+   accent2 由 #2fd6a6 改深（#0d9c74）：原本嗰隻螢光綠喺白底上面睇唔清。
+   注意：首頁星雲**照樣深色**，星圖本質上要黑底先見到星。*/
+html.light{
+  --bg:#f6f8fc; --bg2:#eaeff7; --card:#ffffff; --line:#d5dde9;
+  --ink:#141c28; --muted:#4d5a70; --accent:#2f5fd0; --accent2:#0b8462;
+  --warn:#a86400; --bad:#c9334a; --ai:#5d4fc0;
+  --bgt:rgba(246,248,252,.93);
+  --on:#ffffff;
+  --pop:#ffffff;
+  --hair:rgba(0,0,0,.035);
+  --head:#101826;             /* 17.8:1 —— 標題就係要企出嚟 */
+  --link:#2f5fd0;
+  --vtext:#1b2534;            /* 15.4:1 —— 經文係主角，唔應該淡過正文 */
+  --gk:#6b4310;               /* 8.6:1 */
+  --sig-c:#05684c;            /* 5.9:1（計過 chip 半透明底）*/
+  --sig-d:#6d4200;            /* 7.9:1 */
+  --hint-ink:#1b2b4d; --hint-b:#0b1526;
+  --warn-ink:#6b4a10; --bad-ink:#7a1526;
+  --vt-hover:#000000;
+  --shadow:rgba(20,35,70,.16);
+}
+/* 淺色模式下，靠 opacity 扮灰嘅字會淺到睇唔到（深色底 opacity .7 仲有得睇，
+   白底就直接消失）。統一收返起碼 .82。*/
+/* 保底：淺色模式唔准任何文字靠 opacity 淡到 .8 以下。
+   深色底 opacity .7 仲讀得到，白底同一個值就直接消失——同一份 CSS 兩種結果。*/
+html.light [style*="opacity:.6"],html.light [style*="opacity:.65"],
+html.light [style*="opacity:.7"],html.light [style*="opacity:.75"]{opacity:.85 !important}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang HK","Noto Sans TC",sans-serif;
+  background:var(--bg);color:var(--ink);line-height:1.75;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+.wrap{max-width:1400px;margin:0 auto;padding:0 16px}
+header.top{position:sticky;top:0;z-index:60;background:var(--bgt);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:14px;height:56px}
+.brand{font-weight:800;font-size:17px;white-space:nowrap}
+.brand span{color:var(--accent2)}
+.top nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.top nav a{color:var(--muted);font-size:14px;font-weight:650;padding:6px 11px;border-radius:8px}
+.top nav a:hover,.top nav a.on{color:var(--ink);background:var(--card)}
+
+/* 三欄 */
+.layout{display:grid;grid-template-columns:190px minmax(0,1fr) 340px;gap:16px;padding:16px 0;align-items:start}
+.pane{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.sticky{position:sticky;top:70px;max-height:calc(100vh - 90px);overflow-y:auto}
+
+/* 導航 */
+.bklist{max-height:60vh;overflow-y:auto}
+.bkitem{padding:4px 7px;border-radius:6px;cursor:pointer;font-size:13.5px;color:var(--muted)}
+.bkitem:hover{background:var(--bg2);color:var(--ink)}
+.bkitem.on{background:var(--accent);color:var(--on);font-weight:700}
+.chs{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.ch{width:30px;height:28px;display:grid;place-items:center;border:1px solid var(--line);
+  border-radius:6px;font-size:12.5px;cursor:pointer;color:var(--muted)}
+.ch:hover{border-color:var(--accent);color:var(--ink)}
+.ch.on{background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:700}
+
+/* 經文 */
+h1.bt{font-size:24px;font-weight:820;margin:2px 0 12px}
+.seg{border-left:2px solid var(--line);padding:8px 0 8px 13px;margin:16px 0;transition:border-color .15s}
+.seg:hover{border-left-color:var(--accent)}
+.seg.act{border-left-color:var(--accent2)}
+.seghead{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
+.segref{font-size:12px;color:var(--muted);font-family:ui-monospace,monospace}
+.sig{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;
+  padding:6px 12px;border-radius:999px;cursor:pointer;border:1.5px solid;line-height:1.35}
+.sig:active{transform:scale(.96)}
+.sig.confirmed{background:rgba(47,214,166,.2);color:var(--sig-c);border-color:var(--accent2)}
+.sig.candidate{background:rgba(242,163,60,.12);color:var(--sig-d);border-color:rgba(242,163,60,.75);border-style:dashed}
+.seghead{padding:2px 0 4px}
+.seg{border-left:3px solid var(--line);padding-left:12px}
+/* 首次到訪提示 */
+.hint{background:rgba(91,140,255,.1);border:1px solid rgba(91,140,255,.35);border-radius:10px;
+  padding:11px 14px;margin:10px 0;font-size:13.5px;color:var(--hint-ink);position:relative}
+.hint b{color:var(--hint-b)}
+.hint .x{position:absolute;right:9px;top:7px;cursor:pointer;color:var(--muted);font-size:16px}
+.vs{display:flex;gap:8px;padding:2px 0}
+.vn{flex:none;width:26px;text-align:right;color:var(--muted);font-size:11.5px;padding-top:5px;
+  font-family:ui-monospace,monospace;cursor:pointer}
+.vn:hover{color:var(--accent)}
+.vt{flex:1;font-size:16.5px;cursor:pointer}
+.vt:hover{color:var(--vt-hover)}
+.therm{flex:none;width:3px;border-radius:2px;margin:3px 0}
+.chview{font-size:12.5px;color:var(--muted);cursor:pointer;user-select:none}
+.chview:hover{color:var(--ink)}
+
+/* 右欄 */
+h3{font-size:14.5px;font-weight:750;margin:14px 0 7px;color:var(--head)}
+h3:first-child{margin-top:2px}
+.note{color:var(--muted);font-size:13px;margin:5px 0}
+.ref{color:var(--accent);font-weight:700;font-size:13.5px;cursor:pointer}
+.vtext{color:var(--vtext);font-size:13.5px;margin-top:2px}
+.mono{font-family:ui-monospace,monospace;font-size:12px;color:var(--muted)}
+.item{padding:7px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:none}
+
+/* §3.1 兩種視覺身份 */
+.scripture{background:var(--hair);border:1px solid var(--line);border-radius:9px;padding:9px 11px;margin:7px 0}
+.aigen{background:rgba(138,127,214,.09);border:1px dashed rgba(138,127,214,.55);border-radius:9px;
+  padding:9px 11px;margin:7px 0;position:relative}
+.aigen::after{content:"AI 組織";position:absolute;top:-8px;right:9px;font-size:10px;font-weight:700;
+  background:var(--bg);color:var(--ai);padding:0 6px;border-radius:4px}
+.chip{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:700;
+  margin:2px 3px 2px 0;cursor:pointer}
+.chip.ok{background:rgba(47,214,166,.16);color:var(--accent2)}
+.chip.bad{background:rgba(239,91,107,.16);color:var(--bad)}
+.chip.cand{background:rgba(242,163,60,.14);color:var(--warn)}
+.xthit{background:rgba(242,163,60,.28);padding:0 2px;border-radius:3px}
+.xtrow{margin:6px 0}
+.xtrow.xthi .mono{color:var(--warn)}
+
+/* modal */
+.mask{position:fixed;inset:0;background:rgba(4,8,14,.75);display:none;z-index:100;
+  align-items:center;justify-content:center;padding:16px}
+.mask.on{display:flex}
+.modal{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;
+  max-width:660px;width:100%;max-height:86vh;overflow-y:auto}
+.close{float:right;cursor:pointer;color:var(--muted);font-size:20px;line-height:1}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+td,th{padding:5px 7px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--muted);font-weight:650}
+.gk{font-family:"SBL Greek","Times New Roman",serif;font-size:15px;color:var(--gk)}
+
+/* 通用 */
+.btn{display:inline-block;padding:8px 15px;border-radius:9px;border:1px solid var(--line);
+  background:var(--bg2);color:var(--ink);cursor:pointer;font-size:13.5px;font-weight:650}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);color:var(--on);border-color:var(--accent)}
+input,textarea{width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:9px;
+  padding:10px 13px;color:var(--ink);font-size:15px;font-family:inherit}
+input:focus,textarea:focus{outline:none;border-color:var(--accent)}
+.warnbox{background:rgba(242,163,60,.08);border:1px solid rgba(242,163,60,.32);border-radius:10px;
+  padding:10px 13px;margin:10px 0;font-size:13px;color:var(--warn-ink)}
+.refusal{background:rgba(239,91,107,.07);border:1px solid rgba(239,91,107,.3);border-radius:10px;
+  padding:14px 16px;margin:12px 0;font-size:14px;color:var(--bad-ink)}
+.cdot{display:inline-block;width:11px;height:11px;border-radius:3px;flex:none}
+.loading{color:var(--muted);padding:24px;text-align:center}
+footer{border-top:1px solid var(--line);padding:20px 0;margin-top:26px;color:var(--muted);
+  font-size:12.5px;text-align:center}
+canvas{display:block;max-width:100%}
+@media(max-width:1100px){
+  .layout{grid-template-columns:1fr}
+  .pane.left{display:none}
+  .pane.right{position:fixed;left:0;right:0;bottom:0;max-height:72vh;border-radius:16px 16px 0 0;
+    z-index:70;transform:translateY(105%);transition:transform .25s;overflow-y:auto;
+    box-shadow:0 -8px 30px rgba(0,0,0,.5)}
+  .pane.right.up{transform:translateY(0)}
+  .sheethandle{display:flex;justify-content:space-between;align-items:center;color:var(--ink);
+    font-size:14px;font-weight:750;padding:2px 0 10px;border-bottom:1px solid var(--line);margin-bottom:8px}
+  .sheethandle .x{color:var(--muted);font-size:20px;padding:0 6px;cursor:pointer}
+}
+@media(min-width:1101px){.sheethandle{display:none}}
+
+/* ════ XR：連繫全貌（讀經 + 小組查經共用，見 common.js）════ */
+/* XR-0／XR-1：連繫全貌三層 */
+.xrbox{background:var(--hair);border:1px solid var(--line);border-radius:10px;padding:10px 11px;margin:8px 0 14px}
+.evrow{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.evb{font-size:11px;color:var(--muted);background:var(--bg2);border:1px solid var(--line);
+  border-radius:999px;padding:2px 8px;white-space:nowrap}
+.evb b{color:var(--accent2);font-weight:700}
+.lnk{color:var(--accent);cursor:pointer;font-size:12.5px;margin-top:5px;user-select:none}
+.lnk:hover{text-decoration:underline}
+.chsplit{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 2px 74px}
+.chbit{font-size:11px;color:var(--muted);background:var(--bg2);border:1px solid var(--line);
+  border-radius:6px;padding:1px 6px}
+.chbit b{color:var(--ink)}
+.sbs{border-left:3px solid var(--accent2);background:var(--hair);border-radius:0 9px 9px 0;
+  padding:9px 11px;margin:9px 0;position:relative}
+.sbs.tgt{border-left-color:var(--warn)}
+.sbstag{font-size:10.5px;color:var(--muted);letter-spacing:.5px}
+mark.xhl{background:rgba(47,214,166,.22);color:inherit;border-radius:3px;padding:0 2px}
+/* XR-2 AI 撮要 */
+.ainote{font-size:13px;color:var(--ink);background:rgba(164,121,226,.10);
+  border-left:3px solid var(--ai);border-radius:0 7px 7px 0;padding:6px 9px;margin:6px 0 2px}
+.aitag{font-size:10px;color:var(--ai);border:1px solid var(--ai);border-radius:999px;
+  padding:0 6px;margin-right:6px;white-space:nowrap;font-weight:700}
+/* XR-3 母題卡 */
+.motifwrap{display:flex;flex-direction:column;gap:7px;margin:8px 0 14px}
+.motif{background:var(--hair);border:1px solid var(--line);border-radius:10px;padding:8px 11px}
+.motifhd{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px}
+.motifhd b{flex:1;color:var(--ink)}
+.motifhd .mono{color:var(--accent2);font-weight:700}
+
+/* ════ 讀經 view module（view-read.js，舊 /read/ 同單頁 shell 共用）════ */
+
+/* 選擇列：手機同電腦都用得（原本只有 desktop 左欄，手機完全冇導航） */
+.picker{position:sticky;top:56px;z-index:55;background:var(--bgt);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);padding:8px 0}
+.picker .wrap{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.picker select,.picker input{background:var(--bg2);border:1px solid var(--line);border-radius:8px;
+  color:var(--ink);padding:7px 9px;font-size:14px;width:auto;min-width:0}
+.picker select:focus,.picker input:focus{border-color:var(--accent);outline:none}
+#selBook{max-width:158px}#selCh{min-width:112px;max-width:165px}#selV{min-width:112px;max-width:145px}#selTr{max-width:150px}
+.navbtn{padding:7px 11px;border-radius:8px;border:1px solid var(--line);background:var(--bg2);
+  color:var(--muted);cursor:pointer;font-size:14px;font-weight:700;user-select:none}
+.navbtn:hover{border-color:var(--accent);color:var(--ink)}
+.navbtn.dim{opacity:.35;pointer-events:none}
+.vs.hl{background:rgba(91,140,255,.14);border-radius:7px}
+.cuebar{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin:2px 0 8px;font-size:11.5px;color:var(--muted)}
+.cuetag{padding:1px 7px;border-radius:999px;border:1px solid var(--line);background:var(--bg2);font-weight:650}
+.cueev{color:var(--muted);font-style:italic}
+/* 段內分段位：同小組查經一致嘅呈現（隔行＋細線＋線索標籤）*/
+.vs.brk{margin-top:14px;padding-top:12px;position:relative}
+.vs.brk::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,rgba(91,140,255,.40),rgba(91,140,255,.06) 60%,transparent)}
+.brklab{position:absolute;top:-8px;left:0;font-size:10.5px;color:var(--link);
+  background:var(--bg);padding:0 7px 0 0;white-space:nowrap}
+.lgd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);
+  background:var(--hair);border:1px solid var(--line);border-radius:10px;
+  padding:8px 11px;margin-bottom:10px}
+.lgdbar{display:inline-block;width:66px;height:9px;border-radius:3px;
+  background:linear-gradient(90deg,hsl(130,70%,42%),hsl(65,70%,48%),hsl(0,70%,54%))}
+.lgdmore{color:var(--accent);cursor:pointer;text-decoration:underline;margin-left:auto}
+.lgdscale{display:flex;flex-direction:column;gap:9px;margin:9px 0}
+.lgdscale>div{display:flex;align-items:baseline;gap:8px;font-size:13.5px;flex-wrap:wrap}
+.lgdscale .sw{flex:none;display:inline-block;width:4px;height:17px;border-radius:2px;
+  position:relative;top:3px}
+.therm{cursor:pointer}
+/* 一譯多字：和合本用同一個中文詞，但原文係唔同字 */
+.szh{border-bottom:2px dotted var(--warn);cursor:pointer;padding-bottom:1px}
+.szh::after{content:none}
+.sztag.amb{color:var(--muted);font-style:italic}
+.szh.amb{border-bottom-style:dashed;border-bottom-color:var(--muted)}
+/* 對得上位嘅時候，直接喺經文寫明呢個字係邊個原文——唔使撳都見到 */
+.szh.n1{border-bottom-color:var(--accent)}
+.szh.n2{border-bottom-color:var(--accent2)}
+.szh.n3{border-bottom-color:var(--ai)}
+.szh.tag::after{content:none}
+.sztag{font-size:10.5px;vertical-align:super;margin-left:1px;font-weight:700;letter-spacing:0}
+.szh.n1+.sztag{color:var(--accent)} .szh.n2+.sztag{color:var(--accent2)}
+.szh.n3+.sztag{color:var(--ai)}
+.szw{background:var(--hair);border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin:9px 0}
+.szw .og{font-size:19px;color:var(--gk);font-family:"SBL Greek","Times New Roman",serif}
+.szw .tr{color:var(--muted);font-size:12.5px}
+.szw .gl{margin-top:5px;font-size:13.5px}
+.szw .gl b{color:var(--accent2)}
+.szmap{background:var(--hair);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}
+.szord{font-size:14px;padding:5px 0;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.szord.cur{background:rgba(91,140,255,.10);border-radius:7px;padding:5px 7px}
+.szord .uv{font-family:ui-monospace,monospace;font-size:12.5px;color:var(--muted);min-width:52px}
+.szord .ub{font-size:11.5px;font-weight:700;color:#08101f;border-radius:5px;padding:2px 7px}
+.ctxgap{font-size:11px;color:var(--warn);border:1px solid var(--warn);border-radius:999px;
+  padding:0 6px;margin-right:5px;white-space:nowrap;cursor:help}
+
+/* 一字多譯地圖（#/orig?strong=）。條 bar 用 flex 唔用 table：
+   譯法多過十個時 grid 會撐到成版，flex 一行一條反而讀得快。*/
+.bmwrap2{background:var(--hair);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin:8px 0}
+.bmbar{display:flex;align-items:center;gap:8px;font-size:13.5px;padding:2px 0}
+.bmbar .bz{min-width:76px;text-align:right;color:var(--accent2);font-weight:650}
+.bmbar .bb{flex:1;height:9px;background:var(--line);border-radius:999px;overflow:hidden}
+.bmbar .bb i{display:block;height:100%;background:var(--accent);border-radius:999px}
+.bmbar .bn{min-width:30px;color:var(--muted);font-size:12px}
+.bmo{border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:9px;
+  padding:8px 11px;margin:7px 0;cursor:pointer}
+.bmo:hover,.bmo.on{border-color:var(--accent);background:rgba(91,140,255,.08)}
+.bmo .note{margin-top:2px}
+.bmbk{color:var(--link);cursor:pointer}
+.bmbk:hover{text-decoration:underline}
+.bmbk.on{color:var(--accent);font-weight:800}
+.bmdet{margin:10px 0}
+.bmdet summary{cursor:pointer;color:var(--link);font-size:13.5px}
+.bmbook{padding:5px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.bmbook:last-child{border-bottom:none}
+.bmg{display:inline-block;background:var(--hair);border:1px solid var(--line);border-radius:999px;
+  padding:0 8px;margin:2px 4px 2px 0;font-size:12.5px}
+.bmg i{color:var(--muted);font-style:normal;font-size:11px;margin-left:4px}
+.bmfilt{background:rgba(91,140,255,.10);border:1px solid var(--line);border-radius:9px;
+  padding:7px 11px;margin:12px 0 4px;font-size:13.5px}
+
+.rvlayout{display:grid;grid-template-columns:210px minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:1100px){.picker{top:56px}.rvlayout{grid-template-columns:minmax(0,1fr)}
+  .rvlayout .left{display:none}}
+
+/* ════ 小組查經 + 專題 view module（view-group.js / view-topic.js 共用）════ */
+
+/* 自動化梯度：O 格機器填九成、I 格一半、A 格零 —— 越白嘅地方越係你嘅（唔好列點）*/
+.picker{position:sticky;top:56px;z-index:55;background:var(--bgt);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);padding:8px 0}
+.picker .wrap{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.picker select{background:var(--bg2);border:1px solid var(--line);border-radius:8px;color:var(--ink);
+  padding:7px 9px;font-size:14px;max-width:170px}
+.modebtn{padding:7px 13px;border-radius:8px;border:1px solid var(--line);background:var(--bg2);
+  color:var(--muted);cursor:pointer;font-size:13.5px;font-weight:700;user-select:none}
+.modebtn.on{border-color:var(--accent);color:var(--accent)}
+.oia{margin:18px 0 8px;padding:12px 0 6px;border-top:2px solid var(--line)}
+.oia h2{font-size:20px;font-weight:850;display:flex;align-items:baseline;gap:9px}
+.oia h2 small{font-size:12.5px;font-weight:600;color:var(--muted)}
+.fill{display:inline-block;background:rgba(47,214,166,.10);border:1px solid rgba(47,214,166,.28);
+  border-radius:6px;padding:1px 7px;margin:2px 3px 2px 0;font-size:13px}
+.qrow{display:flex;gap:9px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed var(--line)}
+.qcls{flex:0 0 auto;width:22px;height:22px;border-radius:6px;display:grid;place-items:center;
+  font-size:12px;font-weight:800}
+.qA{background:rgba(47,214,166,.16);color:var(--accent2)}
+.qB{background:rgba(242,163,60,.16);color:var(--warn)}
+.qC{background:rgba(91,140,255,.16);color:var(--link)}
+/* 難點（AI）——同 A/B/C 一齊排喺問題清單，但要一眼睇得出係另一類：
+   佢唔係教材出嘅三類問題，係「有幾種讀法」嘅爭論位。 */
+.qX{background:rgba(164,121,226,.16);color:var(--ai)}
+.blank{border-bottom:1px solid var(--line);height:26px;margin:7px 0}
+/* 有分段線索嘅節：喺經文度隔行標出嚟，令「分段依據」同經文對得返上 */
+.vs.brk{margin-top:15px;padding-top:13px;position:relative}
+.vs.brk::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,rgba(91,140,255,.42),rgba(91,140,255,.06) 62%,transparent)}
+.brklab{position:absolute;top:-8px;left:0;font-size:10.5px;color:var(--link);letter-spacing:.3px;
+  background:var(--bg);padding:0 7px 0 0}
+@media print{.vs.brk::before{background:#bbb;height:1px}.brklab{color:#555;background:#fff}}
+/* .vtext 本身係「旁註引文」尺寸（13.5px），但呢頁嘅 .scripture 入面係要細讀嘅正文 */
+.scripture .vs .vtext{font-size:16.5px;line-height:1.8}
+.gsec{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
+.applybox{background:transparent;border:1px dashed var(--line);border-radius:12px;padding:18px;margin:10px 0}
+.printonly{display:none}
+@media print{
+  .top,.picker,.foot,.noprint{display:none!important}
+  .printonly{display:inline-block!important}
+  body{background:#fff;color:#000}
+  .gsec,.applybox{border-color:#bbb;background:#fff}
+  .fill{background:#f2f2f2;border-color:#ccc;color:#000}
+}
+
+.themebar{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tpill{padding:5px 13px;border-radius:999px;border:1px solid var(--line);background:var(--bg2);
+  color:var(--muted);cursor:pointer;font-size:13px;font-weight:650}
+.tpill:hover,.tpill.on{border-color:var(--accent2);color:var(--accent2)}
+/* 人物／地名自動完成 */
+.acwrap{position:relative;flex:1;min-width:240px}
+#ac{position:absolute;top:calc(100% + 5px);left:0;right:0;z-index:80;display:none;
+  background:var(--pop);border:1px solid var(--line);border-radius:11px;overflow:hidden;
+  box-shadow:0 12px 34px var(--shadow);max-height:min(56vh,380px);overflow-y:auto}
+#ac .it{display:flex;align-items:center;gap:9px;padding:9px 12px;cursor:pointer;
+  border-bottom:1px solid var(--line)}
+#ac .it:last-child{border-bottom:none}
+#ac .it:hover,#ac .it.on{background:rgba(91,140,255,.14)}
+#ac .zh{font-weight:750;font-size:15px}
+#ac .zh b{color:var(--accent)}
+#ac .en{color:var(--muted);font-size:12.5px}
+#ac .cnt{margin-left:auto;color:var(--muted);font-size:11.5px;white-space:nowrap}
+#ac .q{color:var(--link);font-size:11px}
+#ac .hd{padding:7px 12px;font-size:11.5px;color:var(--muted);background:var(--hair)}
+/* 66 卷熱圖——取代原本嘅星圖。手機闊 591px，66 卷每卷得 8px，
+   31,002 粒點根本睇唔到嘢；格子每格有書名，一眼睇得明。*/
+#heat{margin-top:14px}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:5px}
+.hcell{position:relative;border-radius:8px;padding:9px 3px 7px;text-align:center;cursor:pointer;
+  border:1px solid var(--line);transition:transform .1s}
+.hcell:hover{transform:translateY(-2px);border-color:var(--accent)}
+.hcell.on{outline:2px solid var(--accent2);outline-offset:1px}
+.hcell .bn{font-size:12.5px;font-weight:750;position:relative;z-index:2}
+.hcell .hn{font-size:10.5px;opacity:.85;position:relative;z-index:2}
+.hsec{font-size:12px;color:var(--muted);margin:14px 0 6px;font-weight:700}
+.hlegend{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--muted);margin-top:10px}
+.hlegend i{display:inline-block;width:34px;height:11px;border-radius:3px}
+
+/* ════ 讀經／查經合併：就地展開嘅 OIA 查經材料（view-read.js rvStudy）════ */
+.oiabox{margin:10px 0 4px;padding:0 0 4px;border-top:1px dashed var(--line)}
+.oiahd{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:10px 0 4px}
+.oiahd b{margin-right:auto;font-size:14px}
+.oiabox .oia h2{font-size:17px}
+.oiabox .gsec{padding:11px}
+/* 查經材料掣：查經模式嘅主功能，唔可以躲喺訊號燈 chip 堆入面做一行細字 */
+.oiabar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 4px}
+.oiabtn{font-size:14px;padding:8px 16px;border-radius:9px}
+.oiabar .note{font-size:11.5px}
+
+/* IA-8 AI 點講：兩個立場並排。版面本身就係訊息——冇一邊大過另一邊。 */
+.aicols{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:5px}
+@media(max-width:700px){.aicols{grid-template-columns:1fr}}
+.aicol{border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:var(--bg2)}
+.btn.aibtn{border-color:var(--ai);color:var(--ai)}
+
+/* IA-8：原文字旁邊嘅中文翻譯。細啲、淡啲——原文係主角，翻譯係扶手，
+   但唔可以冇：睇緊嘅人絕大部分唔識希臘文，冇咗佢成句嘢等於空白。 */
+.gloss{font-size:.86em;color:var(--muted)}
+
+/* IA-8 v4：AI 分段。演算法分段（灰色 .cuebar）睇連接詞／詞彙重疊／語義距離；
+   AI 分段睇語意推進、文體、說話者——兩種唔同嘅證據，所以用紫色分開，
+   一眼睇得出邊條線係機器切、邊條係 AI 切。 */
+/* 層級：一層一層往重點推進，越深越入（2026-08-11 用戶要求）。
+   縮排用 margin-left 逐層加，同時色越深——視覺上一眼睇得出邊層係大結構、邊層係焦點。 */
+.aiseg{border-left:2px solid rgba(138,127,214,.45);margin:10px 0 10px 2px;padding-left:10px}
+.aiseg.lv2{margin-left:16px;border-left-color:rgba(138,127,214,.62)}
+.aiseg.lv3{margin-left:32px;border-left-color:rgba(138,127,214,.82)}
+@media(max-width:700px){.aiseg.lv2{margin-left:10px}.aiseg.lv3{margin-left:20px}}
+.aisegtag.sub{padding:0 5px;letter-spacing:1px}
+.aisegh{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0 0 3px -12px;
+  padding:3px 8px;background:rgba(138,127,214,.09);border-radius:0 8px 8px 0}
+.aisegtag{font-size:10px;font-weight:700;color:var(--ai);border:1px solid var(--ai);
+  border-radius:999px;padding:0 6px;white-space:nowrap}
+.aisegk{font-size:11.5px;color:var(--ai);white-space:nowrap}
+.aisegref{font-size:11.5px;color:var(--muted);font-family:ui-monospace,Menlo,monospace}
+.aisegh b{font-size:13.5px}
+.aisegwhy{font-size:12.5px;color:var(--muted);margin:0 0 5px 0}
+
+/* ── 舊版 AI 點講（LM 版本切換，2026-08-16）──────────────────
+   用 flex row 唔用 <table>：手機闊度得 360px，四欄表格一定橫向捲，
+   而呢個清單最重要嘅係「撳得中」。每行 44px 高度，跟 Material 觸控最細掣建議。 */
+.verlist{margin-top:8px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.verrow{display:flex;align-items:center;gap:9px;padding:10px 12px;cursor:pointer;
+  font-size:13px;min-height:44px;border-bottom:1px solid var(--line)}
+.verrow:last-child{border-bottom:0}
+.verrow:active{background:var(--bg2)}
+@media(hover:hover){.verrow:hover{background:var(--bg2)}}
+.verrow.on{background:rgba(164,121,226,.10);border-left:3px solid var(--ai);padding-left:9px}
+.vernum{font-weight:800;color:var(--ai);min-width:30px;flex:none}
+.vermodel{color:var(--muted);font-size:11.5px;flex:1;min-width:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.verat{color:var(--muted);font-size:11.5px;flex:none}
+.vertag{font-size:11px;color:var(--ai);flex:none;white-space:nowrap}

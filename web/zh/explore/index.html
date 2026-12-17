@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>探索知識圖譜 — Bibleome</title>
+<meta name="description" content="聖經互動地圖、互動家譜、四軌時間線、神學星圖、聖經價值觀圖譜與處境標籤統一入口。">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#0e121a">
+<link rel="stylesheet" href="/app/app-shell.css?v=20261214u9">
+<script>
+(function(){
+  try{
+    var t = localStorage.getItem('bibleome_theme') || localStorage.getItem('bib_theme') || 'auto';
+    var light = (t === 'light') || (t === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+    if (light) document.documentElement.classList.add('light');
+  }catch(e){}
+})();
+</script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--ux-bg);color:var(--ux-ink);font-family:"Noto Sans TC",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:inherit;text-decoration:none}
+.exp-top{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--ux-surface) 92%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--ux-line);padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top,0px))}
+.exp-top-in{max-width:1040px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.exp-brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px;white-space:nowrap}@media(max-width:680px){.exp-sub{display:none}}
+.exp-brand img{width:24px;height:24px;border-radius:6px}
+.exp-sub{font-size:12px;color:var(--ux-muted);font-weight:600}
+.exp-sp{flex:1}
+.exp-btn{padding:6px 11px;border-radius:10px;border:1px solid var(--ux-line);background:var(--ux-surface2);color:var(--ux-ink);font-size:12.5px;font-weight:700;cursor:pointer}
+.exp-btn:hover{border-color:var(--ux-accent);color:var(--ux-accent)}
+
+.exp-wrap{max-width:1040px;margin:0 auto;padding:18px 16px 34px}
+.exp-hero{background:var(--ux-surface);border:1.5px solid color-mix(in srgb,var(--ux-ai) 52%,var(--ux-line));border-radius:18px;padding:16px 18px;margin-bottom:20px;box-shadow:0 8px 26px rgba(0,0,0,.08)}
+.exp-hero-h{font-size:15px;font-weight:800;margin:0 0 8px;display:flex;align-items:center;gap:7px}
+.exp-hero-row{display:flex;gap:8px;flex-wrap:wrap}
+.exp-hero-in{flex:1;min-width:200px;padding:10px 14px;border-radius:12px;border:1px solid var(--ux-line);background:var(--ux-surface2);color:var(--ux-ink);font-size:14.5px;outline:none}
+.exp-hero-in:focus{border-color:var(--ux-ai)}
+.exp-hero-go{padding:10px 16px;border-radius:12px;border:none;background:var(--ux-ai);color:#fff;font-weight:800;font-size:13.5px;cursor:pointer;white-space:nowrap}
+.exp-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.exp-chip{padding:4px 10px;border-radius:999px;border:1px solid var(--ux-line);background:var(--ux-surface2);color:var(--ux-muted);font-size:12px;font-weight:600;cursor:pointer}
+.exp-chip:hover{border-color:var(--ux-ai);color:var(--ux-ai)}
+
+.exp-sec-h{font-size:12.5px;font-weight:800;letter-spacing:.05em;color:var(--ux-muted);text-transform:uppercase;margin:0 0 11px;display:flex;align-items:center;justify-content:space-between}
+.exp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:860px){.exp-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}}
+@media(max-width:420px){.exp-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}}
+
+.atlas-card{position:relative;display:flex;flex-direction:column;background:var(--ux-surface);border:1px solid var(--ux-line);border-radius:16px;padding:16px 15px 14px;transition:transform .14s,border-color .14s,box-shadow .14s;overflow:hidden}
+.atlas-card::before{content:"";position:absolute;top:0;left:0;right:0;height:3.5px;background:var(--card-c,var(--ux-accent))}
+.atlas-card:hover{transform:translateY(-2px);border-color:var(--card-c,var(--ux-accent));box-shadow:0 10px 24px rgba(0,0,0,.14)}
+.atlas-ico{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;background:color-mix(in srgb,var(--card-c,var(--ux-accent)) 14%,transparent);margin-bottom:10px}
+.atlas-t{font-size:15.5px;font-weight:800;line-height:1.3;margin:0 0 5px}
+.atlas-d{font-size:12.5px;color:var(--ux-muted);line-height:1.5;margin:0 0 10px;flex:1}
+.atlas-meta{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11.5px;font-weight:700;color:var(--card-c,var(--ux-accent))}
+.atlas-sublinks{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--ux-line)}
+.atlas-sublinks a{font-size:11.5px;padding:3px 8px;border-radius:8px;background:var(--ux-surface2);color:var(--ux-muted);border:1px solid var(--ux-line)}
+.atlas-sublinks a:hover{color:var(--ux-accent);border-color:var(--ux-accent)}
+
+.tools-row{margin-top:22px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:760px){.tools-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tool-pill{display:flex;align-items:center;gap:9px;padding:12px 13px;border-radius:14px;background:var(--ux-surface);border:1px solid var(--ux-line);transition:border-color .14s}
+.tool-pill:hover{border-color:var(--ux-accent)}
+.tool-pill .ti{font-size:20px;line-height:1}
+.tool-pill .tt{font-size:13px;font-weight:800;display:block}
+.tool-pill .ts{font-size:11.5px;color:var(--ux-muted);display:block}
+</style>
+</head>
+<body>
+<header class="exp-top">
+  <div class="exp-top-in">
+    <a class="exp-brand" href="/"><img src="/favicon.svg" alt="Bibleome"><span>探索圖譜</span></a>
+    <span class="exp-sub">六大聖經知識引擎</span>
+    <span class="exp-sp"></span>
+    <a class="exp-btn" href="https://bibleome.com/explore/">EN</a>
+    <button class="exp-btn" type="button" id="expThemeBtn" aria-label="Toggle theme">🌓</button>
+  </div>
+</header>
+
+<main class="exp-wrap">
+  <section class="exp-hero" style="padding:13px 16px">
+    <div class="exp-hero-h" style="margin:0 0 8px"><span>⚡</span><span>熱門一鍵探索（點上方「🔍 搜尋 / 問答」查任何經文或問題）</span></div>
+    <div class="exp-chips" style="margin-top:0">
+      <button class="exp-chip" type="button" data-q="什麼是智慧？" data-tab="answer" data-ask="1">🧠 什麼是智慧？</button>
+      <button class="exp-chip" type="button" data-q="人稱義是因著信心，還是因著行為？" data-tab="answer" data-ask="1">⚖️ 信心還是行為稱義？</button>
+      <button class="exp-chip" type="button" data-q="最近職場被人設局好唔甘心" data-tab="canvas">🏷️ 職場委屈處境</button>
+      <button class="exp-chip" type="button" data-q="羅馬書 8:1-11 小組備課 45分鐘" data-tab="canvas">📋 羅馬書 8 小組備課</button>
+    </div>
+  </section>
+
+  <div class="exp-sec-h"><span>六大視覺化探索引擎</span><span>全部由經文語料直接生成</span></div>
+  <section class="exp-grid">
+    <a class="atlas-card" href="/map/" style="--card-c:#2ea072">
+      <div class="atlas-ico">🗺️</div>
+      <div class="atlas-t">聖經互動地圖</div>
+      <p class="atlas-d">1,148 個古地名、經文坐標、出埃及與宣教路線互動檢索。</p>
+      <div class="atlas-meta"><span>1,148 地點</span><span>→</span></div>
+    </a>
+
+    <a class="atlas-card" href="/tree/" style="--card-c:#d48826">
+      <div class="atlas-ico">🌳</div>
+      <div class="atlas-t">聖經互動家譜</div>
+      <p class="atlas-d">2,094 位聖經人物、72 代世系血脈與跨卷關聯圖。</p>
+      <div class="atlas-meta"><span>2,094 人物</span><span>→</span></div>
+    </a>
+
+    <a class="atlas-card" href="/timeline/" style="--card-c:#5b8bf5">
+      <div class="atlas-ico">⏳</div>
+      <div class="atlas-t">時間線與聖經年曆</div>
+      <p class="atlas-d">四軌歷史事件並排、希伯來陰陽曆換算與七大節期。</p>
+      <div class="atlas-meta"><span>四軌並排</span><span>→</span></div>
+    </a>
+
+    <a class="atlas-card" href="/theology/" style="--card-c:#9b72e8">
+      <div class="atlas-ico">✨</div>
+      <div class="atlas-t">神學星圖</div>
+      <p class="atlas-d">OIA → 聖經神學 → 系統神學，並存呈現歷史公版信條與多元傳統。</p>
+      <div class="atlas-meta"><span>系統與張力</span><span>→</span></div>
+    </a>
+
+    <div class="atlas-card" style="--card-c:#e06b8d">
+      <a href="/value_eng/" style="display:flex;flex-direction:column;flex:1">
+        <div class="atlas-ico">💎</div>
+        <div class="atlas-t">聖經價值觀圖譜</div>
+        <p class="atlas-d">免 k 無監督雙語價值聚類，從經文浮現天父心意與生命價值。</p>
+        <div class="atlas-meta"><span>雙語價值引擎</span><span>→</span></div>
+      </a>
+      <div class="atlas-sublinks">
+        <a href="/value/">經典價值觀版本 →</a>
+      </div>
+    </div>
+
+    <div class="atlas-card" style="--card-c:#39a8c9">
+      <a href="/hashtags/" style="display:flex;flex-direction:column;flex:1">
+        <div class="atlas-ico">🏷️</div>
+        <div class="atlas-t">處境標籤與主題</div>
+        <p class="atlas-d">按現代生活處境、心靈痛點與神學主題精準反查對應經段。</p>
+        <div class="atlas-meta"><span>58+ 處境標籤</span><span>→</span></div>
+      </a>
+      <div class="atlas-sublinks">
+        <a href="/#/topic">🎯 專題與共鳴</a>
+        <a href="/groups/">📚 群組 OIA</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="exp-sec-h" style="margin-top:24px"><span>進階查經與備課工具</span></div>
+  <section class="tools-row">
+    <a class="tool-pill" href="/answer/">
+      <span class="ti">🧠</span>
+      <span><span class="tt">循證問答百科庫</span><span class="ts">六層卷宗・閉卷立論・零幻覺守衛</span></span>
+    </a>
+    <a class="tool-pill" href="/scholar/">
+      <span class="ti">🎓</span>
+      <span><span class="tt">現代七科雙盲對碰</span><span class="ts">1,745 篇真 DOI・220 組跨界火花</span></span>
+    </a>
+    <a class="tool-pill" href="/motifs/">
+      <span class="ti">🧵</span>
+      <span><span class="tt">正典意思聯網</span><span class="ts">182 母題・5,565 LXX 詞橋</span></span>
+    </a>
+    <a class="tool-pill" href="/opposite/">
+      <span class="ti">⚖️</span>
+      <span><span class="tt">正典相反張力對</span><span class="ts">41 對張力・四傳統並置光譜</span></span>
+    </a>
+    <a class="tool-pill" href="/#/brief">
+      <span class="ti">📋</span>
+      <span><span class="tt">小組備課大綱</span><span class="ts">一鍵生成 45 分鐘查經提綱</span></span>
+    </a>
+    <a class="tool-pill" href="/#/nebula">
+      <span class="ti">🌌</span>
+      <span><span class="tt">66 卷星雲總覽</span><span class="ts">視覺化全經覆蓋星圖</span></span>
+    </a>
+    <a class="tool-pill" href="/#/topic">
+      <span class="ti">🎯</span>
+      <span><span class="tt">專題與跨經共鳴</span><span class="ts">向量語義反查全經脈絡</span></span>
+    </a>
+    <a class="tool-pill" href="/groups/">
+      <span class="ti">📚</span>
+      <span><span class="tt">對觀與群組 OIA</span><span class="ts">跨卷平行經段比較分析</span></span>
+    </a>
+    <a class="tool-pill" href="/book/">
+      <span class="ti">📚</span>
+      <span><span class="tt">66 卷整卷綜覽</span><span class="ts">篇幅熱圖、首尾呼應與高頻詞根</span></span>
+    </a>
+    <a class="tool-pill" href="/character/">
+      <span class="ti">👤</span>
+      <span><span class="tt">聖經人物傳記弧線</span><span class="ts">同名防混消歧與早中晚全卷軌跡</span></span>
+    </a>
+    <a class="tool-pill" href="/meaning/">
+      <span class="ti">💡</span>
+      <span><span class="tt">OIA 跨詞深層呼應</span><span class="ts">突破傳統串珠與同字盲區</span></span>
+    </a>
+    <a class="tool-pill" href="/character_list/">
+      <span class="ti">🧬</span>
+      <span><span class="tt">人物視覺特徵總表</span><span class="ts">3,054 位人物 Visual DNA 與白底種子圖</span></span>
+    </a>
+    <a class="tool-pill" href="/visual/">
+      <span class="ti">🎨</span>
+      <span><span class="tt">聖經 13 維視覺參數庫</span><span class="ts">聖物、器物、地貌與異象白底種子圖</span></span>
+    </a>
+  </section>
+</main>
+
+<script src="/app/auth-sync.js?v=20261208d"></script>
+<script src="/app/app-shell.js?v=20261214u9"></script>
+<script>
+(function(){
+  document.getElementById('expThemeBtn').addEventListener('click', function(){
+    var isLight = document.documentElement.classList.toggle('light');
+    try { localStorage.setItem('bibleome_theme', isLight ? 'light' : 'dark'); } catch(e){}
+  });
+  document.querySelectorAll('.exp-chip').forEach(function(b){
+    b.addEventListener('click', function(){
+      var q = (b.getAttribute('data-q') || '').trim();
+      var tab = b.getAttribute('data-tab') || 'canvas';
+      var ask = b.getAttribute('data-ask') === '1' ? '&ask=1' : '';
+      if (!q) return;
+      location.href = '/#/q?q=' + encodeURIComponent(q) + '&tab=' + encodeURIComponent(tab) + ask;
+    });
+  });
+})();
+</script>
+</body>
+</html>

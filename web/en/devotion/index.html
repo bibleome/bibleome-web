@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>
+(function(){
+  var t = localStorage.getItem("bib_theme") || "auto";
+  var d = t === "dark" || (t === "auto" && !matchMedia("(prefers-color-scheme: light)").matches);
+  if (!d) document.documentElement.classList.add("light");
+})();
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5">
+<title>Daily Devotions · Native N-Language Tacit Craft — Bibleome</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{
+  --bg:#f7f5f0; --card:#ffffff; --bg2:#f1ede4; --tx:#1d2433; --mut:#5c667a; --bd:#dfd9cc;
+  --pri:#1f5fa8; --pri-bg:#eaf2fc; --gold:#b87814; --gold-bg:#fdf4e3;
+  --ok:#1b7a4a; --ok-bg:#e8f6ee; --pro:#6b46b8; --pro-bg:#f2ecfc;
+}
+:root:not(.light){
+  --bg:#0f141e; --card:#171f2e; --bg2:#1e283b; --tx:#e8edf5; --mut:#9aa7bd; --bd:#29354a;
+  --pri:#6aa6ff; --pri-bg:#1a2b45; --gold:#f0b94f; --gold-bg:#332814;
+  --ok:#4cd38c; --ok-bg:#143024; --pro:#b794f6; --pro-bg:#271e3d;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang HK",sans-serif;background:var(--bg);color:var(--tx);line-height:1.7}
+.topbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:30}
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--tx);font-weight:800;font-size:17px}
+.brand img{height:26px;width:26px;border-radius:6px}
+.brand small{font-weight:700;color:var(--gold);font-size:12px;background:var(--gold-bg);padding:2px 9px;border-radius:999px}
+.navlinks{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:13px}
+.navlinks a,.navlinks button{text-decoration:none;color:var(--tx);padding:5px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);font-weight:600;cursor:pointer;font-size:13px}
+.navlinks a:hover,.navlinks button:hover{border-color:var(--pri);color:var(--pri)}
+
+.wrap{max-width:960px;margin:0 auto;padding:18px 16px 60px}
+.hero{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:20px 22px;margin-bottom:16px}
+.hero h1{margin:0 0 8px;font-size:clamp(21px,3.2vw,28px);font-weight:850;letter-spacing:-0.01em}
+.hero p{margin:0 0 12px;color:var(--mut);font-size:14.5px;line-height:1.68}
+.method-strip{display:flex;flex-wrap:wrap;gap:8px;padding-top:4px}
+.mchip{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:999px;font-size:12.5px;font-weight:700;background:var(--bg2);border:1px solid var(--bd);color:var(--tx)}
+.mchip.ok{background:var(--ok-bg);color:var(--ok);border-color:transparent}
+.mchip.pri{background:var(--pri-bg);color:var(--pri);border-color:transparent}
+.mchip.gold{background:var(--gold-bg);color:var(--gold);border-color:transparent}
+
+.controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+.pills{display:flex;flex-wrap:wrap;gap:7px}
+.pill{padding:7px 13px;border-radius:999px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:13px;font-weight:700;cursor:pointer}
+.pill:hover{border-color:var(--pri);color:var(--pri)}
+.pill.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.search-in{padding:7px 14px;border-radius:999px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:13.5px;min-width:220px;outline:none}
+.search-in:focus{border-color:var(--pri)}
+
+.list{display:flex;flex-direction:column;gap:18px}
+.dcard{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:20px 22px;box-shadow:0 2px 10px rgba(0,0,0,.03)}
+.dhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.dtitle-wrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dnum{font-size:12px;font-weight:850;padding:2px 8px;border-radius:7px;background:var(--pri);color:#fff}
+.dref{font-weight:800;font-size:15px;color:var(--pri);text-decoration:none}
+.dref:hover{text-decoration:underline}
+.dcat{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--bg2);color:var(--mut)}
+.dbadges{display:flex;flex-wrap:wrap;gap:6px}
+.dbadge{font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--bg2);color:var(--mut);border:1px solid var(--bd)}
+.dbadge.arch{background:var(--pro-bg);color:var(--pro);border-color:transparent}
+.dbadge.ok{background:var(--ok-bg);color:var(--ok);border-color:transparent}
+
+.dtitle{margin:4px 0 12px;font-size:clamp(19px,2.5vw,23px);font-weight:850;line-height:1.35}
+
+details.vtoggle{margin-bottom:14px;background:var(--bg);border:1px solid var(--bd);border-radius:11px;padding:9px 13px}
+details.vtoggle summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--pri);list-style:none;display:flex;align-items:center;gap:6px;user-select:none}
+details.vtoggle summary::-webkit-details-marker{display:none}
+details.vtoggle[open] summary .chev{transform:rotate(90deg)}
+.chev{display:inline-block;transition:transform .15s}
+.vtext{margin-top:9px;padding-top:9px;border-top:1px solid var(--bd);font-size:13.8px;color:var(--mut);line-height:1.7}
+.vln{margin:0 0 4px}
+.vnum{font-size:11px;font-weight:800;color:var(--pri);margin-right:4px}
+
+.dbody{font-family:Georgia,"Noto Serif TC","Songti TC",serif;font-size:16.5px;line-height:1.9;color:var(--tx)}
+.dpara{margin:0 0 14px}
+.dpara.prayer{background:var(--gold-bg);border-left:3.5px solid var(--gold);border-radius:0 10px 10px 0;padding:12px 15px;margin-top:16px;margin-bottom:4px;font-style:normal}
+
+.dfoot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:10px;border-top:1px solid var(--bd);font-size:12.5px}
+.dmoves{color:var(--mut)}
+.dlink{font-weight:750;color:var(--pri);text-decoration:none}
+.dlink:hover{text-decoration:underline}
+.empty{text-align:center;padding:36px;color:var(--mut);background:var(--card);border:1px dashed var(--bd);border-radius:14px}
+@media(max-width:640px){.dcard{padding:16px 15px}.dbody{font-size:15.5px}}
+
+.dev-reader-wrap{margin-bottom:14px}
+.dev-reader-wrap .dcard{border:1.5px solid color-mix(in srgb, var(--pri) 36%, var(--bd));box-shadow:0 8px 24px rgba(0,0,0,.06);overflow:hidden}
+.dphoto{margin:-20px -22px 16px;padding:0;background:var(--bg2);overflow:hidden;border-bottom:1px solid var(--bd)}
+.dphoto img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;object-position:center}
+@media(max-width:640px){.dphoto{margin:-16px -15px 14px}}
+.dev-menu-box{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:13px 14px;margin:0 0 18px}
+.dev-pager{display:flex;flex-direction:column;gap:9px}
+.dev-pager-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.dev-pinfo{font-size:13px;font-weight:800;color:var(--tx)}
+.dev-nav-pair{display:flex;gap:6px}
+.dev-pnums{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.dpbtn{min-width:34px;height:34px;padding:0 10px;border-radius:9px;border:1px solid var(--bd);background:var(--bg2);color:var(--tx);font-size:13px;font-weight:750;cursor:pointer;font-family:inherit;transition:border-color .12s,background .12s,color .12s}
+.dpbtn:hover:not(:disabled){border-color:var(--pri);color:var(--pri)}
+.dpbtn.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.dpbtn:disabled{opacity:.4;cursor:not-allowed}
+.dev-filter-bar{margin-top:11px;padding-top:11px;border-top:1px dashed var(--bd);display:flex;flex-direction:column;gap:8px}
+.dev-filter-bar .controls{margin:0}
+
+</style>
+<link rel="stylesheet" href="/app/app-shell.css?v=20261214u9"></head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/">
+    <img src="/favicon.svg" alt="Bibleome">
+    <span>Bibleome</span>
+    <small>Devotions · Tacit v1.1</small>
+  </a>
+  <nav class="navlinks">
+    <a href="/">Home</a>
+    <a href="/value_eng/">Value Atlas</a>
+    <a href="/hashtags/">Hashtags</a>
+    <a href="/method/">Method</a>
+    <a href="https://zh.bibleome.com/devotion/">🌐 繁體中文</a>
+    <button type="button" onclick="toggleTheme()">🌓 Theme</button>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="dev-reader-wrap" id="devEssaySec">
+    <div class="list" id="devList">
+    
+            <article class="dcard" id="p12879" data-cat="love_mercy" data-search="exodus 34:4-7 出埃及記 34:4-7 the name yahweh proclaimed on sinai grace unfolding love &amp; covenant before any word of the name is spoken, there is stone. he chiseled two tablets of stone like the first. moses rose up early in the morning, went up to mount sinai, as yahweh had commanded him, and took in his hand two stone tablets. yahweh descended in the cloud, and stood with him there, and proclaimed yahweh&#x27;s name. yahweh passed by before him. the giving begins in that passing: a name called out beside the man who has carried the tablets up the mountain, yahweh, yahweh. the words move in the order they are spoken. after the name is set down twice, yahweh is called merciful and gracious, then slow to anger, then abundant in loving kindness and truth. the next clause keeps that loving kindness for thousands. forgiveness follows, and it names three things together: iniquity and disobedience and sin. the proclamation does not stop at forgiveness. it continues, and that will by no means clear the guilty, visiting the iniquity of the fathers on the children, and on the children&#x27;s children, on the third and on the fourth generation. mercy and the refusal to clear the guilty stand in one continuous saying. the saying reaches in the measures the proclamation itself gives. loving kindness is kept for thousands. forgiveness is named over iniquity and disobedience and sin. the same verse sets a limit in plain speech: yahweh will by no means clear the guilty. the visitation of iniquity is traced from the fathers to the children, to the children&#x27;s children, on the third and on the fourth generation. moses is the one who stands there and hears the name. the passage names his going up as commanded. it names no further response, rest, or result beyond the words proclaimed in his hearing. the name spoken in the cloud keeps loving kindness for thousands and forgives iniquity and disobedience and sin, while the same voice will by no means clear the guilty. how far does that proclaimed name reach, from the thousands to the third and the fourth generation? let me receive and remember only what yahweh passed by to say: merciful and gracious, slow to anger, abundant in loving kindness and truth.">
+              <figure class="dphoto"><img src="/devotion/img/d01.jpg" alt="Sinai mountain clouds at dawn" loading="eager" fetchpriority="high"></figure>
+              <div class="dhead">
+                <div class="dtitle-wrap">
+                  <span class="dnum">#01</span>
+                  <a class="dref" href="/#/read/2/34">Exodus 34:4-7</a>
+                  <span class="dcat">Love &amp; Covenant</span>
+                </div>
+                <div class="dbadges">
+                  <span class="dbadge arch">Grace unfolding</span>
+                  <span class="dbadge ok">T1–T4 PASS</span>
+                  <span class="dbadge">365 words</span>
+                </div>
+              </div>
+              <h2 class="dtitle">The Name Yahweh Proclaimed on Sinai</h2>
+              <details class="vtoggle">
+                <summary><span class="chev">▸</span> Read Passage Text (Exodus 34:4-7)</summary>
+                <div class="vtext"><p class='vln'><sup class='vnum'>4</sup>He chiseled two tablets of stone like the first; and Moses rose up early in the morning, and went up to Mount Sinai, as Yahweh had commanded him, and took in his hand two stone tablets.</p><p class='vln'><sup class='vnum'>5</sup>Yahweh descended in the cloud, and stood with him there, and proclaimed Yahweh’s name.</p><p class='vln'><sup class='vnum'>6</sup>Yahweh passed by before him, and proclaimed, “Yahweh! Yahweh, a merciful and gracious God, slow to anger, and abundant in loving kindness and truth,</p><p class='vln'><sup class='vnum'>7</sup>keeping loving kindness for thousands, forgiving iniquity and disobedience and sin; and that will by no means clear the guilty, visiting the iniquity of the fathers on the children, and on the children’s children, on the third and on the fourth generation.”</p></div>
+              </details>
+              <div class="dbody"><p class='dpara'>Before any word of the name is spoken, there is stone. He chiseled two tablets of stone like the first. Moses rose up early in the morning, went up to Mount Sinai, as Yahweh had commanded him, and took in his hand two stone tablets. Yahweh descended in the cloud, and stood with him there, and proclaimed Yahweh&#x27;s name. Yahweh passed by before him. The giving begins in that passing: a name called out beside the man who has carried the tablets up the mountain, Yahweh, Yahweh.</p><p class='dpara'>The words move in the order they are spoken. After the name is set down twice, Yahweh is called merciful and gracious, then slow to anger, then abundant in loving kindness and truth. The next clause keeps that loving kindness for thousands. Forgiveness follows, and it names three things together: iniquity and disobedience and sin. The proclamation does not stop at forgiveness. It continues, and that will by no means clear the guilty, visiting the iniquity of the fathers on the children, and on the children&#x27;s children, on the third and on the fourth generation. Mercy and the refusal to clear the guilty stand in one continuous saying.</p><p class='dpara'>The saying reaches in the measures the proclamation itself gives. Loving kindness is kept for thousands. Forgiveness is named over iniquity and disobedience and sin. The same verse sets a limit in plain speech: Yahweh will by no means clear the guilty. The visitation of iniquity is traced from the fathers to the children, to the children&#x27;s children, on the third and on the fourth generation. Moses is the one who stands there and hears the name. The passage names his going up as commanded. It names no further response, rest, or result beyond the words proclaimed in his hearing.</p><p class='dpara prayer'>The name spoken in the cloud keeps loving kindness for thousands and forgives iniquity and disobedience and sin, while the same voice will by no means clear the guilty. How far does that proclaimed name reach, from the thousands to the third and the fourth generation? Let me receive and remember only what Yahweh passed by to say: merciful and gracious, slow to anger, abundant in loving kindness and truth.</p></div>
+              <div class="dfoot">
+                <span class="dmoves">Craft: MM01_concrete_detail_entry, MM15_gift_without_imported_conflict, MM09_prayer_within_text_bounds</span>
+                <a class="dlink" href="/#/read/2/34">Open OIA Study →</a>
+              </div>
+            </article>
+            
+            <article class="dcard" id="p17702" data-cat="love_mercy" data-search="john 3:9-21 約翰福音 3:9-21 god so loved the world grace unfolding love &amp; covenant the world is named as what god loved, and the gift is named as a person. for god so loved the world, that he gave his one and only son. love is spoken as that giving. the purpose stands in the same sentence: that whoever believes in him should not perish, but have eternal life. whoever believes in him is the measure set beside the gift. the end named is eternal life. the loss named is perishing. the son given is called his one and only son, and later the one and only son of god, so the name and the gift stay the same person. nicodemus asks how these things can be. jesus answers the teacher of israel with a question of his own, then says, most certainly, we speak that which we know and testify of that which we have seen, and you do not receive our witness. if earthly things are told and not believed, how will heavenly things be believed? no one has ascended into heaven but he who descended out of heaven, the son of man, who is in heaven. as moses lifted up the serpent in the wilderness, even so must the son of man be lifted up, that whoever believes in him should not perish, but have eternal life. for god so loved the world, that he gave his one and only son, with that same end. god did not send his son into the world to judge the world, but that the world should be saved through him. the world is loved and is where the son is sent, not to judge the world, but that the world should be saved through him. he who believes in him is not judged. he who does not believe has been judged already, because he has not believed in the name of the one and only son of god. the light has come into the world, and men loved the darkness rather than the light, for their works were evil. everyone who does evil hates the light and does not come to it, lest his works would be exposed. he who does the truth comes to the light, so his works may be revealed as done in god. how is the love of god spoken here except as the giving of his one and only son, so that whoever believes in him should not perish but have eternal life? give us to receive what you have already said: the son sent into the world not to judge the world but that the world should be saved through him; the one who believes in his name not judged; eternal life in him. keep in our hearing the light that has come, and the works revealed as done in god.">
+              <figure class="dphoto"><img src="/devotion/img/d02.jpg" alt="Golden light breaking through clouds" loading="lazy"></figure>
+              <div class="dhead">
+                <div class="dtitle-wrap">
+                  <span class="dnum">#02</span>
+                  <a class="dref" href="/#/read/43/3">John 3:9-21</a>
+                  <span class="dcat">Love &amp; Covenant</span>
+                </div>
+                <div class="dbadges">
+                  <span class="dbadge arch">Grace unfolding</span>
+                  <span class="dbadge ok">T1–T4 PASS</span>
+                  <span class="dbadge">463 words</span>
+                </div>
+              </div>
+              <h2 class="dtitle">God So Loved the World</h2>
+              <details class="vtoggle">
+                <summary><span class="chev">▸</span> Read Passage Text (John 3:9-21)</summary>
+                <div class="vtext"><p class='vln'><sup class='vnum'>9</sup>Nicodemus answered him, “How can these things be?”</p><p class='vln'><sup class='vnum'>10</sup>Jesus answered him, “Are you the teacher of Israel, and don’t understand these things?</p><p class='vln'><sup class='vnum'>11</sup>Most certainly I tell you, we speak that which we know, and testify of that which we have seen, and you don’t receive our witness.</p><p class='vln'><sup class='vnum'>12</sup>If I told you earthly things and you don’t believe, how will you believe if I tell you heavenly things?</p><p class='vln'><sup class='vnum'>13</sup>No one has ascended into heaven, but he who descended out of heaven, the Son of Man, who is in heaven.</p><p class='vln'><sup class='vnum'>14</sup>As Moses lifted up the serpent in the wilderness, even so must the Son of Man be lifted up,</p><p class='vln'><sup class='vnum'>15</sup>that whoever believes in him should not perish, but have eternal life.</p><p class='vln'><sup class='vnum'>16</sup>For God so loved the world, that he gave his one and only Son, that whoever believes in him should not perish, but have eternal life.</p><p class='vln'><sup class='vnum'>17</sup>For God didn’t send his Son into the world to judge the world, but that the world should be saved through him.</p><p class='vln'><sup class='vnum'>18</sup>He who believes in him is not judged. He who doesn’t believe has been judged already, because he has not believed in the name of the one and only Son of God.</p><p class='vln'><sup class='vnum'>19</sup>This is the judgment, that the light has come into the world, and men loved the darkness rather than the light; for their works were evil.</p><p class='vln'><sup class='vnum'>20</sup>For everyone who does evil hates the light, and doesn’t come to the light, lest his works would be exposed.</p><p class='vln'><sup class='vnum'>21</sup>But he who does the truth comes to the light, that his works may be revealed, that they have been done in God.”</p></div>
+              </details>
+              <div class="dbody"><p class='dpara'>The world is named as what God loved, and the gift is named as a person. For God so loved the world, that he gave his one and only Son. Love is spoken as that giving. The purpose stands in the same sentence: that whoever believes in him should not perish, but have eternal life. Whoever believes in him is the measure set beside the gift. The end named is eternal life. The loss named is perishing. The Son given is called his one and only Son, and later the one and only Son of God, so the name and the gift stay the same person.</p><p class='dpara'>Nicodemus asks how these things can be. Jesus answers the teacher of Israel with a question of his own, then says, most certainly, we speak that which we know and testify of that which we have seen, and you do not receive our witness. If earthly things are told and not believed, how will heavenly things be believed? No one has ascended into heaven but he who descended out of heaven, the Son of Man, who is in heaven. As Moses lifted up the serpent in the wilderness, even so must the Son of Man be lifted up, that whoever believes in him should not perish, but have eternal life. For God so loved the world, that he gave his one and only Son, with that same end. God did not send his Son into the world to judge the world, but that the world should be saved through him.</p><p class='dpara'>The world is loved and is where the Son is sent, not to judge the world, but that the world should be saved through him. He who believes in him is not judged. He who does not believe has been judged already, because he has not believed in the name of the one and only Son of God. The light has come into the world, and men loved the darkness rather than the light, for their works were evil. Everyone who does evil hates the light and does not come to it, lest his works would be exposed. He who does the truth comes to the light, so his works may be revealed as done in God.</p><p class='dpara prayer'>How is the love of God spoken here except as the giving of his one and only Son, so that whoever believes in him should not perish but have eternal life? Give us to receive what you have already said: the Son sent into the world not to judge the world but that the world should be saved through him; the one who believes in his name not judged; eternal life in him. Keep in our hearing the light that has come, and the works revealed as done in God.</p></div>
+              <div class="dfoot">
+                <span class="dmoves">Craft: MM01_concrete_detail_entry, MM15_gift_without_imported_conflict, MM09_prayer_within_text_bounds</span>
+                <a class="dlink" href="/#/read/43/3">Open OIA Study →</a>
+              </div>
+            </article>
+            
+            <article class="dcard" id="p17949" data-cat="love_mercy" data-search="romans 5:6-14 羅馬書 5:6-14 love while we were yet weak covenant gift and human weight love &amp; covenant while we were yet weak, at the right time, christ died for the ungodly. one will hardly die for a righteous man; perhaps for a righteous person someone would even dare to die. god commends his own love toward us in that while we were yet sinners, christ died for us. being now justified by his blood, we will be saved from god&#x27;s wrath through him. if, while we were enemies, we were reconciled to god through the death of his son, much more, being reconciled, we will be saved by his life. not only so, but we also rejoice in god through our lord jesus christ, through whom we have now received the reconciliation. sin entered into the world through one man, and death through sin; and so death passed to all men, because all sinned. until the law, sin was in the world, but sin is not charged when there is no law. nevertheless death reigned from adam until moses, even over those whose sins were not like adam&#x27;s disobedience. the reign lay on people whose sins did not copy his act. across that span death is the figure said to reign, a sovereign reach from the first man to moses. adam, through whom sin entered, is a foreshadowing of him who was to come. everyone is included because all sinned. the charge is withheld where there is no law. the reign is not withheld: death passed through sin and held its place until moses. therefore sets the next history beside the love just shown. that love is specific: christ died for the ungodly, enemies were reconciled through the son&#x27;s death, and much more, the reconciled will be saved by his life. then one man is the way sin entered and death passed to all. the two are left in their own wording. before the law, sin was in the world, yet sin is not charged when there is no law; nevertheless death reigned from adam until moses, even where sins were not like adam&#x27;s disobedience. adam is a foreshadowing of him who was to come. reconciliation has now been received. the reign is told as history already run. the foreshadowing names the coming one and ends. if while we were yet weak christ died for the ungodly, and death reigned from adam until moses even over sins unlike adam&#x27;s disobedience, what is the weight of the much more, saved by his life, when adam is still only a foreshadowing of him who was to come? god, you commended your love while we were yet sinners, christ dying for the ungodly. enemies were reconciled through the death of your son. death passed to all because all sinned and reigned from adam until moses. we have received the reconciliation through our lord jesus christ.">
+              <figure class="dphoto"><img src="/devotion/img/d03.jpg" alt="Sunbeams piercing dark clouds" loading="lazy"></figure>
+              <div class="dhead">
+                <div class="dtitle-wrap">
+                  <span class="dnum">#03</span>
+                  <a class="dref" href="/#/read/45/5">Romans 5:6-14</a>
+                  <span class="dcat">Love &amp; Covenant</span>
+                </div>
+                <div class="dbadges">
+                  <span class="dbadge arch">Covenant gift and human weight</span>
+                  <span class="dbadge ok">T1–T4 PASS</span>
+                  <span class="dbadge">465 words</span>
+                </div>
+              </div>
+              <h2 class="dtitle">Love While We Were Yet Weak</h2>
+              <details class="vtoggle">
+                <summary><span class="chev">▸</span> Read Passage Text (Romans 5:6-14)</summary>
+                <div class="vtext"><p class='vln'><sup class='vnum'>6</sup>For while we were yet weak, at the right time Christ died for the ungodly.</p><p class='vln'><sup class='vnum'>7</sup>For one will hardly die for a righteous man. Yet perhaps for a righteous person someone would even dare to die.</p><p class='vln'><sup class='vnum'>8</sup>But God commends his own love toward us, in that while we were yet sinners, Christ died for us.</p><p class='vln'><sup class='vnum'>9</sup>Much more then, being now justified by his blood, we will be saved from God’s wrath through him.</p><p class='vln'><sup class='vnum'>10</sup>For if, while we were enemies, we were reconciled to God through the death of his Son, much more, being reconciled, we will be saved by his life.</p><p class='vln'><sup class='vnum'>11</sup>Not only so, but we also rejoice in God through our Lord Jesus Christ, through whom we have now received the reconciliation.</p><p class='vln'><sup class='vnum'>12</sup>Therefore as sin entered into the world through one man, and death through sin; and so death passed to all men, because all sinned.</p><p class='vln'><sup class='vnum'>13</sup>For until the law, sin was in the world; but sin is not charged when there is no law.</p><p class='vln'><sup class='vnum'>14</sup>Nevertheless death reigned from Adam until Moses, even over those whose sins weren’t like Adam’s disobedience, who is a foreshadowing of him who was to come.</p></div>
+              </details>
+              <div class="dbody"><p class='dpara'>While we were yet weak, at the right time, Christ died for the ungodly. One will hardly die for a righteous man; perhaps for a righteous person someone would even dare to die. God commends his own love toward us in that while we were yet sinners, Christ died for us. Being now justified by his blood, we will be saved from God&#x27;s wrath through him. If, while we were enemies, we were reconciled to God through the death of his Son, much more, being reconciled, we will be saved by his life. Not only so, but we also rejoice in God through our Lord Jesus Christ, through whom we have now received the reconciliation.</p><p class='dpara'>Sin entered into the world through one man, and death through sin; and so death passed to all men, because all sinned. Until the law, sin was in the world, but sin is not charged when there is no law. Nevertheless death reigned from Adam until Moses, even over those whose sins were not like Adam&#x27;s disobedience. The reign lay on people whose sins did not copy his act. Across that span death is the figure said to reign, a sovereign reach from the first man to Moses. Adam, through whom sin entered, is a foreshadowing of him who was to come. Everyone is included because all sinned. The charge is withheld where there is no law. The reign is not withheld: death passed through sin and held its place until Moses.</p><p class='dpara'>Therefore sets the next history beside the love just shown. That love is specific: Christ died for the ungodly, enemies were reconciled through the Son&#x27;s death, and much more, the reconciled will be saved by his life. Then one man is the way sin entered and death passed to all. The two are left in their own wording. Before the law, sin was in the world, yet sin is not charged when there is no law; nevertheless death reigned from Adam until Moses, even where sins were not like Adam&#x27;s disobedience. Adam is a foreshadowing of him who was to come. Reconciliation has now been received. The reign is told as history already run. The foreshadowing names the coming one and ends.</p><p class='dpara prayer'>If while we were yet weak Christ died for the ungodly, and death reigned from Adam until Moses even over sins unlike Adam&#x27;s disobedience, what is the weight of the much more, saved by his life, when Adam is still only a foreshadowing of him who was to come? God, you commended your love while we were yet sinners, Christ dying for the ungodly. Enemies were reconciled through the death of your Son. Death passed to all because all sinned and reigned from Adam until Moses. We have received the reconciliation through our Lord Jesus Christ.</p></div>
+              <div class="dfoot">
+                <span class="dmoves">Craft: MM03_follow_text_order, MM04_hold_unresolved_tension, MM09_prayer_within_text_bounds</span>
+                <a class="dlink" href="/#/read/45/5">Open OIA Study →</a>
+              </div>
+            </article>
+            
+            <article class="dcard" id="p18116" data-cat="love_mercy" data-search="ephesians 2:1-10 以弗所書 2:1-10 made alive together with christ grace unfolding love &amp; covenant he made us alive together with christ, and he did it even when we were dead through our trespasses. dead, and yet made alive together with him. the same giving raises us up with him and makes us sit with him in the heavenly places in christ jesus. the giver is god, being rich in mercy, for his great love with which he loved us. it is the great love with which he loved us, and the place it opens is a seat with him in christ jesus. you were made alive when dead in transgressions and sins, walking the world&#x27;s course under the prince of the power of the air, the spirit working in the children of disobedience. we all once lived among them in the lust of flesh and desires of flesh and mind, by nature children of wrath, even as the rest. but god, rich in mercy, for his great love with which he loved us, even when dead through trespasses, made us alive with christ, raised and seated us with him in the heavenly places in christ jesus, that ages to come might show the exceeding riches of his grace in kindness toward us in christ jesus. grace saved you through faith, not of yourselves: god&#x27;s gift, not of works, so no one boasts. we are his workmanship, created in christ jesus for good works god prepared before, that we would walk in them. you were dead in transgressions and sins, and we also all once lived among the children of disobedience, by nature children of wrath, even as the rest. those same people are made alive together with christ, raised and seated with him in the heavenly places in christ jesus. the kindness looks on to the ages to come, when he shows the exceeding riches of his grace in kindness toward us in christ jesus. by grace you have been saved through faith, and that not of yourselves. it is the gift of god, not of works, so that no one would boast. we are his workmanship, created in christ jesus for good works which god prepared before, that we would walk in them. in the ages to come he might show the exceeding riches of his grace in kindness toward us in christ jesus. what have we heard, if not a gift already given? god, rich in mercy, for your great love with which you loved us, you made us alive together with christ and seated us with him. let us remember your gift: saved by grace through faith, not of ourselves, not of works, your workmanship, created in christ jesus for the good works you prepared before, that we would walk in them.">
+              <figure class="dphoto"><img src="/devotion/img/d04.jpg" alt="Radiant dawn sky over hills" loading="lazy"></figure>
+              <div class="dhead">
+                <div class="dtitle-wrap">
+                  <span class="dnum">#04</span>
+                  <a class="dref" href="/#/read/49/2">Ephesians 2:1-10</a>
+                  <span class="dcat">Love &amp; Covenant</span>
+                </div>
+                <div class="dbadges">
+                  <span class="dbadge arch">Grace unfolding</span>
+                  <span class="dbadge ok">T1–T4 PASS</span>
+                  <span class="dbadge">451 words</span>
+                </div>
+              </div>
+              <h2 class="dtitle">Made Alive Together with Christ</h2>
+              <details class="vtoggle">
+                <summary><span class="chev">▸</span> Read Passage Text (Ephesians 2:1-10)</summary>
+                <div class="vtext"><p class='vln'><sup class='vnum'>1</sup>You were made alive when you were dead in transgressions and sins,</p><p class='vln'><sup class='vnum'>2</sup>in which you once walked according to the course of this world, according to the prince of the power of the air, the spirit who now works in the children of disobedience;</p><p class='vln'><sup class='vnum'>3</sup>among whom we also all once lived in the lust of our flesh, doing the desires of the flesh and of the mind, and were by nature children of wrath, even as the rest.</p><p class='vln'><sup class='vnum'>4</sup>But God, being rich in mercy, for his great love with which he loved us,</p><p class='vln'><sup class='vnum'>5</sup>even when we were dead through our trespasses, made us alive together with Christ (by grace you have been saved),</p><p class='vln'><sup class='vnum'>6</sup>and raised us up with him, and made us to sit with him in the heavenly places in Christ Jesus,</p><p class='vln'><sup class='vnum'>7</sup>that in the ages to come he might show the exceeding riches of his grace in kindness toward us in Christ Jesus;</p><p class='vln'><sup class='vnum'>8</sup>for by grace you have been saved through faith, and that not of yourselves; it is the gift of God,</p><p class='vln'><sup class='vnum'>9</sup>not of works, that no one would boast.</p><p class='vln'><sup class='vnum'>10</sup>For we are his workmanship, created in Christ Jesus for good works, which God prepared before that we would walk in them.</p></div>
+              </details>
+              <div class="dbody"><p class='dpara'>He made us alive together with Christ, and he did it even when we were dead through our trespasses. Dead, and yet made alive together with him. The same giving raises us up with him and makes us sit with him in the heavenly places in Christ Jesus. The giver is God, being rich in mercy, for his great love with which he loved us. It is the great love with which he loved us, and the place it opens is a seat with him in Christ Jesus.</p><p class='dpara'>You were made alive when dead in transgressions and sins, walking the world&#x27;s course under the prince of the power of the air, the spirit working in the children of disobedience. We all once lived among them in the lust of flesh and desires of flesh and mind, by nature children of wrath, even as the rest. But God, rich in mercy, for his great love with which he loved us, even when dead through trespasses, made us alive with Christ, raised and seated us with him in the heavenly places in Christ Jesus, that ages to come might show the exceeding riches of his grace in kindness toward us in Christ Jesus. Grace saved you through faith, not of yourselves: God&#x27;s gift, not of works, so no one boasts. We are his workmanship, created in Christ Jesus for good works God prepared before, that we would walk in them.</p><p class='dpara'>You were dead in transgressions and sins, and we also all once lived among the children of disobedience, by nature children of wrath, even as the rest. Those same people are made alive together with Christ, raised and seated with him in the heavenly places in Christ Jesus. The kindness looks on to the ages to come, when he shows the exceeding riches of his grace in kindness toward us in Christ Jesus. By grace you have been saved through faith, and that not of yourselves. It is the gift of God, not of works, so that no one would boast. We are his workmanship, created in Christ Jesus for good works which God prepared before, that we would walk in them.</p><p class='dpara prayer'>In the ages to come he might show the exceeding riches of his grace in kindness toward us in Christ Jesus. What have we heard, if not a gift already given? God, rich in mercy, for your great love with which you loved us, you made us alive together with Christ and seated us with him. Let us remember your gift: saved by grace through faith, not of ourselves, not of works, your workmanship, created in Christ Jesus for the good works you prepared before, that we would walk in them.</p></div>
+              <div class="dfoot">
+                <span class="dmoves">Craft: MM01_concrete_detail_entry, MM15_gift_without_imported_conflict, MM09_prayer_within_text_bounds</span>
+                <a class="dlink" href="/#/read/49/2">Open OIA Study →</a>
+              </div>
+            </article>
+            
+            <article class="dcard" id="p15154" data-cat="love_mercy" data-search="psalms 31:1-6 詩篇 31:1-6 refuge beside the hidden net covenant gift and human weight love &amp; covenant in you, yahweh, i take refuge. let me never be disappointed. deliver me in your righteousness. the rescue is asked on the ground of yahweh&#x27;s righteousness, then given a shape a person could stand on and hide in: be to me a strong rock, a house of defense to save me. for you are my rock and my fortress, therefore for your name&#x27;s sake lead me and guide me. shelter is spoken as yahweh himself, and the leading is asked for his name. the plea does not stay at naming the rock. it presses for nearness and speed. bow down your ear to me. deliver me speedily. divine attention is asked in the language of a body leaning close, as if help must be heard at once. then the danger is named without a story attached to it. pluck me out of the net that they have laid secretly for me, for you are my stronghold. someone has hidden a net. the psalm gives no names, no history of the quarrel, and no account of how the trap was built. it gives secrecy, and a cry to be pulled out. the laying of the net is marked by what is concealed, set against the open declaration that he has taken refuge. he calls for release while he calls yahweh his stronghold. into your hand i commend my spirit. you redeem me, yahweh, god of truth. the lines before this are still imperatives: deliver, bow down, pluck me out. here the verb of redemption stands as something already done. the psalm does not pause to say whether the net is therefore already behind him or still around him. it places a finished redeeming beside an unfinished rescue, and it calls the one who receives the spirit the god of truth. that name sits on the committing of the spirit, as the guarantee this prayer claims. then one line holds hate and trust together. i hate those who regard lying vanities, but i trust in yahweh. hate is not softened, and trust is not delayed until the net is gone. where can a spirit be commended into yahweh&#x27;s hand while the prayer still says, pluck me out of the net they laid in secret? you are rock and fortress, a house of defense, the god of truth. into your hand the spirit is commended. you redeem. refuge is taken in you, and leading is asked for your name&#x27;s sake. the ear is still asked to bow down, and deliverance is still asked to come speedily. the net stays secret in the telling. hatred of lying vanities and trust in yahweh are spoken together.">
+              <figure class="dphoto"><img src="/devotion/img/d05.jpg" alt="Still waters at twilight" loading="lazy"></figure>
+              <div class="dhead">
+                <div class="dtitle-wrap">
+                  <span class="dnum">#05</span>
+                  <a class="dref" href="/#/read/19/31">Psalms 31:1-6</a>
+                  <span class="dcat">Love &amp; Covenant</span>
+                </div>
+                <div class="dbadges">
+                  <span class="dbadge arch">Covenant gift and human weight</span>
+                  <span class="dbadge ok">T1–T4 PASS</span>
+                  <span class="dbadge">441 words</span>
+                </div>
+              </div>
+              <h2 class="dtitle">Refuge Beside the Hidden Net</h2>
+              <details class="vtoggle">
+                <summary><span class="chev">▸</span> Read Passage Text (Psalms 31:1-6)</summary>
+                <div class="vtext"><p class='vln'><sup class='vnum'>1</sup>In you, Yahweh, I take refuge. Let me never be disappointed. Deliver me in your righteousness.</p><p class='vln'><sup class='vnum'>2</sup>Bow down your ear to me. Deliver me speedily. Be to me a strong rock, a house of defense to save me.</p><p class='vln'><sup class='vnum'>3</sup>For you are my rock and my fortress, therefore for your name’s sake lead me and guide me.</p><p class='vln'><sup class='vnum'>4</sup>Pluck me out of the net that they have laid secretly for me, for you are my stronghold.</p><p class='vln'><sup class='vnum'>5</sup>Into your hand I commend my spirit. You redeem me, Yahweh, God of truth.</p><p class='vln'><sup class='vnum'>6</sup>I hate those who regard lying vanities, but I trust in Yahweh.</p></div>
+              </details>
+              <div class="dbody"><p class='dpara'>In you, Yahweh, I take refuge. Let me never be disappointed. Deliver me in your righteousness. The rescue is asked on the ground of Yahweh&#x27;s righteousness, then given a shape a person could stand on and hide in: Be to me a strong rock, a house of defense to save me. For you are my rock and my fortress, therefore for your name&#x27;s sake lead me and guide me. Shelter is spoken as Yahweh himself, and the leading is asked for his name.</p><p class='dpara'>The plea does not stay at naming the rock. It presses for nearness and speed. Bow down your ear to me. Deliver me speedily. Divine attention is asked in the language of a body leaning close, as if help must be heard at once. Then the danger is named without a story attached to it. Pluck me out of the net that they have laid secretly for me, for you are my stronghold. Someone has hidden a net. The psalm gives no names, no history of the quarrel, and no account of how the trap was built. It gives secrecy, and a cry to be pulled out. The laying of the net is marked by what is concealed, set against the open declaration that he has taken refuge. He calls for release while he calls Yahweh his stronghold.</p><p class='dpara'>Into your hand I commend my spirit. You redeem me, Yahweh, God of truth. The lines before this are still imperatives: deliver, bow down, pluck me out. Here the verb of redemption stands as something already done. The psalm does not pause to say whether the net is therefore already behind him or still around him. It places a finished redeeming beside an unfinished rescue, and it calls the one who receives the spirit the God of truth. That name sits on the committing of the spirit, as the guarantee this prayer claims. Then one line holds hate and trust together. I hate those who regard lying vanities, but I trust in Yahweh. Hate is not softened, and trust is not delayed until the net is gone.</p><p class='dpara prayer'>Where can a spirit be commended into Yahweh&#x27;s hand while the prayer still says, pluck me out of the net they laid in secret? You are rock and fortress, a house of defense, the God of truth. Into your hand the spirit is commended. You redeem. Refuge is taken in you, and leading is asked for your name&#x27;s sake. The ear is still asked to bow down, and deliverance is still asked to come speedily. The net stays secret in the telling. Hatred of lying vanities and trust in Yahweh are spoken together.</p></div>
+              <div class="dfoot">
+                <span class="dmoves">Craft: MM03_follow_text_order, MM04_hold_unresolved_tension, MM09_prayer_within_text_bounds</span>
+                <a class="dlink" href="/#/read/19/31">Open OIA Study →</a>
+              </div>
+            </article>
+            
+            <article class="dcard" id="p17955" data-cat="human_struggle" data-search="romans 7:13-25 羅馬書 7:13-25 the internal warfare of the divided self human weight human weight paul opens on a question he refuses. did that which is good become death to him? may it never be. he turns the charge onto sin, so that sin might be shown to be sin, working death through that which is good, and through the commandment becoming exceedingly sinful. he states what he knows: the law is spiritual, and he is fleshly, sold under sin. then the speech grows closer to the body. he does not know what he is doing. he does not practice what he desires. what he hates, that he does. even so, he consents to the law that it is good, because what he does not desire is the very thing he does. then the speaker shifts the hand that acts. it is no more he that does it, but sin which dwells in him. he knows that in him, that is, in his flesh, dwells no good thing. desire is present with him, and still he does not find himself doing the good. the good which he desires, he does not do. the evil which he does not desire, that he practices. he repeats the shift: if what he does not desire, that he does, it is no more he that does it, but sin dwelling in him. he finds, then, this law for himself: while he desires to do good, evil is present with him. he delights in god&#x27;s law after the inward man, and he sees a different law in his members, warring against the law of his mind and bringing him into captivity under the law of sin which is in his members. the cry comes plain: what a wretched man i am! who will deliver me out of the body of this death? he thanks god through jesus christ, our lord. with the mind, he himself serves god&#x27;s law, but with the flesh, the sin&#x27;s law. thanks has been given, and the two services remain side by side. the body of this death is still the condition the question named. who will deliver me? the words are already on his mouth, and thanks is already given through jesus christ our lord, and still the flesh serves the sin&#x27;s law. lord jesus christ, i stay with this man inside the body of this death: desire present, the good undone, evil practiced, the inward man delighting in god&#x27;s law while another law in the members takes him captive. hold this weight as it was spoken, the cry and the thanks together, with mind and flesh still set apart.">
+              <figure class="dphoto"><img src="/devotion/img/d06.jpg" alt="Stormy sea and brooding sky" loading="lazy"></figure>
+              <div class="dhead">
+                <div class="dtitle-wrap">
+                  <span class="dnum">#06</span>
+                  <a class="dref" href="/#/read/45/7">Romans 7:13-25</a>
+                  <span class="dcat">Human Weight</span>
+                </div>
+                <div class="dbadges">
+                  <span class="dbadge arch">Human weight</span>
+                  <span class="dbadge ok">T1–T4 PASS</span>
+                  <span class="dbadge">425 words</span>
+                </div>
+              </div>
+              <h2 class="dtitle">The Internal Warfare of the Divided Self</h2>
+              <details class="vtoggle">
+                <summary><span class="chev">▸</span> Read Passage Text (Romans 7:13-25)</summary>
+                <div class="vtext"><p class='vln'><sup class='vnum'>13</sup>Did then that which is good become death to me? May it never be! But sin, that it might be shown to be sin, by working death to me through that which is good; that through the commandment sin might become exceedingly sinful.</p><p class='vln'><sup class='vnum'>14</sup>For we know that the law is spiritual, but I am fleshly, sold under sin.</p><p class='vln'><sup class='vnum'>15</sup>For I don’t know what I am doing. For I don’t practice what I desire to do; but what I hate, that I do.</p><p class='vln'><sup class='vnum'>16</sup>But if what I don’t desire, that I do, I consent to the law that it is good.</p><p class='vln'><sup class='vnum'>17</sup>So now it is no more I that do it, but sin which dwells in me.</p><p class='vln'><sup class='vnum'>18</sup>For I know that in me, that is, in my flesh, dwells no good thing. For desire is present with me, but I don’t find it doing that which is good.</p><p class='vln'><sup class='vnum'>19</sup>For the good which I desire, I don’t do; but the evil which I don’t desire, that I practice.</p><p class='vln'><sup class='vnum'>20</sup>But if what I don’t desire, that I do, it is no more I that do it, but sin which dwells in me.</p><p class='vln'><sup class='vnum'>21</sup>I find then the law, that, to me, while I desire to do good, evil is present.</p><p class='vln'><sup class='vnum'>22</sup>For I delight in God’s law after the inward man,</p><p class='vln'><sup class='vnum'>23</sup>but I see a different law in my members, warring against the law of my mind, and bringing me into captivity under the law of sin which is in my members.</p><p class='vln'><sup class='vnum'>24</sup>What a wretched man I am! Who will deliver me out of the body of this death?</p><p class='vln'><sup class='vnum'>25</sup>I thank God through Jesus Christ, our Lord! So then with the mind, I myself serve God’s law, but with the flesh, the sin’s law.</p></div>
+              </details>
+              <div class="dbody"><p class='dpara'>Paul opens on a question he refuses. Did that which is good become death to him? May it never be. He turns the charge onto sin, so that sin might be shown to be sin, working death through that which is good, and through the commandment becoming exceedingly sinful. He states what he knows: the law is spiritual, and he is fleshly, sold under sin. Then the speech grows closer to the body. He does not know what he is doing. He does not practice what he desires. What he hates, that he does.</p><p class='dpara'>Even so, he consents to the law that it is good, because what he does not desire is the very thing he does. Then the speaker shifts the hand that acts. It is no more he that does it, but sin which dwells in him. He knows that in him, that is, in his flesh, dwells no good thing. Desire is present with him, and still he does not find himself doing the good. The good which he desires, he does not do. The evil which he does not desire, that he practices. He repeats the shift: if what he does not desire, that he does, it is no more he that does it, but sin dwelling in him. He finds, then, this law for himself: while he desires to do good, evil is present with him.</p><p class='dpara'>He delights in God&#x27;s law after the inward man, and he sees a different law in his members, warring against the law of his mind and bringing him into captivity under the law of sin which is in his members. The cry comes plain: What a wretched man I am! Who will deliver me out of the body of this death? He thanks God through Jesus Christ, our Lord. With the mind, he himself serves God&#x27;s law, but with the flesh, the sin&#x27;s law. Thanks has been given, and the two services remain side by side. The body of this death is still the condition the question named.</p><p class='dpara prayer'>Who will deliver me? The words are already on his mouth, and thanks is already given through Jesus Christ our Lord, and still the flesh serves the sin&#x27;s law. Lord Jesus Christ, I stay with this man inside the body of this death: desire present, the good undone, evil practiced, the inward man delighting in God&#x27;s law while another law in the members takes him captive. Hold this weight as it was spoken, the cry and the thanks together, with mind and flesh still set apart.</p></div>
+              <div class="dfoot">
+                <span class="dmoves">Craft: MM16_narrative_without_invented_fault, MM04_hold_unresolved_tension, MM11_let_silence_stand</span>
+                <a class="dlink" href="/#/read/45/7">Open OIA Study →</a>
+              </div>
+            </article>
+            
+            <article class="dcard" id="p17136" data-cat="human_struggle" data-search="jonah 4:4-11 約拿書 4:4-11 the vine for shade and the question over nineveh covenant gift and human weight human weight yahweh god prepared a vine and made it come up over jonah, that it might be a shade over his head, to deliver him from his discomfort. he was in discomfort, and the help given him was a vine for shade, a covering over his head. so jonah was exceedingly glad because of the vine. god prepared that plant to deliver him from his discomfort, and the man under it was exceedingly glad because of the vine. the kindness shown is the shade itself, and the gladness that rose because of it. jonah went out of the city, sat on the east side, and made himself a booth. he sat under it in the shade, until he might see what would become of the city. god prepared a worm at dawn the next day, and it chewed on the vine, so that it withered. when the sun arose, god prepared a sultry east wind, and the sun beat on jonah&#x27;s head, so that he fainted. he requested for himself that he might die, and said, &quot;it is better for me to die than to live.&quot; god said, &quot;is it right for you to be angry about the vine?&quot; jonah said, &quot;i am right to be angry, even to death.&quot; the two questions stay side by side. yahweh had asked, &quot;is it right for you to be angry?&quot; jonah, angry about the vine, answers that he is right, even to death. yahweh then speaks of the vine for which jonah has not labored, neither made it grow, which came up in a night and perished in a night. against that short life he sets nineveh, that great city, in which are more than one hundred twenty thousand persons who cannot discern between their right hand and their left hand, and also much livestock. &quot;shouldn&#x27;t i be concerned for nineveh?&quot; jonah&#x27;s concern for the vine and yahweh&#x27;s concern for the city are placed together, and nothing further is said to loosen his anger or to close the question. is it right to be angry, even to death, about the vine, when you ask about nineveh&#x27;s many who cannot discern their right hand from their left, and about its livestock? yahweh, you prepared a vine to shade jonah and deliver him from discomfort, and he was exceedingly glad. you prepared the worm and the east wind; the vine perished, he fainted, and he said it was better to die, and that his anger was right even to death. concern for the vine he did not labor for, and concern for nineveh, stand together in your question, still open.">
+              <figure class="dphoto"><img src="/devotion/img/d07.jpg" alt="Green vine leaves in shadow" loading="lazy"></figure>
+              <div class="dhead">
+                <div class="dtitle-wrap">
+                  <span class="dnum">#07</span>
+                  <a class="dref" href="/#/read/32/4">Jonah 4:4-11</a>
+                  <span class="dcat">Human Weight</span>
+                </div>
+                <div class="dbadges">
+                  <span class="dbadge arch">Covenant gift and human weight</span>
+                  <span class="dbadge ok">T1–T4 PASS</span>
+                  <span class="dbadge">435 words</span>
+                </div>
+              </div>
+              <h2 class="dtitle">The Vine for Shade and the Question over Nineveh</h2>
+              <details class="vtoggle">
+                <summary><span class="chev">▸</span> Read Passage Text (Jonah 4:4-11)</summary>
+                <div class="vtext"><p class='vln'><sup class='vnum'>4</sup>Yahweh said, “Is it right for you to be angry?”</p><p class='vln'><sup class='vnum'>5</sup>Then Jonah went out of the city, and sat on the east side of the city, and there made himself a booth, and sat under it in the shade, until he might see what would become of the city.</p><p class='vln'><sup class='vnum'>6</sup>Yahweh God prepared a vine, and made it to come up over Jonah, that it might be a shade over his head, to deliver him from his discomfort. So Jonah was exceedingly glad because of the vine.</p><p class='vln'><sup class='vnum'>7</sup>But God prepared a worm at dawn the next day, and it chewed on the vine, so that it withered.</p><p class='vln'><sup class='vnum'>8</sup>When the sun arose, God prepared a sultry east wind; and the sun beat on Jonah’s head, so that he fainted, and requested for himself that he might die, and said, “It is better for me to die than to live.”</p><p class='vln'><sup class='vnum'>9</sup>God said to Jonah, “Is it right for you to be angry about the vine?”   He said, “I am right to be angry, even to death.”</p><p class='vln'><sup class='vnum'>10</sup>Yahweh said, “You have been concerned for the vine, for which you have not labored, neither made it grow; which came up in a night, and perished in a night.</p><p class='vln'><sup class='vnum'>11</sup>Shouldn’t I be concerned for Nineveh, that great city, in which are more than one hundred twenty thousand persons who can’t discern between their right hand and their left hand; and also much livestock?”</p></div>
+              </details>
+              <div class="dbody"><p class='dpara'>Yahweh God prepared a vine and made it come up over Jonah, that it might be a shade over his head, to deliver him from his discomfort. He was in discomfort, and the help given him was a vine for shade, a covering over his head. So Jonah was exceedingly glad because of the vine. God prepared that plant to deliver him from his discomfort, and the man under it was exceedingly glad because of the vine. The kindness shown is the shade itself, and the gladness that rose because of it.</p><p class='dpara'>Jonah went out of the city, sat on the east side, and made himself a booth. He sat under it in the shade, until he might see what would become of the city. God prepared a worm at dawn the next day, and it chewed on the vine, so that it withered. When the sun arose, God prepared a sultry east wind, and the sun beat on Jonah&#x27;s head, so that he fainted. He requested for himself that he might die, and said, &quot;It is better for me to die than to live.&quot; God said, &quot;Is it right for you to be angry about the vine?&quot; Jonah said, &quot;I am right to be angry, even to death.&quot;</p><p class='dpara'>The two questions stay side by side. Yahweh had asked, &quot;Is it right for you to be angry?&quot; Jonah, angry about the vine, answers that he is right, even to death. Yahweh then speaks of the vine for which Jonah has not labored, neither made it grow, which came up in a night and perished in a night. Against that short life he sets Nineveh, that great city, in which are more than one hundred twenty thousand persons who cannot discern between their right hand and their left hand, and also much livestock. &quot;Shouldn&#x27;t I be concerned for Nineveh?&quot; Jonah&#x27;s concern for the vine and Yahweh&#x27;s concern for the city are placed together, and nothing further is said to loosen his anger or to close the question.</p><p class='dpara prayer'>Is it right to be angry, even to death, about the vine, when You ask about Nineveh&#x27;s many who cannot discern their right hand from their left, and about its livestock? Yahweh, You prepared a vine to shade Jonah and deliver him from discomfort, and he was exceedingly glad. You prepared the worm and the east wind; the vine perished, he fainted, and he said it was better to die, and that his anger was right even to death. Concern for the vine he did not labor for, and concern for Nineveh, stand together in Your question, still open.</p></div>
+              <div class="dfoot">
+                <span class="dmoves">Craft: MM03_follow_text_order, MM04_hold_unresolved_tension, MM09_prayer_within_text_bounds</span>
+                <a class="dlink" href="/#/read/32/4">Open OIA Study →</a>
+              </div>
+            </article>
+            
+            <article class="dcard" id="p16689" data-cat="human_struggle" data-search="lamentations 3:1-3 耶利米哀歌 3:1-3 the man of affliction under cyclical wrath sober warning human weight i am the man who has seen affliction by the rod of his wrath. the line opens on that man, the geber, the one who might be called a warrior, and on what he has seen. affliction is misery set before him, and the means of it is a rod. the rod is the rod of his wrath, so the blow is tied to fury rather than to chance. the speaker claims the sight as his own. before any further movement of the lament, the charge stands in those terms: a witness, a rod, and wrath that has already come upon him. he has led me and caused me to walk in darkness, and not in light. leading and walking stand in one sequence: he leads, and the man walks where light is not. the line sets darkness against the light it withholds, so the way is obscurity under a deliberate leading. the one who leads is the one whose wrath held the rod. surely against me he turns his hand again and again all the day. the particle stands at the head and keeps the turning on this speaker. the verbs mark a motion that repeats, not one isolated stroke, and the phrase all the day gives the action its length. the hand is the instrument of that repeated turning, as the rod was the instrument of the wrath already named. the strong man is the one who has seen affliction, and the lament does not repair that reversal. his name remains on a man led into darkness and not into light. rod and darkness are both left in place: a strike, then a walk without light, with no account that folds one into the other. the opening particle can be heard as only against me or as indeed against me, and the lines do not decide it into a wider company. they also name no way back. no term is set beyond all the day, and no release is spoken. the hand is still turning when the verses end. if the rod, the darkness, and the hand that turns all the day are laid on this one man, what has he been made to see? grant truthfulness about the words as they stand: a man who has seen affliction by the rod of wrath, a leading into darkness and not into light, a hand turned against him again and again all the day. let what was heard remain what was heard. do not cover the repeated turning with any ending these verses do not give.">
+              <figure class="dphoto"><img src="/devotion/img/d08.jpg" alt="Deep crimson dusk over valley" loading="lazy"></figure>
+              <div class="dhead">
+                <div class="dtitle-wrap">
+                  <span class="dnum">#08</span>
+                  <a class="dref" href="/#/read/25/3">Lamentations 3:1-3</a>
+                  <span class="dcat">Human Weight</span>
+                </div>
+                <div class="dbadges">
+                  <span class="dbadge arch">Sober warning</span>
+                  <span class="dbadge ok">T1–T4 PASS</span>
+                  <span class="dbadge">427 words</span>
+                </div>
+              </div>
+              <h2 class="dtitle">The Man of Affliction Under Cyclical Wrath</h2>
+              <details class="vtoggle">
+                <summary><span class="chev">▸</span> Read Passage Text (Lamentations 3:1-3)</summary>
+                <div class="vtext"><p class='vln'><sup class='vnum'>1</sup>I am the man that has seen affliction by the rod of his wrath.</p><p class='vln'><sup class='vnum'>2</sup>He has led me and caused me to walk in darkness, and not in light.</p><p class='vln'><sup class='vnum'>3</sup>Surely against me he turns his hand again and again all the day.</p></div>
+              </details>
+              <div class="dbody"><p class='dpara'>I am the man who has seen affliction by the rod of his wrath. The line opens on that man, the geber, the one who might be called a warrior, and on what he has seen. Affliction is misery set before him, and the means of it is a rod. The rod is the rod of his wrath, so the blow is tied to fury rather than to chance. The speaker claims the sight as his own. Before any further movement of the lament, the charge stands in those terms: a witness, a rod, and wrath that has already come upon him.</p><p class='dpara'>He has led me and caused me to walk in darkness, and not in light. Leading and walking stand in one sequence: he leads, and the man walks where light is not. The line sets darkness against the light it withholds, so the way is obscurity under a deliberate leading. The one who leads is the one whose wrath held the rod. Surely against me he turns his hand again and again all the day. The particle stands at the head and keeps the turning on this speaker. The verbs mark a motion that repeats, not one isolated stroke, and the phrase all the day gives the action its length. The hand is the instrument of that repeated turning, as the rod was the instrument of the wrath already named.</p><p class='dpara'>The strong man is the one who has seen affliction, and the lament does not repair that reversal. His name remains on a man led into darkness and not into light. Rod and darkness are both left in place: a strike, then a walk without light, with no account that folds one into the other. The opening particle can be heard as only against me or as indeed against me, and the lines do not decide it into a wider company. They also name no way back. No term is set beyond all the day, and no release is spoken. The hand is still turning when the verses end.</p><p class='dpara prayer'>If the rod, the darkness, and the hand that turns all the day are laid on this one man, what has he been made to see? Grant truthfulness about the words as they stand: a man who has seen affliction by the rod of wrath, a leading into darkness and not into light, a hand turned against him again and again all the day. Let what was heard remain what was heard. Do not cover the repeated turning with any ending these verses do not give.</p></div>
+              <div class="dfoot">
+                <span class="dmoves">Craft: MM14_keep_warning_weight, MM03_follow_text_order, MM08_single_earned_question</span>
+                <a class="dlink" href="/#/read/25/3">Open OIA Study →</a>
+              </div>
+            </article>
+            
+            <article class="dcard" id="p12888" data-cat="human_struggle" data-search="exodus 35:20-29 出埃及記 35:20-29 they left moses and brought what they had human weight human weight all the congregation of the children of israel departed from the presence of moses. then they came: everyone whose heart stirred him up, and everyone whom his spirit made willing. they brought yahweh’s offering for the work of the tent of meeting, for all of its service, and for the holy garments. men and women came, as many as were willing-hearted, carrying brooches, earrings, signet rings, armlets, and jewels of gold. every man who offered gold to yahweh brought it. the passage stays with that coming and that carrying, before any further work is described. the gathering keeps naming what was found and what was done. everyone who had blue, purple, scarlet, fine linen, goats’ hair, rams’ skins dyed red, or sea cow hides brought them. those with silver and brass brought yahweh’s offering, and those who had acacia wood brought it for the service. all the women who were wise-hearted spun with their hands and brought what they had spun, the blue, the purple, the scarlet, and the fine linen. all the women whose heart stirred them up in wisdom spun the goats’ hair. the rulers brought the onyx stones and the stones to be set, for the ephod and for the breastplate, and the spice and the oil for the light, for the anointing oil, and for the sweet incense. the children of israel brought a freewill offering to yahweh, every man and woman whose heart made them willing to bring for all the work yahweh had commanded to be made by moses. the verses stop on that bringing. they do not show the tent standing, the garments finished, or the stones set. willingness and commandment sit side by side without a further explanation of how a free gift answers a command. the spirit that made them willing is named and not defined. what remains is the pile of gold, cloth, wood, hides, spice, and oil, and the spun thread still waiting for the work it was brought to serve. what does a willing heart look like when the tent is still only materials in the hands of the people? stay with this congregation as they leave moses and come with what they have: gold and linen, goats’ hair on the spindle, stones from the rulers, oil for light and incense. let the offering remain free and still unfinished. do not hurry the thread into a finished garment, or the quiet spirit into a speech it does not make.">
+              <figure class="dphoto"><img src="/devotion/img/d09.jpg" alt="Warm glowing candles in quiet devotion" loading="lazy"></figure>
+              <div class="dhead">
+                <div class="dtitle-wrap">
+                  <span class="dnum">#09</span>
+                  <a class="dref" href="/#/read/2/35">Exodus 35:20-29</a>
+                  <span class="dcat">Human Weight</span>
+                </div>
+                <div class="dbadges">
+                  <span class="dbadge arch">Human weight</span>
+                  <span class="dbadge ok">T1–T4 PASS</span>
+                  <span class="dbadge">411 words</span>
+                </div>
+              </div>
+              <h2 class="dtitle">They Left Moses and Brought What They Had</h2>
+              <details class="vtoggle">
+                <summary><span class="chev">▸</span> Read Passage Text (Exodus 35:20-29)</summary>
+                <div class="vtext"><p class='vln'><sup class='vnum'>20</sup>All the congregation of the children of Israel departed from the presence of Moses.</p><p class='vln'><sup class='vnum'>21</sup>They came, everyone whose heart stirred him up, and everyone whom his spirit made willing, and brought Yahweh’s offering, for the work of the Tent of Meeting, and for all of its service, and for the holy garments.</p><p class='vln'><sup class='vnum'>22</sup>They came, both men and women, as many as were willing-hearted, and brought brooches, earrings, signet rings, and armlets, all jewels of gold; even every man who offered an offering of gold to Yahweh.</p><p class='vln'><sup class='vnum'>23</sup>Everyone, with whom was found blue, purple, scarlet, fine linen, goats’ hair, rams’ skins dyed red, and sea cow hides, brought them.</p><p class='vln'><sup class='vnum'>24</sup>Everyone who offered an offering of silver and brass brought Yahweh’s offering; and everyone, with whom was found acacia wood for any work of the service, brought it.</p><p class='vln'><sup class='vnum'>25</sup>All the women who were wise-hearted spun with their hands, and brought that which they had spun, the blue, the purple, the scarlet, and the fine linen.</p><p class='vln'><sup class='vnum'>26</sup>All the women whose heart stirred them up in wisdom spun the goats’ hair.</p><p class='vln'><sup class='vnum'>27</sup>The rulers brought the onyx stones, and the stones to be set, for the ephod and for the breastplate;</p><p class='vln'><sup class='vnum'>28</sup>and the spice, and the oil for the light, for the anointing oil, and for the sweet incense.</p><p class='vln'><sup class='vnum'>29</sup>The children of Israel brought a freewill offering to Yahweh; every man and woman, whose heart made them willing to bring for all the work, which Yahweh had commanded to be made by Moses.</p></div>
+              </details>
+              <div class="dbody"><p class='dpara'>All the congregation of the children of Israel departed from the presence of Moses. Then they came: everyone whose heart stirred him up, and everyone whom his spirit made willing. They brought Yahweh’s offering for the work of the Tent of Meeting, for all of its service, and for the holy garments. Men and women came, as many as were willing-hearted, carrying brooches, earrings, signet rings, armlets, and jewels of gold. Every man who offered gold to Yahweh brought it. The passage stays with that coming and that carrying, before any further work is described.</p><p class='dpara'>The gathering keeps naming what was found and what was done. Everyone who had blue, purple, scarlet, fine linen, goats’ hair, rams’ skins dyed red, or sea cow hides brought them. Those with silver and brass brought Yahweh’s offering, and those who had acacia wood brought it for the service. All the women who were wise-hearted spun with their hands and brought what they had spun, the blue, the purple, the scarlet, and the fine linen. All the women whose heart stirred them up in wisdom spun the goats’ hair. The rulers brought the onyx stones and the stones to be set, for the ephod and for the breastplate, and the spice and the oil for the light, for the anointing oil, and for the sweet incense.</p><p class='dpara'>The children of Israel brought a freewill offering to Yahweh, every man and woman whose heart made them willing to bring for all the work Yahweh had commanded to be made by Moses. The verses stop on that bringing. They do not show the Tent standing, the garments finished, or the stones set. Willingness and commandment sit side by side without a further explanation of how a free gift answers a command. The spirit that made them willing is named and not defined. What remains is the pile of gold, cloth, wood, hides, spice, and oil, and the spun thread still waiting for the work it was brought to serve.</p><p class='dpara prayer'>What does a willing heart look like when the Tent is still only materials in the hands of the people? Stay with this congregation as they leave Moses and come with what they have: gold and linen, goats’ hair on the spindle, stones from the rulers, oil for light and incense. Let the offering remain free and still unfinished. Do not hurry the thread into a finished garment, or the quiet spirit into a speech it does not make.</p></div>
+              <div class="dfoot">
+                <span class="dmoves">Craft: MM16_narrative_without_invented_fault, MM04_hold_unresolved_tension, MM11_let_silence_stand</span>
+                <a class="dlink" href="/#/read/2/35">Open OIA Study →</a>
+              </div>
+            </article>
+            
+            <article class="dcard" id="p18145" data-cat="human_struggle" data-search="philippians 4:10-20 腓立比書 4:10-20 revived thought, learned contentment human weight human weight paul writes once the gift has reached him. he rejoices in the lord greatly that now at length the philippians have revived their thought for him. he says they did indeed take thought, and that what they lacked was opportunity. epaphroditus has brought the things that came from them, and paul receives them as already in hand. he is filled. he has all things and abounds. before he speaks of hunger or plenty, he draws a line around his own words: not that i speak in respect to lack. the joy is aimed at the lord. their care, quiet for a time, has put out leaves again, and the things from philippi are what he holds. he has learned, in whatever state he is, to be content in it. he knows how to be humbled, and he knows also how to abound. in everything and in all things he has learned the secret both to be filled and to be hungry, both to abound and to be in need. the strength he names is not his own reserve. i can do all things through christ, who strengthens me. then he turns to them. you did well, he says, that you shared in my affliction. they know the beginning of the good news: when he departed from macedonia, no assembly shared with him in giving and receiving but they only. even in thessalonica they sent once and again to his need. affliction and need stay in the sentence. so does their repeated sending. he is not seeking the gift. he seeks the fruit that increases to their account. he has all things and abounds, filled by what epaphroditus brought, and he calls those things a sweet-smelling fragrance, an acceptable and well-pleasing sacrifice to god. their need is not itemized. he says his god will supply every need of theirs according to his riches in glory in christ jesus. that supply is spoken as what god will do. the fruit is spoken as something that increases, not as a sum already closed. then the letter lifts: to our god and father be the glory forever and ever. amen. hunger, abundance, affliction, and the gift remain inside that glory, without a further explanation of how the secret feels from the inside. how does a person stay in both hunger and abundance without turning either one into the whole story? lord, we sit with what paul wrote: thought revived after a lack of opportunity, contentment learned in need and in plenty, strength through christ, a shared affliction, a gift he will not chase, fruit increasing to their account, and every need set under your riches in glory. keep us with those words as they stand, and with the glory he gives you forever and ever. amen.">
+              <figure class="dphoto"><img src="/devotion/img/d10.jpg" alt="Golden wheat in warm sunlight" loading="lazy"></figure>
+              <div class="dhead">
+                <div class="dtitle-wrap">
+                  <span class="dnum">#10</span>
+                  <a class="dref" href="/#/read/50/4">Philippians 4:10-20</a>
+                  <span class="dcat">Human Weight</span>
+                </div>
+                <div class="dbadges">
+                  <span class="dbadge arch">Human weight</span>
+                  <span class="dbadge ok">T1–T4 PASS</span>
+                  <span class="dbadge">462 words</span>
+                </div>
+              </div>
+              <h2 class="dtitle">Revived Thought, Learned Contentment</h2>
+              <details class="vtoggle">
+                <summary><span class="chev">▸</span> Read Passage Text (Philippians 4:10-20)</summary>
+                <div class="vtext"><p class='vln'><sup class='vnum'>10</sup>But I rejoice in the Lord greatly, that now at length you have revived your thought for me; in which you did indeed take thought, but you lacked opportunity.</p><p class='vln'><sup class='vnum'>11</sup>Not that I speak in respect to lack, for I have learned in whatever state I am, to be content in it.</p><p class='vln'><sup class='vnum'>12</sup>I know how to be humbled, and I know also how to abound. In everything and in all things I have learned the secret both to be filled and to be hungry, both to abound and to be in need.</p><p class='vln'><sup class='vnum'>13</sup>I can do all things through Christ, who strengthens me.</p><p class='vln'><sup class='vnum'>14</sup>However you did well that you shared in my affliction.</p><p class='vln'><sup class='vnum'>15</sup>You yourselves also know, you Philippians, that in the beginning of the Good News, when I departed from Macedonia, no assembly shared with me in the matter of giving and receiving but you only.</p><p class='vln'><sup class='vnum'>16</sup>For even in Thessalonica you sent once and again to my need.</p><p class='vln'><sup class='vnum'>17</sup>Not that I seek for the gift, but I seek for the fruit that increases to your account.</p><p class='vln'><sup class='vnum'>18</sup>But I have all things, and abound. I am filled, having received from Epaphroditus the things that came from you, a sweet-smelling fragrance, an acceptable and well-pleasing sacrifice to God.</p><p class='vln'><sup class='vnum'>19</sup>My God will supply every need of yours according to his riches in glory in Christ Jesus.</p><p class='vln'><sup class='vnum'>20</sup>Now to our God and Father be the glory forever and ever! Amen.</p></div>
+              </details>
+              <div class="dbody"><p class='dpara'>Paul writes once the gift has reached him. He rejoices in the Lord greatly that now at length the Philippians have revived their thought for him. He says they did indeed take thought, and that what they lacked was opportunity. Epaphroditus has brought the things that came from them, and Paul receives them as already in hand. He is filled. He has all things and abounds. Before he speaks of hunger or plenty, he draws a line around his own words: not that I speak in respect to lack. The joy is aimed at the Lord. Their care, quiet for a time, has put out leaves again, and the things from Philippi are what he holds.</p><p class='dpara'>He has learned, in whatever state he is, to be content in it. He knows how to be humbled, and he knows also how to abound. In everything and in all things he has learned the secret both to be filled and to be hungry, both to abound and to be in need. The strength he names is not his own reserve. I can do all things through Christ, who strengthens me. Then he turns to them. You did well, he says, that you shared in my affliction. They know the beginning of the Good News: when he departed from Macedonia, no assembly shared with him in giving and receiving but they only. Even in Thessalonica they sent once and again to his need. Affliction and need stay in the sentence. So does their repeated sending.</p><p class='dpara'>He is not seeking the gift. He seeks the fruit that increases to their account. He has all things and abounds, filled by what Epaphroditus brought, and he calls those things a sweet-smelling fragrance, an acceptable and well-pleasing sacrifice to God. Their need is not itemized. He says his God will supply every need of theirs according to his riches in glory in Christ Jesus. That supply is spoken as what God will do. The fruit is spoken as something that increases, not as a sum already closed. Then the letter lifts: to our God and Father be the glory forever and ever. Amen. Hunger, abundance, affliction, and the gift remain inside that glory, without a further explanation of how the secret feels from the inside.</p><p class='dpara prayer'>How does a person stay in both hunger and abundance without turning either one into the whole story? Lord, we sit with what Paul wrote: thought revived after a lack of opportunity, contentment learned in need and in plenty, strength through Christ, a shared affliction, a gift he will not chase, fruit increasing to their account, and every need set under your riches in glory. Keep us with those words as they stand, and with the glory he gives you forever and ever. Amen.</p></div>
+              <div class="dfoot">
+                <span class="dmoves">Craft: MM16_narrative_without_invented_fault, MM04_hold_unresolved_tension, MM11_let_silence_stand</span>
+                <a class="dlink" href="/#/read/50/4">Open OIA Study →</a>
+              </div>
+            </article>
+            
+            <article class="dcard" id="p12885" data-cat="structural_warning" data-search="exodus 35:1-3 出埃及記 35:1-3 the seventh day and the unkindled fire sober warning order, wisdom &amp; warning moses assembled all the congregation of the children of israel and spoke the words yahweh had commanded them to do. the charge is timed and concrete. six days shall work be done. on the seventh day there shall be a holy day, a sabbath of solemn rest to yahweh. whoever does any work on that day shall be put to death. the command then names a household act: you shall kindle no fire throughout your habitations on the sabbath day. the forbidden thing is not left as a mood or a general caution. it is work on the seventh day, and it is fire lit in the dwellings where the people live. moses gathers the whole congregation and speaks only what yahweh has commanded them to do. the order on the page is plain. six days are given for work. the seventh is a holy day, a sabbath of solemn rest to yahweh. that naming sets the day toward yahweh, as solemn rest, and the command repeats the sabbath in its holiness and its observance. whoever does any work in it shall be put to death. the penalty is stated with the day itself. verse 3 then carries the same day into the habitations: no fire is to be kindled throughout them on the sabbath. the prohibition covers the dwellings, the places where daily life is kept. nothing in these verses explains why a person would work or light a fire. the weight is the command, the holy day, the death sentence, and the ban on fire. the severity stays where the sentence puts it. whoever does any work on the seventh day shall be put to death. no line after that penalty softens it, names a substitute, or describes a return once the command is broken. the boundary the words do draw is the one already spoken: six days for work, the seventh a holy sabbath of solemn rest to yahweh, and no fire kindled throughout the habitations on that day. these are the words yahweh has commanded, to be done. that word is addressed to the congregation as the command itself, not as a way back after death has been pronounced. the warning ends on the unlit hearth and the sentence of death. what remains of a day called a sabbath of solemn rest to yahweh when any work is done in it, and when fire is kindled throughout the habitations? yahweh, let the words moses set before the congregation be heard as they stand. six days shall work be done. the seventh is holy, and whoever does any work in it shall be put to death. no fire is to be kindled in the dwellings on that day. give truthfulness about this charge, and do not cover the sentence with a comfort these verses never spoke.">
+              <figure class="dphoto"><img src="/devotion/img/d11.jpg" alt="Mirror-still morning lake" loading="lazy"></figure>
+              <div class="dhead">
+                <div class="dtitle-wrap">
+                  <span class="dnum">#11</span>
+                  <a class="dref" href="/#/read/2/35">Exodus 35:1-3</a>
+                  <span class="dcat">Order, Wisdom &amp; Warning</span>
+                </div>
+                <div class="dbadges">
+                  <span class="dbadge arch">Sober warning</span>
+                  <span class="dbadge ok">T1–T4 PASS</span>
+                  <span class="dbadge">469 words</span>
+                </div>
+              </div>
+              <h2 class="dtitle">The Seventh Day and the Unkindled Fire</h2>
+              <details class="vtoggle">
+                <summary><span class="chev">▸</span> Read Passage Text (Exodus 35:1-3)</summary>
+                <div class="vtext"><p class='vln'><sup class='vnum'>1</sup>Moses assembled all the congregation of the children of Israel, and said to them, “These are the words which Yahweh has commanded, that you should do them.</p><p class='vln'><sup class='vnum'>2</sup>‘Six days shall work be done, but on the seventh day there shall be a holy day for you, a Sabbath of solemn rest to Yahweh: whoever does any work in it shall be put to death.</p><p class='vln'><sup class='vnum'>3</sup>You shall kindle no fire throughout your habitations on the Sabbath day.’”</p></div>
+              </details>
+              <div class="dbody"><p class='dpara'>Moses assembled all the congregation of the children of Israel and spoke the words Yahweh had commanded them to do. The charge is timed and concrete. Six days shall work be done. On the seventh day there shall be a holy day, a Sabbath of solemn rest to Yahweh. Whoever does any work on that day shall be put to death. The command then names a household act: you shall kindle no fire throughout your habitations on the Sabbath day. The forbidden thing is not left as a mood or a general caution. It is work on the seventh day, and it is fire lit in the dwellings where the people live.</p><p class='dpara'>Moses gathers the whole congregation and speaks only what Yahweh has commanded them to do. The order on the page is plain. Six days are given for work. The seventh is a holy day, a Sabbath of solemn rest to Yahweh. That naming sets the day toward Yahweh, as solemn rest, and the command repeats the Sabbath in its holiness and its observance. Whoever does any work in it shall be put to death. The penalty is stated with the day itself. Verse 3 then carries the same day into the habitations: no fire is to be kindled throughout them on the Sabbath. The prohibition covers the dwellings, the places where daily life is kept. Nothing in these verses explains why a person would work or light a fire. The weight is the command, the holy day, the death sentence, and the ban on fire.</p><p class='dpara'>The severity stays where the sentence puts it. Whoever does any work on the seventh day shall be put to death. No line after that penalty softens it, names a substitute, or describes a return once the command is broken. The boundary the words do draw is the one already spoken: six days for work, the seventh a holy Sabbath of solemn rest to Yahweh, and no fire kindled throughout the habitations on that day. These are the words Yahweh has commanded, to be done. That word is addressed to the congregation as the command itself, not as a way back after death has been pronounced. The warning ends on the unlit hearth and the sentence of death.</p><p class='dpara prayer'>What remains of a day called a Sabbath of solemn rest to Yahweh when any work is done in it, and when fire is kindled throughout the habitations? Yahweh, let the words Moses set before the congregation be heard as they stand. Six days shall work be done. The seventh is holy, and whoever does any work in it shall be put to death. No fire is to be kindled in the dwellings on that day. Give truthfulness about this charge, and do not cover the sentence with a comfort these verses never spoke.</p></div>
+              <div class="dfoot">
+                <span class="dmoves">Craft: MM14_keep_warning_weight, MM03_follow_text_order, MM08_single_earned_question</span>
+                <a class="dlink" href="/#/read/2/35">Open OIA Study →</a>
+              </div>
+            </article>
+            
+            <article class="dcard" id="p12891" data-cat="structural_warning" data-search="exodus 36:8-13 出埃及記 36:8-13 so the tabernacle was a unit quiet order order, wisdom &amp; warning the wise-hearted men among those who did the work made the tabernacle with ten curtains. they made them of fine twined linen, blue, purple, and scarlet, with cherubim, the work of the skillful workman. the length of each curtain was twenty-eight cubits, and the breadth of each curtain four cubits. all the curtains had one measure. before the account speaks of joining, it names the cloth itself: ten curtains, every one the same length and the same breadth, cherubim worked into linen of blue, purple, and scarlet by skilled hands. the size is shared. the count is ten. the measure is one. he coupled five curtains to one another, and the other five curtains he coupled one to another. on the edge of the curtain at the end of the first coupling he made loops of blue, and he did the same on the edge of the curtain that was outermost in the second coupling. he made fifty loops on the one curtain and fifty loops on the curtain of the second coupling. the loops were opposite one to another. then he made fifty clasps of gold and coupled the curtains one to another with the clasps, so the tabernacle was a unit. the order is the work itself: two sets of five, blue loops set opposite, gold clasps drawing the sets together. the passage does not pause to praise the colors. after the measure, the couplings, the loops, and the clasps, it says only that the tabernacle was a unit. ten curtains remain ten in the making, two fives remain two fives in the coupling, and fifty loops meet fifty loops. what gathers them is fifty clasps of gold, set where the loops stand opposite one another. the dwelling is called one at the place where the pieces are fastened. the text lets that sentence do the work. a unit, here, is curtains of one measure held by clasps of gold. will i attend to the loops and the clasps, and not only to the curtains they join? remember with me the fifty loops of blue, set opposite one another on the edges of the two couplings, and the fifty clasps of gold that coupled the curtains so the tabernacle was a unit. let me honor the one measure of each curtain, and heed the fastening by which the ten were made one dwelling.">
+              <figure class="dphoto"><img src="/devotion/img/d12.jpg" alt="Open Hebrew Torah scroll" loading="lazy"></figure>
+              <div class="dhead">
+                <div class="dtitle-wrap">
+                  <span class="dnum">#12</span>
+                  <a class="dref" href="/#/read/2/36">Exodus 36:8-13</a>
+                  <span class="dcat">Order, Wisdom &amp; Warning</span>
+                </div>
+                <div class="dbadges">
+                  <span class="dbadge arch">Quiet order</span>
+                  <span class="dbadge ok">T1–T4 PASS</span>
+                  <span class="dbadge">395 words</span>
+                </div>
+              </div>
+              <h2 class="dtitle">So the Tabernacle Was a Unit</h2>
+              <details class="vtoggle">
+                <summary><span class="chev">▸</span> Read Passage Text (Exodus 36:8-13)</summary>
+                <div class="vtext"><p class='vln'><sup class='vnum'>8</sup>All the wise-hearted men among those who did the work made the tabernacle with ten curtains; of fine twined linen, blue, purple, and scarlet, with cherubim, the work of the skillful workman, they made them.</p><p class='vln'><sup class='vnum'>9</sup>The length of each curtain was twenty-eight cubits, and the breadth of each curtain four cubits. All the curtains had one measure.</p><p class='vln'><sup class='vnum'>10</sup>He coupled five curtains to one another, and the other five curtains he coupled one to another.</p><p class='vln'><sup class='vnum'>11</sup>He made loops of blue on the edge of the one curtain from the edge in the coupling. Likewise he made in the edge of the curtain that was outermost in the second coupling.</p><p class='vln'><sup class='vnum'>12</sup>He made fifty loops in the one curtain, and he made fifty loops in the edge of the curtain that was in the second coupling. The loops were opposite one to another.</p><p class='vln'><sup class='vnum'>13</sup>He made fifty clasps of gold, and coupled the curtains one to another with the clasps: so the tabernacle was a unit.</p></div>
+              </details>
+              <div class="dbody"><p class='dpara'>The wise-hearted men among those who did the work made the tabernacle with ten curtains. They made them of fine twined linen, blue, purple, and scarlet, with cherubim, the work of the skillful workman. The length of each curtain was twenty-eight cubits, and the breadth of each curtain four cubits. All the curtains had one measure. Before the account speaks of joining, it names the cloth itself: ten curtains, every one the same length and the same breadth, cherubim worked into linen of blue, purple, and scarlet by skilled hands. The size is shared. The count is ten. The measure is one.</p><p class='dpara'>He coupled five curtains to one another, and the other five curtains he coupled one to another. On the edge of the curtain at the end of the first coupling he made loops of blue, and he did the same on the edge of the curtain that was outermost in the second coupling. He made fifty loops on the one curtain and fifty loops on the curtain of the second coupling. The loops were opposite one to another. Then he made fifty clasps of gold and coupled the curtains one to another with the clasps, so the tabernacle was a unit. The order is the work itself: two sets of five, blue loops set opposite, gold clasps drawing the sets together.</p><p class='dpara'>The passage does not pause to praise the colors. After the measure, the couplings, the loops, and the clasps, it says only that the tabernacle was a unit. Ten curtains remain ten in the making, two fives remain two fives in the coupling, and fifty loops meet fifty loops. What gathers them is fifty clasps of gold, set where the loops stand opposite one another. The dwelling is called one at the place where the pieces are fastened. The text lets that sentence do the work. A unit, here, is curtains of one measure held by clasps of gold.</p><p class='dpara prayer'>Will I attend to the loops and the clasps, and not only to the curtains they join? Remember with me the fifty loops of blue, set opposite one another on the edges of the two couplings, and the fifty clasps of gold that coupled the curtains so the tabernacle was a unit. Let me honor the one measure of each curtain, and heed the fastening by which the ten were made one dwelling.</p></div>
+              <div class="dfoot">
+                <span class="dmoves">Craft: MM13_detail_before_abstraction, MM07_quiet_understatement, MM09_prayer_within_text_bounds</span>
+                <a class="dlink" href="/#/read/2/36">Open OIA Study →</a>
+              </div>
+            </article>
+            
+            <article class="dcard" id="p15801" data-cat="structural_warning" data-search="proverbs 3:27-35 箴言 3:27-35 when good is in the hand sober warning order, wisdom &amp; warning the charge opens on the hand and the neighbor. do not withhold good from those to whom it is due, when it is in the power of your hand to do it. do not send the neighbor away with “go, and come again; tomorrow i will give it to you,” when the thing is already by you. do not devise evil against the neighbor who dwells securely by you. do not strive with a man without cause, if he has done you no harm. do not envy the man of violence, and choose none of his ways. five prohibitions name the act itself: withheld good, delayed giving, plotted harm, groundless strife, and the ways of violence. the reasons stay on the page and in their order. good is due to those to whom it is due, and the power to do it is already in the hand. the word “tomorrow” is forbidden when you have it by you. evil is not to be devised against the neighbor, since he dwells securely by you. strife is forbidden without cause, if he has done you no harm. envy of the man of violence is forbidden, and none of his ways is to be chosen. for the perverse is an abomination to yahweh, but his friendship is with the upright. yahweh’s curse is in the house of the wicked, but he blesses the habitation of the righteous. surely he mocks the mockers, but he gives grace to the humble. the wise will inherit glory, but shame will be the promotion of fools. nothing in these lines softens the five commands before the “for” arrives. the hinge stands at its own place: the perverse is an abomination to yahweh, and his friendship is with the upright. that friendship is stated for the upright, and it is not moved back over the withheld good or the ways of violence. curse remains in the house of the wicked. blessing is spoken over the habitation of the righteous. grace is given to the humble, and the mockers are mocked. the last line leaves the pair as it is. glory is the inheritance of the wise. shame is the promotion of fools. is the good still in the hand while “tomorrow” is said to the neighbor who dwells securely by you? yahweh, grant truthfulness about this charge and nothing past it: good not withheld, the gift not delayed, evil not devised, strife not taken up without cause, and none of the ways of violence chosen. leave standing what the lines themselves set down — abomination and friendship, curse and blessing, mockery and grace, glory for the wise, and shame as the promotion of fools.">
+              <figure class="dphoto"><img src="/devotion/img/d13.jpg" alt="Sunlit open valley path" loading="lazy"></figure>
+              <div class="dhead">
+                <div class="dtitle-wrap">
+                  <span class="dnum">#13</span>
+                  <a class="dref" href="/#/read/20/3">Proverbs 3:27-35</a>
+                  <span class="dcat">Order, Wisdom &amp; Warning</span>
+                </div>
+                <div class="dbadges">
+                  <span class="dbadge arch">Sober warning</span>
+                  <span class="dbadge ok">T1–T4 PASS</span>
+                  <span class="dbadge">445 words</span>
+                </div>
+              </div>
+              <h2 class="dtitle">When Good Is in the Hand</h2>
+              <details class="vtoggle">
+                <summary><span class="chev">▸</span> Read Passage Text (Proverbs 3:27-35)</summary>
+                <div class="vtext"><p class='vln'><sup class='vnum'>27</sup>Don’t withhold good from those to whom it is due, when it is in the power of your hand to do it.</p><p class='vln'><sup class='vnum'>28</sup>Don’t say to your neighbor, “Go, and come again; tomorrow I will give it to you,” when you have it by you.</p><p class='vln'><sup class='vnum'>29</sup>Don’t devise evil against your neighbor, since he dwells securely by you.</p><p class='vln'><sup class='vnum'>30</sup>Don’t strive with a man without cause, if he has done you no harm.</p><p class='vln'><sup class='vnum'>31</sup>Don’t envy the man of violence. Choose none of his ways.</p><p class='vln'><sup class='vnum'>32</sup>For the perverse is an abomination to Yahweh, but his friendship is with the upright.</p><p class='vln'><sup class='vnum'>33</sup>Yahweh’s curse is in the house of the wicked, but he blesses the habitation of the righteous.</p><p class='vln'><sup class='vnum'>34</sup>Surely he mocks the mockers, but he gives grace to the humble.</p><p class='vln'><sup class='vnum'>35</sup>The wise will inherit glory, but shame will be the promotion of fools.</p></div>
+              </details>
+              <div class="dbody"><p class='dpara'>The charge opens on the hand and the neighbor. Do not withhold good from those to whom it is due, when it is in the power of your hand to do it. Do not send the neighbor away with “Go, and come again; tomorrow I will give it to you,” when the thing is already by you. Do not devise evil against the neighbor who dwells securely by you. Do not strive with a man without cause, if he has done you no harm. Do not envy the man of violence, and choose none of his ways. Five prohibitions name the act itself: withheld good, delayed giving, plotted harm, groundless strife, and the ways of violence.</p><p class='dpara'>The reasons stay on the page and in their order. Good is due to those to whom it is due, and the power to do it is already in the hand. The word “tomorrow” is forbidden when you have it by you. Evil is not to be devised against the neighbor, since he dwells securely by you. Strife is forbidden without cause, if he has done you no harm. Envy of the man of violence is forbidden, and none of his ways is to be chosen. For the perverse is an abomination to Yahweh, but his friendship is with the upright. Yahweh’s curse is in the house of the wicked, but he blesses the habitation of the righteous. Surely he mocks the mockers, but he gives grace to the humble. The wise will inherit glory, but shame will be the promotion of fools.</p><p class='dpara'>Nothing in these lines softens the five commands before the “for” arrives. The hinge stands at its own place: the perverse is an abomination to Yahweh, and his friendship is with the upright. That friendship is stated for the upright, and it is not moved back over the withheld good or the ways of violence. Curse remains in the house of the wicked. Blessing is spoken over the habitation of the righteous. Grace is given to the humble, and the mockers are mocked. The last line leaves the pair as it is. Glory is the inheritance of the wise. Shame is the promotion of fools.</p><p class='dpara prayer'>Is the good still in the hand while “tomorrow” is said to the neighbor who dwells securely by you? Yahweh, grant truthfulness about this charge and nothing past it: good not withheld, the gift not delayed, evil not devised, strife not taken up without cause, and none of the ways of violence chosen. Leave standing what the lines themselves set down — abomination and friendship, curse and blessing, mockery and grace, glory for the wise, and shame as the promotion of fools.</p></div>
+              <div class="dfoot">
+                <span class="dmoves">Craft: MM14_keep_warning_weight, MM03_follow_text_order, MM08_single_earned_question</span>
+                <a class="dlink" href="/#/read/20/3">Open OIA Study →</a>
+              </div>
+            </article>
+            
+            <article class="dcard" id="p16110" data-cat="structural_warning" data-search="isaiah 1:1-6 以賽亞書 1:1-6 covenant indictment and unhealed national wounds sober warning order, wisdom &amp; warning the vision of isaiah the son of amoz concerns judah and jerusalem in the days of uzziah, jotham, ahaz, and hezekiah. heaven and earth are called to hear, for yahweh has spoken. the charge is stated in his own words: “i have nourished and brought up children, and they have rebelled against me.” the ox knows his owner, and the donkey his master’s crib, yet israel does not know, and yahweh’s people do not consider. what is named is rebellion after being brought up, and a failure to know the owner or the crib that marks daily provision. the address then names a sinful nation, a people loaded with iniquity, a seed of evildoers, children who deal corruptly. they have forsaken yahweh. they have despised the holy one of israel. they are estranged and backward. the next word is a question set in the nation’s own course: “why should you be beaten more, that you revolt more and more?” the whole head is sick, and the whole heart faint. from the sole of the foot even to the head there is no soundness: wounds, welts, and open sores. the scope moves from the named acts of forsaking and despising to a body with no sound part, head and heart included, foot to head. the fresh, open condition is the condition the vision records. the wounds have not been closed, neither bandaged, neither soothed with oil. no hand, priest, or further word is said to have treated them. the question why they should be beaten more, only to revolt more, is left standing as irony without a turn that undoes it. nothing in the vision supplies a remedy, a return, or a closing of the sores. the diagnosis ends where the body is still untreated, estranged, and backward, with the holy one of israel despised and the people still adding revolt. if the ox knows its owner and the donkey its master’s crib, what remains of a people who do not know and do not consider? yahweh, let what was spoken be heard as it was spoken: children brought up and rebellious, a nation loaded with iniquity, a body from sole to head with wounds neither closed, nor bandaged, nor soothed with oil. grant truthfulness about this charge, without a healing the vision has not given.">
+              <figure class="dphoto"><img src="/devotion/img/d14.jpg" alt="Parched Judean wilderness" loading="lazy"></figure>
+              <div class="dhead">
+                <div class="dtitle-wrap">
+                  <span class="dnum">#14</span>
+                  <a class="dref" href="/#/read/23/1">Isaiah 1:1-6</a>
+                  <span class="dcat">Order, Wisdom &amp; Warning</span>
+                </div>
+                <div class="dbadges">
+                  <span class="dbadge arch">Sober warning</span>
+                  <span class="dbadge ok">T1–T4 PASS</span>
+                  <span class="dbadge">385 words</span>
+                </div>
+              </div>
+              <h2 class="dtitle">Covenant Indictment and Unhealed National Wounds</h2>
+              <details class="vtoggle">
+                <summary><span class="chev">▸</span> Read Passage Text (Isaiah 1:1-6)</summary>
+                <div class="vtext"><p class='vln'><sup class='vnum'>1</sup>The vision of Isaiah the son of Amoz, which he saw concerning Judah and Jerusalem, in the days of Uzziah, Jotham, Ahaz, and Hezekiah, kings of Judah.</p><p class='vln'><sup class='vnum'>2</sup>Hear, heavens, and listen, earth; for Yahweh has spoken: “I have nourished and brought up children, and they have rebelled against me.</p><p class='vln'><sup class='vnum'>3</sup>The ox knows his owner, and the donkey his master’s crib; but Israel doesn’t know, my people don’t consider.”</p><p class='vln'><sup class='vnum'>4</sup>Ah sinful nation, a people loaded with iniquity, a seed of evildoers, children who deal corruptly! They have forsaken Yahweh. They have despised the Holy One of Israel. They are estranged and backward.</p><p class='vln'><sup class='vnum'>5</sup>Why should you be beaten more, that you revolt more and more? The whole head is sick, and the whole heart faint.</p><p class='vln'><sup class='vnum'>6</sup>From the sole of the foot even to the head there is no soundness in it: wounds, welts, and open sores. They haven’t been closed, neither bandaged, neither soothed with oil.</p></div>
+              </details>
+              <div class="dbody"><p class='dpara'>The vision of Isaiah the son of Amoz concerns Judah and Jerusalem in the days of Uzziah, Jotham, Ahaz, and Hezekiah. Heaven and earth are called to hear, for Yahweh has spoken. The charge is stated in his own words: “I have nourished and brought up children, and they have rebelled against me.” The ox knows his owner, and the donkey his master’s crib, yet Israel does not know, and Yahweh’s people do not consider. What is named is rebellion after being brought up, and a failure to know the owner or the crib that marks daily provision.</p><p class='dpara'>The address then names a sinful nation, a people loaded with iniquity, a seed of evildoers, children who deal corruptly. They have forsaken Yahweh. They have despised the Holy One of Israel. They are estranged and backward. The next word is a question set in the nation’s own course: “Why should you be beaten more, that you revolt more and more?” The whole head is sick, and the whole heart faint. From the sole of the foot even to the head there is no soundness: wounds, welts, and open sores. The scope moves from the named acts of forsaking and despising to a body with no sound part, head and heart included, foot to head. The fresh, open condition is the condition the vision records.</p><p class='dpara'>The wounds have not been closed, neither bandaged, neither soothed with oil. No hand, priest, or further word is said to have treated them. The question why they should be beaten more, only to revolt more, is left standing as irony without a turn that undoes it. Nothing in the vision supplies a remedy, a return, or a closing of the sores. The diagnosis ends where the body is still untreated, estranged, and backward, with the Holy One of Israel despised and the people still adding revolt.</p><p class='dpara prayer'>If the ox knows its owner and the donkey its master’s crib, what remains of a people who do not know and do not consider? Yahweh, let what was spoken be heard as it was spoken: children brought up and rebellious, a nation loaded with iniquity, a body from sole to head with wounds neither closed, nor bandaged, nor soothed with oil. Grant truthfulness about this charge, without a healing the vision has not given.</p></div>
+              <div class="dfoot">
+                <span class="dmoves">Craft: MM14_keep_warning_weight, MM03_follow_text_order, MM08_single_earned_question</span>
+                <a class="dlink" href="/#/read/23/1">Open OIA Study →</a>
+              </div>
+            </article>
+            
+            <article class="dcard" id="p18278" data-cat="structural_warning" data-search="james 3:1-12 雅各書 3:1-12 heavier judgment and the tongue of fire sober warning order, wisdom &amp; warning &quot;let not many of you be teachers, my brothers.&quot; the word of charge names teachers, then the judgment that belongs to them: we will receive heavier judgment. what follows is the shared condition he sets beside that charge. in many things we all stumble. if anyone does not stumble in word, the same is a perfect man, able to bridle the whole body also. the picture then shrinks to the member that carries such weight. the tongue is a little member, and boasts great things. see how a small fire can spread to a large forest. teaching, stumbling in word, and a fire that outruns its spark: that is the warning as james states it. indeed, we put bits into the horses&#x27; mouths so that they may obey us, and we guide their whole body. behold, the ships also, though they are so big and are driven by fierce winds, are yet guided by a very small rudder, wherever the pilot desires. and the tongue is a fire. the world of iniquity among our members is the tongue, which defiles the whole body, and sets on fire the course of nature, and is set on fire by gehenna. for every kind of animal, bird, creeping thing, and thing in the sea, is tamed, and has been tamed by mankind. but nobody can tame the tongue. it is a restless evil, full of deadly poison. with it we bless our god and father, and with it we curse men, who are made in the image of god. out of the same mouth comes blessing and cursing. my brothers, these things ought not to be so. does a spring send out from the same opening fresh and bitter water? can a fig tree, my brothers, yield olives, or a vine figs? thus no spring yields both salt water and fresh water. blessing god and cursing his image have shared one mouth. the spring, the fig tree, and the vine are brought in as things that do not share their fruit or their water that way. james leaves the warning on that fact. how can one mouth bless our god and father and curse men made in the image of god, when a spring does not yield both salt water and fresh water? god and father, give truthfulness about what we have heard: heavier judgment for teachers, stumbling in many things, a tongue nobody can tame, a fire set on fire by gehenna, blessing and cursing from one mouth. let that stand, with the spring that yields no mixture of salt water and fresh.">
+              <figure class="dphoto"><img src="/devotion/img/d15.jpg" alt="Sailing ship in golden haze" loading="lazy"></figure>
+              <div class="dhead">
+                <div class="dtitle-wrap">
+                  <span class="dnum">#15</span>
+                  <a class="dref" href="/#/read/59/3">James 3:1-12</a>
+                  <span class="dcat">Order, Wisdom &amp; Warning</span>
+                </div>
+                <div class="dbadges">
+                  <span class="dbadge arch">Sober warning</span>
+                  <span class="dbadge ok">T1–T4 PASS</span>
+                  <span class="dbadge">431 words</span>
+                </div>
+              </div>
+              <h2 class="dtitle">Heavier Judgment and the Tongue of Fire</h2>
+              <details class="vtoggle">
+                <summary><span class="chev">▸</span> Read Passage Text (James 3:1-12)</summary>
+                <div class="vtext"><p class='vln'><sup class='vnum'>1</sup>Let not many of you be teachers, my brothers, knowing that we will receive heavier judgment.</p><p class='vln'><sup class='vnum'>2</sup>For in many things we all stumble. If anyone doesn’t stumble in word, the same is a perfect man, able to bridle the whole body also.</p><p class='vln'><sup class='vnum'>3</sup>Indeed, we put bits into the horses’ mouths so that they may obey us, and we guide their whole body.</p><p class='vln'><sup class='vnum'>4</sup>Behold, the ships also, though they are so big and are driven by fierce winds, are yet guided by a very small rudder, wherever the pilot desires.</p><p class='vln'><sup class='vnum'>5</sup>So the tongue is also a little member, and boasts great things. See how a small fire can spread to a large forest!</p><p class='vln'><sup class='vnum'>6</sup>And the tongue is a fire. The world of iniquity among our members is the tongue, which defiles the whole body, and sets on fire the course of nature, and is set on fire by Gehenna.</p><p class='vln'><sup class='vnum'>7</sup>For every kind of animal, bird, creeping thing, and thing in the sea, is tamed, and has been tamed by mankind.</p><p class='vln'><sup class='vnum'>8</sup>But nobody can tame the tongue. It is a restless evil, full of deadly poison.</p><p class='vln'><sup class='vnum'>9</sup>With it we bless our God and Father, and with it we curse men, who are made in the image of God.</p><p class='vln'><sup class='vnum'>10</sup>Out of the same mouth comes blessing and cursing. My brothers, these things ought not to be so.</p><p class='vln'><sup class='vnum'>11</sup>Does a spring send out from the same opening fresh and bitter water?</p><p class='vln'><sup class='vnum'>12</sup>Can a fig tree, my brothers, yield olives, or a vine figs? Thus no spring yields both salt water and fresh water.</p></div>
+              </details>
+              <div class="dbody"><p class='dpara'>&quot;Let not many of you be teachers, my brothers.&quot; The word of charge names teachers, then the judgment that belongs to them: we will receive heavier judgment. What follows is the shared condition he sets beside that charge. In many things we all stumble. If anyone does not stumble in word, the same is a perfect man, able to bridle the whole body also. The picture then shrinks to the member that carries such weight. The tongue is a little member, and boasts great things. See how a small fire can spread to a large forest. Teaching, stumbling in word, and a fire that outruns its spark: that is the warning as James states it.</p><p class='dpara'>Indeed, we put bits into the horses&#x27; mouths so that they may obey us, and we guide their whole body. Behold, the ships also, though they are so big and are driven by fierce winds, are yet guided by a very small rudder, wherever the pilot desires. And the tongue is a fire. The world of iniquity among our members is the tongue, which defiles the whole body, and sets on fire the course of nature, and is set on fire by Gehenna. For every kind of animal, bird, creeping thing, and thing in the sea, is tamed, and has been tamed by mankind. But nobody can tame the tongue. It is a restless evil, full of deadly poison.</p><p class='dpara'>With it we bless our God and Father, and with it we curse men, who are made in the image of God. Out of the same mouth comes blessing and cursing. My brothers, these things ought not to be so. Does a spring send out from the same opening fresh and bitter water? Can a fig tree, my brothers, yield olives, or a vine figs? Thus no spring yields both salt water and fresh water. Blessing God and cursing his image have shared one mouth. The spring, the fig tree, and the vine are brought in as things that do not share their fruit or their water that way. James leaves the warning on that fact.</p><p class='dpara prayer'>How can one mouth bless our God and Father and curse men made in the image of God, when a spring does not yield both salt water and fresh water? God and Father, give truthfulness about what we have heard: heavier judgment for teachers, stumbling in many things, a tongue nobody can tame, a fire set on fire by Gehenna, blessing and cursing from one mouth. Let that stand, with the spring that yields no mixture of salt water and fresh.</p></div>
+              <div class="dfoot">
+                <span class="dmoves">Craft: MM14_keep_warning_weight, MM03_follow_text_order, MM08_single_earned_question</span>
+                <a class="dlink" href="/#/read/59/3">Open OIA Study →</a>
+              </div>
+            </article>
+            
+  </div>
+    <div class="empty" id="emptyBox" style="display:none">No matching devotions.</div>
+  </section>
+
+  <section class="dev-menu-box" aria-label="Devotion pagination">
+    <div class="dev-pager" id="devPager"></div>
+    <div class="dev-filter-bar">
+      <div class="controls">
+    <div class="pills" id="catPills">
+      <button class="pill on" data-cat="all">All 15</button>
+      <button class="pill" data-cat="love_mercy">Love &amp; Covenant</button>
+      <button class="pill" data-cat="human_struggle">Human Weight</button>
+      <button class="pill" data-cat="structural_warning">Order, Wisdom &amp; Warning</button>
+    </div>
+    <input class="search-in" id="qIn" type="search" placeholder="Search book, title, keyword...">
+  </div>
+    </div>
+  </section>
+
+  <!-- P164_SOAP_START -->
+  <section id="bibSoapCard" style="background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px 18px;margin-bottom:16px">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+      <div style="font-weight:800;font-size:15px">✍️ Today's SOAP / Prayer Reflection</div>
+      <span id="bibSoapStatus" style="font-size:12px;color:var(--mut)">Saved locally · No login required</span>
+    </div>
+    <textarea id="bibSoapIn" rows="3" placeholder="Jot down a verse, observation, or short prayer from today's reading..." style="width:100%;padding:10px 12px;border-radius:11px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-family:inherit;font-size:14px;resize:vertical;outline:none"></textarea>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:9px">
+      <button type="button" id="bibSoapSave" style="padding:7px 14px;border-radius:10px;border:none;background:var(--pri);color:#fff;font-weight:700;font-size:13px;cursor:pointer">💾 Save Today's Note</button>
+      <div style="display:flex;gap:8px;align-items:center">
+        <a href="/me/" style="font-size:12.5px;color:var(--pri);font-weight:700;text-decoration:none">All Notes →</a>
+        <button type="button" onclick="window.BibleomeShell&&window.BibleomeShell.openAccountDrawer()" style="padding:5px 10px;border-radius:9px;border:1px solid var(--bd);background:var(--bg2);color:var(--tx);font-size:12px;font-weight:700;cursor:pointer">☁️ Sync Devices</button>
+      </div>
+    </div>
+  </section>
+  <script>
+  (function(){
+    var d = new Date();
+    var today = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    var key = 'soap:' + today;
+    var inp = document.getElementById('bibSoapIn');
+    var st = document.getElementById('bibSoapStatus');
+    function loadNote(){
+      if (!window.BibleomeAuth) return;
+      var list = window.BibleomeAuth.getLocalNotes() || [];
+      var hit = list.find(function(x){ return x.client_key === key && !x.deleted; });
+      if (hit && hit.content) { inp.value = hit.content; st.textContent = 'Loaded today\'s note (' + today + ')'; }
+    }
+    window.addEventListener('DOMContentLoaded', loadNote);
+    document.getElementById('bibSoapSave').addEventListener('click', function(){
+      var val = (inp.value || '').trim();
+      if (!val) { st.textContent = 'Please enter your reflection first'; return; }
+      if (window.BibleomeAuth) {
+        window.BibleomeAuth.saveLocalNote(key, val, { title: 'Daily SOAP · ' + today, kind: 'soap', url: '/devotion/' });
+        st.textContent = '✅ Saved locally (' + today + ')';
+        window.BibleomeAuth.syncNow().then(function(){ st.textContent = '✅ Saved & synced to cloud'; }).catch(function(){});
+      }
+    });
+  })();
+  </script>
+  <!-- P164_SOAP_END -->
+
+  <section class="hero">
+    <h1>🕊️ Daily Devotions Grounded in OIA Scripture Study</h1>
+    <p>Each meditation transforms Bibleome's verified OIA v10 exegesis into warm, unhurried pastoral prose via <b>lamellar-pack-tacit v1.1</b> (Native N-Language Content-Free Craft): zero imported theology, zero corporate checklists, zero preachy imperatives, and 100% deterministic anti-copy & grounding checks.</p>
+    <div class="method-strip">
+        <span class="mchip ok">15 Cross-Genre Passages · 12 Books</span>
+        <span class="mchip pri">Content-Free Craft v1.1 (86.7% Blind A/B Win)</span>
+        <span class="mchip gold">4 Deterministic Gates (T1–T4) · 0 Verbatim Copy</span>
+        </div>
+  </section>
+</main>
+
+<script>
+function toggleTheme(){
+  var isLight = document.documentElement.classList.toggle("light");
+  localStorage.setItem("bib_theme", isLight ? "light" : "dark");
+}
+(function(){
+  var curCat = "all";
+  var curPage = 1;
+  var qIn = document.getElementById("qIn");
+  var listEl = document.getElementById("devList");
+  var cards = Array.from(listEl.querySelectorAll(".dcard"));
+  var empty = document.getElementById("emptyBox");
+  var pagerEl = document.getElementById("devPager");
+
+  function renderPager(totalPages, filtered){
+    if (!pagerEl) return;
+    if (filtered.length === 0) { pagerEl.style.display = "none"; return; }
+    pagerEl.style.display = "flex";
+    var info = `Essay ${curPage} / ${totalPages}`;
+    var navHtml =
+      '<div class="dev-pager-top">' +
+        '<span class="dev-pinfo">📖 ' + info + '</span>' +
+        '<div class="dev-nav-pair">' +
+          '<button type="button" class="dpbtn" data-p="' + (curPage - 1) + '"' + (curPage <= 1 ? ' disabled' : '') + '>← Prev</button>' +
+          '<button type="button" class="dpbtn" data-p="' + (curPage + 1) + '"' + (curPage >= totalPages ? ' disabled' : '') + '>Next →</button>' +
+        '</div>' +
+      '</div>';
+    var numsHtml = '<div class="dev-pnums">';
+    for (var p = 1; p <= totalPages; p++) {
+      numsHtml += '<button type="button" class="dpbtn' + (p === curPage ? ' on' : '') + '" data-p="' + p + '">' + p + '</button>';
+    }
+    numsHtml += '</div>';
+    pagerEl.innerHTML = navHtml + (totalPages > 1 ? numsHtml : '');
+  }
+
+  function applyFilter(scrollTop){
+    var q = (qIn.value || "").trim().toLowerCase();
+    var filtered = cards.filter(function(c){
+      var okCat = curCat === "all" || c.dataset.cat === curCat;
+      var okQ = !q || (c.dataset.search || "").toLowerCase().indexOf(q) !== -1;
+      return okCat && okQ;
+    });
+    var totalPages = Math.max(1, filtered.length);
+    if (curPage > totalPages) curPage = totalPages;
+    if (curPage < 1) curPage = 1;
+
+    var activeCard = filtered.length ? filtered[curPage - 1] : null;
+    cards.forEach(function(c){
+      c.style.display = (c === activeCard) ? "" : "none";
+    });
+    if (activeCard) {
+      var im = activeCard.querySelector(".dphoto img");
+      if (im && im.loading === "lazy") im.loading = "eager";
+    }
+    empty.style.display = filtered.length === 0 ? "" : "none";
+    renderPager(totalPages, filtered);
+
+    if (scrollTop) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }
+
+  if (pagerEl) {
+    pagerEl.addEventListener("click", function(e){
+      var btn = e.target.closest(".dpbtn");
+      if (!btn || btn.disabled) return;
+      var np = parseInt(btn.dataset.p, 10);
+      if (!isNaN(np) && np !== curPage) {
+        curPage = np;
+        applyFilter(true);
+      }
+    });
+  }
+
+  document.getElementById("catPills").addEventListener("click", function(e){
+    var btn = e.target.closest(".pill");
+    if (!btn) return;
+    curCat = btn.dataset.cat;
+    curPage = 1;
+    document.querySelectorAll("#catPills .pill").forEach(function(b){ b.classList.toggle("on", b === btn); });
+    applyFilter(false);
+  });
+  qIn.addEventListener("input", function(){ curPage = 1; applyFilter(false); });
+  applyFilter(false);
+})();
+</script>
+<script src="/app/auth-sync.js?v=20261208d" defer></script><script src="/app/app-shell.js?v=20261214u9" defer></script></body>
+</html>

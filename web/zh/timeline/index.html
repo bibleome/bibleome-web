@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5">
+<title>聖經時間線與陰陽年曆 — Bibleome（確定性約束求解 · 四軌並排 · 七大節期）</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/map/vendor/leaflet.css">
+<style>
+:root{
+  --bg:#f7f5f0; --canvas:#f2eee6; --card:#ffffff; --tx:#1d2433; --mut:#5c667a; --bd:#dfd9cc;
+  --pri:#1f5fa8; --pri-bg:#eaf2fc; --gold:#b87814; --gold-bg:#fdf4e3;
+  --pro:#6b46b8; --pro-bg:#f2ecfc; --emp:#4b5563; --emp-bg:#eef0f4;
+  --ok:#1b7a4a; --ok-bg:#e8f6ee; --delta:#9a3412; --delta-bg:#ffedd5;
+}
+@media (prefers-color-scheme:dark){
+  :root:not(.light){
+    --bg:#0f141e; --canvas:#121926; --card:#171f2e; --tx:#e8edf5; --mut:#9aa7bd; --bd:#29354a;
+    --pri:#6aa6ff; --pri-bg:#1a2b45; --gold:#f0b94f; --gold-bg:#332814;
+    --pro:#b794f6; --pro-bg:#271e3d; --emp:#9ca3af; --emp-bg:#202938;
+    --ok:#4cd38c; --ok-bg:#143024; --delta:#fb923c; --delta-bg:#3b2114;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang HK",sans-serif;background:var(--bg);color:var(--tx)}
+body{display:flex;flex-direction:column;min-height:100vh}
+.topbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:30}
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--tx);font-weight:800;font-size:17px}
+.brand img{height:28px;width:28px;border-radius:6px}
+.brand small{font-weight:600;color:var(--pri);font-size:12.5px;background:var(--pri-bg);padding:2px 8px;border-radius:999px}
+.navlinks{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:13px}
+.navlinks a{text-decoration:none;color:var(--tx);padding:5px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);font-weight:600}
+.navlinks a:hover{border-color:var(--pri);color:var(--pri)}
+
+.tabbar{display:flex;gap:8px;flex-wrap:wrap;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--bd);align-items:center}
+.tabbtn{padding:7px 14px;border-radius:10px;border:1.5px solid var(--bd);background:var(--bg);color:var(--tx);font-size:13.5px;font-weight:700;cursor:pointer}
+.tabbtn.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.stat-badge{margin-left:auto;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--ok-bg);color:var(--ok)}
+
+.panel{display:none;flex:1;padding:14px 16px 28px;max-width:1460px;width:100%;margin:0 auto}
+.panel.on{display:block}
+
+.domino-box{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:11px 14px;margin-bottom:12px}
+.domino-hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.domino-hd b{font-size:13.5px}
+.domino-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:9px}
+.axis-card{background:var(--bg);border:1px solid var(--bd);border-radius:9px;padding:7px 10px}
+.axis-lbl{font-size:11.5px;font-weight:700;color:var(--mut);margin-bottom:5px;display:block}
+.axis-btns{display:flex;gap:5px;flex-wrap:wrap}
+.mbtn{padding:4px 9px;border-radius:7px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:12px;font-weight:600;cursor:pointer}
+.mbtn.on{background:var(--gold);color:#fff;border-color:var(--gold)}
+.shift-pill{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--delta-bg);color:var(--delta);display:none}
+.shift-pill.show{display:inline-block}
+
+.filters{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.frow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pill{padding:5px 10px;border-radius:999px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:12.5px;font-weight:600;cursor:pointer}
+.pill.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.pill.gold.on{background:var(--gold);color:#fff;border-color:var(--gold)}
+.search-in{padding:6px 11px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:13px;min-width:220px;flex:1;max-width:360px}
+
+.era-sec{margin-bottom:18px;border:1px solid var(--bd);border-radius:13px;background:var(--card);overflow:hidden}
+.era-hd{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--canvas);border-bottom:1px solid var(--bd);flex-wrap:wrap;gap:6px}
+.era-hd h2{margin:0;font-size:15.5px;font-weight:800}
+.era-span{font-size:12px;font-weight:700;color:var(--mut)}
+.tracks-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:12px}
+@media (max-width:1100px){.tracks-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.tracks-grid{grid-template-columns:1fr}}
+.track-col{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:9px;display:flex;flex-direction:column;gap:7px}
+.track-col-hd{font-size:12.5px;font-weight:800;padding-bottom:5px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between}
+.ev-card{background:var(--card);border:1px solid var(--bd);border-left:3.5px solid var(--pri);border-radius:8px;padding:8px 10px;cursor:pointer;transition:transform .12s,border-color .12s}
+.ev-card:hover{transform:translateY(-1px);border-color:var(--pri)}
+.ev-card.t-kings{border-left-color:var(--gold)}
+.ev-card.t-prophets{border-left-color:var(--pro)}
+.ev-card.t-empires{border-left-color:var(--emp)}
+.ev-card.t-events{border-left-color:var(--ok)}
+.ev-card.shifted{box-shadow:0 0 0 1.5px var(--delta)}
+.ev-top{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:3px}
+.yr{font-size:11.5px;font-weight:800;color:var(--pri);background:var(--pri-bg);padding:1px 7px;border-radius:999px}
+.yr.anc{background:var(--gold-bg);color:var(--gold)}
+.delta-tag{font-size:11px;font-weight:800;background:var(--delta-bg);color:var(--delta);padding:1px 6px;border-radius:999px}
+.sub-tag{font-size:10.5px;font-weight:700;color:var(--mut);background:var(--bg);padding:1px 6px;border-radius:999px;border:1px solid var(--bd)}
+.ev-title{font-size:13px;font-weight:800;line-height:1.35}
+.ev-sum{font-size:12px;color:var(--mut);line-height:1.45;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ev-ref{font-size:11px;color:var(--pri);margin-top:4px;font-weight:600}
+
+.sec-hd{margin:8px 0 4px;font-size:17px;font-weight:800}
+.sec-sub{margin:0 0 12px;font-size:13px;color:var(--mut);line-height:1.55}
+.grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:11px;margin-bottom:20px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:11px;margin-bottom:20px}
+@media (max-width:640px){.grid2,.grid3{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:11px;padding:12px 14px}
+.card-top{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.heb{font-size:14px;color:var(--gold);font-weight:700}
+.chip-list{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.chip{display:inline-block;text-decoration:none;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--pri-bg);color:var(--pri)}
+.chip.gold{background:var(--gold-bg);color:var(--gold)}
+.chip.ok{background:var(--ok-bg);color:var(--ok)}
+.kv{font-size:12.5px;line-height:1.55;margin-top:5px}
+.kv b{color:var(--tx)}
+
+.astro-box{background:var(--gold-bg);border:1.5px solid var(--gold);border-radius:12px;padding:13px 15px;margin-bottom:18px}
+.astro-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:8px}
+.astro-item{background:var(--card);border:1px solid var(--bd);border-radius:9px;padding:10px 12px}
+
+.drawer-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:45}
+.drawer-bg.open{display:block}
+.drawer{display:none;position:fixed;right:14px;top:64px;bottom:14px;width:430px;max-width:calc(100vw - 28px);overflow-y:auto;background:var(--card);border:1px solid var(--bd);border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.28);padding:16px 18px;z-index:50}
+.drawer.open{display:block}
+.dr-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.dr-close{border:none;background:var(--bg);color:var(--tx);width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:16px;font-weight:700}
+.dr-acts{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 12px}
+.dr-btn{text-decoration:none;border:none;padding:6px 11px;border-radius:8px;font-size:12.5px;font-weight:700;cursor:pointer;background:var(--pri-bg);color:var(--pri);display:inline-flex;align-items:center;gap:4px}
+.dr-btn.pri{background:var(--pri);color:#fff}
+.dr-btn.gold{background:var(--gold-bg);color:var(--gold)}
+.dr-sec{margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)}
+.dr-sec h4{margin:0 0 7px;font-size:13px;font-weight:800;color:var(--pri)}
+.proof-step{display:flex;gap:8px;padding:7px 9px;background:var(--bg);border-radius:8px;margin-bottom:6px;font-size:12.5px;line-height:1.5}
+.proof-num{flex-shrink:0;width:22px;height:22px;border-radius:50%;background:var(--pri);color:#fff;font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.proof-num.anc{background:var(--gold)}
+.proof-num.res{background:var(--ok)}
+.contemp-btn{border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:8px;padding:4px 8px;font-size:12px;cursor:pointer;margin:2px 4px 2px 0;text-align:left}
+.contemp-btn:hover{border-color:var(--pri);color:var(--pri)}
+
+.footer{padding:10px 16px;font-size:12px;color:var(--mut);background:var(--card);border-top:1px solid var(--bd);line-height:1.55;margin-top:auto}
+
+/* Phase 2 Interactive Tools Styles */
+.view-bar{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.vbtn{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:7px 13px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer}
+.vbtn:hover{border-color:var(--pri);color:var(--pri)}
+.vbtn.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.tool-box{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:15px 16px}
+.tool-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.pill-row{display:flex;gap:6px;flex-wrap:wrap}
+.scrub-bar{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:8px 12px;margin-bottom:10px;flex-wrap:wrap}
+.svg-wrap{overflow-x:auto;border:1px solid var(--bd);border-radius:10px;background:var(--card);padding:6px}
+.scrub-snap{margin-top:10px;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:11px 13px}
+.snap-grid{display:flex;flex-wrap:wrap;gap:6px}
+.snap-chip{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:5px 9px;border-radius:8px;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.snap-chip:hover{border-color:var(--pri);color:var(--pri)}
+.m-stats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.m-stat{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:6px 10px;font-size:12.5px}
+.wheel-grid{display:grid;grid-template-columns:minmax(290px,380px) 1fr;gap:16px;align-items:center}
+@media (max-width:780px){.wheel-grid{grid-template-columns:1fr}}
+.w-slice:hover path{opacity:1 !important}
+.sim-card{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:13px 15px;margin-top:10px}
+.pilate-strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px;margin-top:7px}
+.pilate-cell{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:6px 4px;cursor:pointer;text-align:center}
+.pilate-cell.fri{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
+.pilate-cell.cur{box-shadow:0 0 0 2px var(--pri);border-color:var(--pri)}
+.sel-in{width:100%;margin-top:5px;padding:7px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-size:13px}
+.map-lab-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;align-items:stretch}
+@media (max-width:820px){.map-lab-grid{grid-template-columns:1fr}}
+.qz-list{display:flex;flex-direction:column;gap:8px}
+.qz-card{display:flex;align-items:center;gap:12px;background:var(--bg);border:1.5px solid var(--bd);border-radius:10px;padding:10px 12px;cursor:grab}
+.qz-card.qz-ok{border-color:var(--ok);background:var(--ok-bg)}
+.qz-card.qz-bad{border-color:#dc2626;background:var(--delta-bg)}
+.qz-num{width:28px;height:28px;border-radius:50%;background:var(--pri);color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+</style>
+<link rel="stylesheet" href="/app/app-shell.css?v=20261214u9"></head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/">
+    <img src="/favicon.svg" alt="Bibleome">
+    <span>Bibleome</span>
+    <small>時間線與聖經年曆</small>
+  </a>
+  <nav class="navlinks">
+    <a href="/">← 查經 (OIA)</a>
+    <a href="/map/">🗺️ 聖經地圖</a>
+    <a href="/tree/">🌳 互動家譜</a>
+    <a href="/theology/">🧩 神學系統</a>
+    <a href="https://bibleome.com/timeline/">English</a>
+  </nav>
+</header>
+
+<div class="tabbar">
+  <button class="tabbtn on" data-tab="timeline" onclick="switchTab('timeline')">⏳ 四軌互動時間線</button>
+  <button class="tabbtn" data-tab="calendar" onclick="switchTab('calendar')">📅 聖經陰陽曆與七大節期</button>
+  <button class="tabbtn" data-tab="lab" onclick="switchTab('lab')">🧰 互動查經工具箱</button>
+  <button class="tabbtn" data-tab="anchors" onclick="switchTab('anchors')">⚓ 26 顆考古與天文鐵釘</button>
+  <span class="stat-badge" id="statBadge">載入時間線推演數據中…</span>
+</div>
+
+<main id="panel-timeline" class="panel on">
+  <section class="domino-box">
+    <div class="domino-hd">
+      <b>🎛️ 多學派年曆開關（即時重算牽連年份）</b>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <span class="shift-pill" id="shiftBadge"></span>
+        <button class="mbtn" onclick="resetModels()">↺ 重設主流預設</button>
+      </div>
+    </div>
+    <div class="domino-grid" id="dominoGrid"></div>
+  </section>
+
+  <div class="view-bar">
+    <button class="vbtn on" data-view="cards" onclick="setTimelineView('cards')">📋 時代四軌卡片</button>
+    <button class="vbtn" data-view="gantt" onclick="setTimelineView('gantt')">📏 比例尺甘特＋切面遊標</button>
+    <button class="vbtn" data-view="monarchy" onclick="setTimelineView('monarchy')">👑 南北國攝政對照</button>
+    <button class="vbtn" data-view="books" onclick="setTimelineView('books')">📚 66 卷書歷史落點</button>
+  </div>
+
+  <section class="filters" id="cardFilterBar">
+    <div class="frow" id="eraPills"></div>
+    <div class="frow">
+      <span id="trackPills" style="display:inline-flex;gap:6px;flex-wrap:wrap"></span>
+      <button class="pill gold" id="anchorOnlyBtn" onclick="toggleAnchorOnly()">★ 只看考古／天文鐵釘</button>
+      <input class="search-in" id="searchIn" type="search" placeholder="搜尋人物、先知、帝國或事件（例：以賽亞、亞哈、尼希米、保羅）" oninput="onSearchInput()">
+    </div>
+  </section>
+
+  <div id="timelineBody"><div class="card">載入時間線推演數據中…</div></div>
+</main>
+
+<main id="panel-calendar" class="panel">
+  <div id="calendarBody"><div class="card">載入時間線推演數據中…</div></div>
+</main>
+
+<main id="panel-lab" class="panel">
+  <div id="labBody"><div class="card">載入時間線推演數據中…</div></div>
+</main>
+
+<main id="panel-anchors" class="panel">
+  <h2 class="sec-hd">⚓ 26 顆天文與考古絕對歷史鐵釘</h2>
+  <p class="sec-sub">聖經本身記載相對年數與列王同步方程；以下 26 顆可與日食、亞述石碑、巴比倫泥板與羅馬碑文 100% 對準嘅絕對鐵釘，係整套推演引擎嘅數學邊界條件。</p>
+  <div class="grid2" id="anchorsBody"></div>
+</main>
+
+<div class="drawer-bg" id="drawerBg" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer">
+  <div class="dr-hd">
+    <div>
+      <div id="drBadges" style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:5px"></div>
+      <h3 id="drTitle" style="margin:0;font-size:17px;line-height:1.35"></h3>
+    </div>
+    <button class="dr-close" onclick="closeDrawer()">×</button>
+  </div>
+  <p id="drSummary" style="font-size:13px;line-height:1.6;margin:9px 0 4px;color:var(--tx)"></p>
+  <div class="dr-acts" id="drActs"></div>
+  <div id="drBody"></div>
+</aside>
+
+<footer class="footer"><b>📐 確定性推演方法論（0 GPU · 零武斷）</b>：本頁年份由 Bibleome 確定性約束求解器從 26 顆天文考古鐵釘與經文同步方程推算得出（跳過不存在之公元 0 年），並忠實呈現主流學界分歧（早期／晚期出埃及、Thiele／Ussher、MT／LXX、AD 30／33），全部經節與人物圖譜（STEPBible TIPNR CC BY 4.0）可點擊溯源。</footer>
+
+<script src="/map/vendor/leaflet.js"></script>
+<script>
+const CFG = {"html_lang": "zh-HK", "api_lang": "zh-HK", "title": "聖經時間線與陰陽年曆 — Bibleome（確定性約束求解 · 四軌並排 · 七大節期）", "brand_sub": "時間線與聖經年曆", "nav_study": "← 查經 (OIA)", "nav_map": "🗺️ 聖經地圖", "nav_tree": "🌳 互動家譜", "nav_theology": "🧩 神學系統", "other_href": "https://bibleome.com/timeline/", "other_label": "English", "tab_timeline": "⏳ 四軌互動時間線", "tab_calendar": "📅 聖經陰陽曆與七大節期", "tab_anchors": "⚓ 26 顆考古與天文鐵釘", "domino_title": "🎛️ 多學派年曆開關（即時重算牽連年份）", "axis_labels": {"exodus": "出埃及年代", "monarchy": "列王紀年法", "patriarchs": "創世記家譜", "crucifixion": "耶穌受難年"}, "era_all": "全部時代", "track_all": "全部四軌", "anchor_only": "★ 只看考古／天文鐵釘", "search_ph": "搜尋人物、先知、帝國或事件（例：以賽亞、亞哈、尼希米、保羅）", "reset_models": "↺ 重設主流預設", "shifted_fmt": "⚡ 已切換學派：{n} 個事件年份同步重算", "stat_fmt": "{n} 項事件 · 26 顆歷史鐵釘", "loading": "載入時間線推演數據中…", "empty": "搵唔到符合條件嘅事件，請放寬篩選。", "tracks": {"kings": {"icon": "👑", "name": "君王與領袖"}, "prophets": {"icon": "📜", "name": "先知與書卷"}, "empires": {"icon": "🏛️", "name": "外邦帝國"}, "events": {"icon": "✨", "name": "關鍵聖經事件"}}, "sub_badges": {"united": "聯合王國", "judah": "南國猶大", "israel": "北國以色列", "patriarch": "列祖", "leader": "領袖", "judge": "士師", "governor": "省長", "herodian": "希律王朝", "prophet": "先知書", "wisdom": "詩歌智慧", "epistle": "新約書卷", "egypt": "埃及", "assyria": "亞述", "babylon": "巴比倫", "persia": "波斯", "greece": "希臘", "rome": "羅馬"}, "dr_proof_hd": "🔍 點解係呢年？數學推演證據鏈", "dr_alt_hd": "⚖️ 其他年曆學派對照", "dr_contemp_hd": "🤝 同時代並行人物與大事", "dr_micro_hd": "✨ 關聯經文微事件（OIA 四向聯網）", "dr_anchor_lbl": "考古／天文鐵釘", "btn_oia": "📖 開啟 OIA 查經", "btn_tree": "🌳 查看家譜", "btn_map": "🗺️ 地圖位置", "cal_months_hd": "🌙 希伯來聖經 12 個陰陽曆月份（含巴勒斯坦農耕雨季）", "cal_months_sub": "聖經以春分新月定「尼散月（亞筆月）」為宗教正月、以「提斯利月（七月）」為民事新年；每 19 年置 7 個閏亞達月以確保逾越節必逢春季大麥熟。", "cal_feasts_hd": "🎺 利未記 23 章七大節期 ＋ 普珥節／修殿節", "cal_feast_ot": "舊約立約意義", "cal_feast_nt": "新約呼應與應驗", "cal_jesus_hd": "✝️ 四福音耶穌三年傳道節期行事曆（按約翰福音逾越節錨定）", "cal_astro_hd": "🔭 彼拉多任期（主後 26–36）尼散月十四日星期五天文校驗", "cal_astro_sub": "純 Python 儒略曆星期與天文朔望月反演：彼拉多十年任內，僅有「主後 30 年 4 月 7 日」與「主後 33 年 4 月 3 日」適逢星期五滿月（尼散月十四日）。", "cal_astro_age": "月齡（日）", "cal_civil": "民事第 {n} 月", "cal_rel": "宗教第 {n} 月", "anc_hd": "⚓ 26 顆天文與考古絕對歷史鐵釘", "anc_sub": "聖經本身記載相對年數與列王同步方程；以下 26 顆可與日食、亞述石碑、巴比倫泥板與羅馬碑文 100% 對準嘅絕對鐵釘，係整套推演引擎嘅數學邊界條件。", "anc_src": "史料／考古出處", "bc_fmt": "主前 {y}", "ad_fmt": "主後 {y}", "tab_lab": "🧰 互動查經工具箱", "v_cards": "📋 時代四軌卡片", "v_gantt": "📏 比例尺甘特＋切面遊標", "v_monarchy": "👑 南北國攝政對照", "v_books": "📚 66 卷書歷史落點", "tl_books_lane": "66 卷聖經", "g_title": "📏 橫向可縮放比例尺時間軸 ＋ 時代切面遊標", "g_sub": "每個君王、先知、帝國均按真實年數繪製橫條；拖動紅色遊標（或直接點擊時間軸）即時睇晒該年份所有同時在世人物與書卷。", "g_zoom_in": "放大", "g_zoom_out": "縮小", "g_toggle_books": "疊加 66 卷書", "g_pre_all": "全聖經 2200 BC–AD 100", "g_pre_exodus": "出埃及與士師 1500–1000 BC", "g_pre_monarchy": "聯合與南北國 1060–580 BC", "g_pre_exile": "被擄歸回 620–380 BC", "g_pre_nt": "新約時期 10 BC–AD 105", "g_scrubber_lbl": "時代切面遊標", "g_snap_hd": "{y} 同時在世人物、事件與書卷（共 {n} 項）", "g_snap_empty": "{y} 前後無直接覆蓋事件，請左右微調遊標或切換縮放範圍。", "m_title": "👑 南北國列王「攝政重疊」同步對照圖（Thiele vs Ussher）", "m_sub": "上排北國以色列（19 王）、下排南國猶大（20 王），紅虛線為經文跨國同步點、橘色陰影為父子攝政重疊區。點擊頂部切換 Thiele / Ussher 即時睇解開「多出 40 年之謎」！", "m_north": "北國以色列", "m_south": "南國猶大", "m_raw_sum": "經文直加", "m_actual": "實經跨度", "m_coregs": "父子共治重疊區", "m_sync_hd": "點擊檢視 7 條關鍵跨國同步經文連線", "m_coreg_hd": "Thiele 紀年法之 8 段攝政／對立共治期（消除 40+ 年表象差異）", "m_ussher_note": "目前為古典 Ussher 紀年法（不採大規模父子共治，王國分裂推早至主前 975 年）；切回 Thiele 即可查看 8 段攝政重疊區。", "bk_title": "📚 全本聖經 66 卷書歷史落點對照表", "bk_sub": "一鍵篩選「十二小先知書」或「保羅書信」，即刻知佢哋喺列王紀／使徒行傳邊一段歷史發生，並可跳入比例尺時間軸或 OIA 查經。", "bk_all": "全部書卷", "bk_search_ph": "搜尋書卷或君王背景（例：阿摩司、以弗所、尼祿）", "bk_jump_gantt": "比例尺定位", "wh_title": "🎡 互動希伯來陰陽曆同心圓轉盤", "wh_sub": "外圈公曆、中圈希伯來 12 月（按巴勒斯坦四季農耕著色）、內圈七大節期標記（🎺）。點擊任何月份即展開詳情與經文！", "wh_center_1": "希伯來陰陽曆", "wh_center_2": "12 月 · 7 節期", "wh_center_3": "點擊月份查看", "wh_greg": "對應公曆", "sim_title": "🔭 逾越節星期與月相模擬器（支援公元前 4000 至公元 2500 年）", "sim_sub": "輸入任意年份（負數＝主前，例 -1446；正數＝主後，例 30、33、2026），純天文公式即算尼散月十四日星期、月相盈虧與 19 年默冬閏月（Adar II）。", "sim_btn": "計算月相與星期", "sim_nisan1": "尼散月初一（新月）", "sim_heb_yr": "希伯來紀年", "sim_leap_yes": "閏年（置第二亞達月 Adar II）", "sim_leap_no": "平年（12 個月）", "sim_pilate_hd": "⚡ 彼拉多任期 11 年（主後 26–36）全表——點選任意年份對比（僅主後 30 與 33 逢星期五滿月）：", "sc_title": "📐 任意兩點「時間距離與同代重疊」計算機", "sc_sub": "揀兩個聖經人物或大事，即時算出相隔年數（自動跳過公元 0 年）、有冇機會見面（重疊在世年數）及中間考古鐵釘，並跟隨上方年曆骨牌開關同步重算！", "sc_lbl_a": "人物／事件 A", "sc_lbl_b": "人物／事件 B", "sc_p1": "摩西 ↔ 大衛", "sc_p2": "但以理 ↔ 以西結", "sc_p3": "以斯帖 ↔ 尼希米", "sc_p4": "以利亞 ↔ 以賽亞", "sc_start_gap": "起始點相隔 {n} 年", "sc_overlap_yes": "同代重疊約 {n} 年（{a} – {b}，有機會同時在世！）", "sc_overlap_no": "未有重疊（先後相隔 {n} 年）", "sc_anchors_between": "期間歷史鐵釘", "mp_title": "🗺️ 時空地圖聯動播放列（Timeline × 古代無標籤地形圖）", "mp_sub": "串聯 {n} 筆附帶古代 GPS 座標嘅聖經事件，按播放或拖動進度條，睇住救贖歷史由吾珥、埃及、南北國、巴比倫一直推進至羅馬帝國！", "mp_play": "播放歷史軌跡", "mp_pause": "暫停", "mp_proof": "查看證據鏈", "qz_title": "🎲 「邊個先發生？」查經互動排序小測驗", "qz_sub": "將以下 4 張聖經事件卡由「最早 → 最遲」排列（支援拖曳或點擊 ↑／↓ 鈕），小組查經破冰必備！", "qz_streak": "連勝", "qz_sc_all": "全聖經", "qz_sc_ot": "舊約", "qz_sc_mon": "列王時期", "qz_sc_nt": "新約", "qz_check": "交卷核對年份", "qz_next": "再抽新一題", "qz_right": "排序正確", "qz_score": "本輪答對 {h} / 4 個位置！點擊任意卡片可查證據鏈。", "foot_html": "<b>📐 確定性推演方法論（0 GPU · 零武斷）</b>：本頁年份由 Bibleome 確定性約束求解器從 26 顆天文考古鐵釘與經文同步方程推算得出（跳過不存在之公元 0 年），並忠實呈現主流學界分歧（早期／晚期出埃及、Thiele／Ussher、MT／LXX、AD 30／33），全部經節與人物圖譜（STEPBible TIPNR CC BY 4.0）可點擊溯源。"};
+const STATE = {
+  tab: 'timeline',
+  models: { exodus: 'early_1446', monarchy: 'thiele', patriarchs: 'mt', crucifixion: 'ad30' },
+  era: '',
+  track: '',
+  anchorOnly: false,
+  q: '',
+  meta: null,
+  events: [],
+  calLoaded: false,
+};
+
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let searchTimer = null;
+
+function switchTab(t) {
+  STATE.tab = t;
+  document.querySelectorAll('.tabbtn').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === 'panel-' + t));
+  if (t === 'calendar' && !STATE.calLoaded) loadCalendar();
+  if (t === 'lab') {
+    if (!TOOLS.labReady && STATE.events.length) initStudyLab();
+    else if (TOOLS.mapInst) setTimeout(() => TOOLS.mapInst.invalidateSize(), 120);
+  }
+}
+
+function refHref(osis, c) {
+  return osis && c ? `/#/group/${encodeURIComponent(osis)}/${c}` : '/';
+}
+
+async function init() {
+  const qs = new URLSearchParams(location.search);
+  if (qs.get('era')) STATE.era = qs.get('era');
+
+  const res = await fetch(`/api/timeline/models?lang=${encodeURIComponent(CFG.api_lang)}`);
+  STATE.meta = await res.json();
+  renderDomino();
+  renderFilterPills();
+  renderAnchors();
+  await loadEvents();
+
+  if (qs.get('view') && ['cards','gantt','monarchy','books'].includes(qs.get('view'))) setTimelineView(qs.get('view'));
+  if (qs.get('tab') && ['timeline','calendar','lab','anchors'].includes(qs.get('tab'))) switchTab(qs.get('tab'));
+  if (qs.get('event')) openProof(qs.get('event'));
+}
+
+function renderDomino() {
+  const axes = STATE.meta.axes || {};
+  const order = ['exodus', 'monarchy', 'patriarchs', 'crucifixion'];
+  document.getElementById('dominoGrid').innerHTML = order.map(ax => {
+    const opts = axes[ax] || [];
+    const btns = opts.map(o => `<button class="mbtn ${STATE.models[ax]===o.key?'on':''}" title="${esc(o.description)}" onclick="setModel('${ax}','${o.key}')">${esc(o.label)}</button>`).join('');
+    return `<div class="axis-card"><span class="axis-lbl">${esc(CFG.axis_labels[ax] || ax)}</span><div class="axis-btns">${btns}</div></div>`;
+  }).join('');
+}
+
+function setModel(axis, key) {
+  if (STATE.models[axis] === key) return;
+  STATE.models[axis] = key;
+  renderDomino();
+  loadEvents();
+}
+
+function resetModels() {
+  STATE.models = { exodus: 'early_1446', monarchy: 'thiele', patriarchs: 'mt', crucifixion: 'ad30' };
+  renderDomino();
+  loadEvents();
+}
+
+function renderFilterPills() {
+  const eras = STATE.meta.eras || [];
+  document.getElementById('eraPills').innerHTML =
+    `<button class="pill ${!STATE.era?'on':''}" onclick="setEra('')">${esc(CFG.era_all)}</button>` +
+    eras.map(e => `<button class="pill ${STATE.era===e.era?'on':''}" onclick="setEra('${e.era}')">${esc(e.label)}</button>`).join('');
+
+  const tracks = ['kings', 'prophets', 'empires', 'events'];
+  document.getElementById('trackPills').innerHTML =
+    `<button class="pill ${!STATE.track?'on':''}" onclick="setTrack('')">${esc(CFG.track_all)}</button>` +
+    tracks.map(tk => {
+      const m = CFG.tracks[tk];
+      return `<button class="pill ${STATE.track===tk?'on':''}" onclick="setTrack('${tk}')">${m.icon} ${esc(m.name)}</button>`;
+    }).join('');
+}
+
+function setEra(e) { STATE.era = e; renderFilterPills(); loadEvents(); }
+function setTrack(t) { STATE.track = t; renderFilterPills(); loadEvents(); }
+function toggleAnchorOnly() {
+  STATE.anchorOnly = !STATE.anchorOnly;
+  document.getElementById('anchorOnlyBtn').classList.toggle('on', STATE.anchorOnly);
+  if (TOOLS.tlView === 'cards') renderTimeline();
+  else if (TOOLS.tlView === 'gantt') ensureBooksLoaded().then(() => renderGanttView());
+  else if (TOOLS.tlView === 'monarchy') loadMonarchyRibbon();
+  else if (TOOLS.tlView === 'books') ensureBooksLoaded().then(() => renderBooksView());
+  if (TOOLS.labReady) calcTwoPoints();
+}
+function onSearchInput() {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => {
+    STATE.q = document.getElementById('searchIn').value.trim();
+    loadEvents();
+  }, 180);
+}
+
+async function loadEvents() {
+  const p = new URLSearchParams({
+    lang: CFG.api_lang,
+    exodus: STATE.models.exodus,
+    monarchy: STATE.models.monarchy,
+    patriarchs: STATE.models.patriarchs,
+    crucifixion: STATE.models.crucifixion,
+  });
+  if (STATE.era) p.set('era', STATE.era);
+  if (STATE.track) p.set('track', STATE.track);
+  if (STATE.q) p.set('q', STATE.q);
+
+  const res = await fetch('/api/timeline/events?' + p.toString());
+  const d = await res.json();
+  STATE.events = d.events || [];
+  document.getElementById('statBadge').textContent = CFG.stat_fmt.replace('{n}', STATE.events.length);
+
+  const sb = document.getElementById('shiftBadge');
+  if (d.shifted_count > 0) {
+    sb.textContent = CFG.shifted_fmt.replace('{n}', d.shifted_count);
+    sb.classList.add('show');
+  } else {
+    sb.classList.remove('show');
+  }
+  if (TOOLS.tlView === 'cards') renderTimeline();
+  else if (TOOLS.tlView === 'gantt') ensureBooksLoaded().then(() => renderGanttView());
+  else if (TOOLS.tlView === 'monarchy') loadMonarchyRibbon();
+  else if (TOOLS.tlView === 'books') ensureBooksLoaded().then(() => renderBooksView());
+  if (TOOLS.labReady) calcTwoPoints();
+}
+
+function renderTimeline() {
+  const list = STATE.anchorOnly ? STATE.events.filter(e => e.is_anchor) : STATE.events;
+  const host = document.getElementById('timelineBody');
+  if (!list.length) {
+    host.innerHTML = `<div class="card">${esc(CFG.empty)}</div>`;
+    return;
+  }
+  const byEra = {};
+  list.forEach(ev => { (byEra[ev.era] = byEra[ev.era] || []).push(ev); });
+  const eraOrder = (STATE.meta.eras || []).filter(e => byEra[e.era]);
+  const tracks = STATE.track ? [STATE.track] : ['kings', 'prophets', 'empires', 'events'];
+
+  host.innerHTML = eraOrder.map(er => {
+    const evs = byEra[er.era];
+    const minY = Math.min(...evs.map(x => x.year_start));
+    const maxY = Math.max(...evs.map(x => x.year_end));
+    const fmtY = y => (y < 0 ? CFG.bc_fmt : CFG.ad_fmt).replace('{y}', Math.abs(y));
+    const cols = tracks.map(tk => {
+      const tkEvs = evs.filter(x => x.track === tk);
+      const tm = CFG.tracks[tk];
+      const cards = tkEvs.map(ev => {
+        const subLbl = ev.sub_track ? (CFG.sub_badges[ev.sub_track] || ev.sub_track) : '';
+        const dTag = ev.delta_years ? `<span class="delta-tag">Δ ${ev.delta_years>0?'+':''}${ev.delta_years}y</span>` : '';
+        return `<div class="ev-card t-${ev.track} ${ev.delta_years?'shifted':''}" onclick="openProof('${ev.event_id}')">
+          <div class="ev-top">
+            <span class="yr ${ev.is_anchor?'anc':''}">${ev.is_anchor?'★ ':''}${esc(ev.year_label)}</span>
+            ${subLbl ? `<span class="sub-tag">${esc(subLbl)}</span>` : ''}
+            ${dTag}
+          </div>
+          <div class="ev-title">${esc(ev.title)}</div>
+          <div class="ev-sum">${esc(ev.summary)}</div>
+          ${ev.ref_label ? `<div class="ev-ref">📖 ${esc(ev.ref_label)}</div>` : ''}
+        </div>`;
+      }).join('');
+      return `<div class="track-col">
+        <div class="track-col-hd"><span>${tm.icon} ${esc(tm.name)}</span><span style="color:var(--mut);font-size:11.5px">${tkEvs.length}</span></div>
+        ${cards || `<div style="font-size:12px;color:var(--mut);padding:6px 2px">—</div>`}
+      </div>`;
+    }).join('');
+    const colStyle = tracks.length === 1 ? 'grid-template-columns:1fr' : '';
+    return `<section class="era-sec">
+      <div class="era-hd"><h2>${esc(er.label)}</h2><span class="era-span">${fmtY(minY)} → ${fmtY(maxY)} · ${evs.length}</span></div>
+      <div class="tracks-grid" style="${colStyle}">${cols}</div>
+    </section>`;
+  }).join('');
+}
+
+async function openProof(eventId) {
+  const p = new URLSearchParams({
+    lang: CFG.api_lang,
+    exodus: STATE.models.exodus,
+    monarchy: STATE.models.monarchy,
+    patriarchs: STATE.models.patriarchs,
+    crucifixion: STATE.models.crucifixion,
+  });
+  const res = await fetch(`/api/timeline/event/${encodeURIComponent(eventId)}/proof?` + p.toString());
+  if (!res.ok) return;
+  const d = await res.json();
+  const ev = d.event;
+  document.getElementById('drBadges').innerHTML =
+    `<span class="yr ${ev.is_anchor?'anc':''}">${ev.is_anchor?'★ ':''}${esc(ev.year_label)}</span>` +
+    `<span class="sub-tag">${esc(ev.era_label)}</span>` +
+    `<span class="sub-tag">${esc(ev.track_label)}</span>` +
+    (ev.delta_years ? `<span class="delta-tag">Δ ${ev.delta_years>0?'+':''}${ev.delta_years}y</span>` : '');
+  document.getElementById('drTitle').textContent = ev.title;
+  document.getElementById('drSummary').textContent = ev.summary + (ev.override_note ? ` (${ev.override_note})` : '');
+
+  const acts = [];
+  if (ev.osis && ev.c) acts.push(`<a class="dr-btn pri" href="${refHref(ev.osis, ev.c)}">${CFG.btn_oia} (${esc(ev.ref_label)})</a>`);
+  if (ev.kg_node_id) acts.push(`<a class="dr-btn" href="/tree/?root=${encodeURIComponent(ev.kg_node_id)}">${CFG.btn_tree}</a>`);
+  if (ev.kg_node_id && ev.lat != null) acts.push(`<a class="dr-btn gold" href="/map/?person=${encodeURIComponent(ev.kg_node_id)}">${CFG.btn_map}</a>`);
+  else if (ev.place) acts.push(`<a class="dr-btn gold" href="/map/?q=${encodeURIComponent(ev.place)}">${CFG.btn_map}: ${esc(ev.place)}</a>`);
+  document.getElementById('drActs').innerHTML = acts.join('');
+
+  let html = '';
+  if (d.anchor) {
+    html += `<div class="dr-sec"><h4>⚓ ${esc(CFG.dr_anchor_lbl)}</h4>
+      <div class="proof-step"><span class="proof-num anc">★</span><div><b>${esc(d.anchor.title)} (${esc(d.anchor.year_label)})</b><div style="color:var(--mut);margin-top:2px">${esc(d.anchor.source)}</div></div></div></div>`;
+  }
+  const steps = (d.proof_chain || []).map((st, i) => {
+    const cls = st.kind === 'anchor' ? 'anc' : (st.kind === 'result' ? 'res' : '');
+    const rLink = st.ref && st.ref.osis ? ` <a class="chip" href="${refHref(st.ref.osis, st.ref.c)}">${esc(st.ref.label)}</a>` : '';
+    return `<div class="proof-step"><span class="proof-num ${cls}">${st.step || (i+1)}</span><div>${esc(st.text)}${rLink}</div></div>`;
+  }).join('');
+  html += `<div class="dr-sec"><h4>${esc(CFG.dr_proof_hd)}</h4>${steps}</div>`;
+
+  if (d.alternative_models && d.alternative_models.length) {
+    html += `<div class="dr-sec"><h4>${esc(CFG.dr_alt_hd)}</h4>` +
+      d.alternative_models.map(m => `<div class="proof-step"><span class="proof-num anc">⚖</span><div><b>${esc(m.year_label)}</b> <span class="delta-tag">${m.delta_years>0?'+':''}${m.delta_years}y</span><div style="color:var(--mut);margin-top:2px">${esc(m.note)}</div></div></div>`).join('') + `</div>`;
+  }
+  if (d.contemporaries && d.contemporaries.length) {
+    html += `<div class="dr-sec"><h4>${esc(CFG.dr_contemp_hd)}</h4><div>` +
+      d.contemporaries.map(c => `<button class="contemp-btn" onclick="openProof('${c.event_id}')"><b>${esc(c.title)}</b> · <span style="color:var(--mut)">${esc(c.year_label)}</span></button>`).join('') + `</div></div>`;
+  }
+  html += `<div id="drMeshMicro"></div>`;
+  document.getElementById('drBody').innerHTML = html;
+  document.getElementById('drawerBg').classList.add('open');
+  document.getElementById('drawer').classList.add('open');
+  loadTimelineMicroEvents(ev.event_id);
+}
+
+async function loadTimelineMicroEvents(evId) {
+  const box = document.getElementById('drMeshMicro');
+  if (!box || !evId) return;
+  try {
+    const r = await fetch(`/api/mesh/timeline/${encodeURIComponent(evId)}?lang=${encodeURIComponent(CFG.api_lang)}&limit=25`);
+    if (!r.ok) return;
+    const d = await r.json();
+    const list = d.events || [];
+    if (!list.length) return;
+    const rows = list.map(m => {
+      const aChips = (m.actors || []).slice(0, 4).map(a => `<a class="chip" href="/tree/?root=${encodeURIComponent(a.node_id)}">👤 ${esc(a.name)}</a>`).join('');
+      const pChips = (m.places || []).slice(0, 3).map(p => `<a class="chip gold" href="/map/?place=${encodeURIComponent(p.node_id)}">📍 ${esc(p.name)}</a>`).join('');
+      return `<div class="proof-step" style="flex-direction:column;gap:4px">
+        <div style="display:flex;justify-content:space-between;gap:6px;align-items:center;flex-wrap:wrap">
+          <a href="${refHref(m.osis, m.chapter)}" style="font-weight:800;color:var(--pri);text-decoration:none">📖 ${esc(m.ref_label)} · ${esc(m.title)}</a>
+          <span class="sub-tag">${esc(m.event_type_label)}</span>
+        </div>
+        <div style="color:var(--mut);font-size:12px">${esc(m.summary)}</div>
+        ${(aChips || pChips) ? `<div class="chip-list" style="margin-top:2px">${aChips}${pChips}</div>` : ''}
+      </div>`;
+    }).join('');
+    box.innerHTML = `<div class="dr-sec"><h4>${esc(CFG.dr_micro_hd)} (${list.length})</h4>${rows}</div>`;
+  } catch (_) {}
+}
+
+function closeDrawer() {
+  document.getElementById('drawerBg').classList.remove('open');
+  document.getElementById('drawer').classList.remove('open');
+}
+
+function renderAnchors() {
+  const list = (STATE.meta && STATE.meta.anchors) || [];
+  document.getElementById('anchorsBody').innerHTML = list.map(a => {
+    const refs = (a.scripture_refs || []).map(r => `<span class="chip">${esc(r.label)}</span>`).join('');
+    return `<div class="card">
+      <div class="card-top"><span class="yr anc">★ ${esc(a.year_label)}</span><span class="sub-tag">${esc(a.era)}</span></div>
+      <div class="ev-title" style="font-size:14.5px">${esc(a.title)}</div>
+      <div class="kv"><b>${esc(CFG.anc_src)}:</b> ${esc(a.source)}</div>
+      <div class="kv" style="color:var(--mut)">${esc(a.summary)}</div>
+      ${refs ? `<div class="chip-list">${refs}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+async function loadCalendar() {
+  STATE.calLoaded = true;
+  const [rM, rF] = await Promise.all([
+    fetch(`/api/calendar/months?lang=${encodeURIComponent(CFG.api_lang)}`).then(r => r.json()),
+    fetch(`/api/calendar/feasts?lang=${encodeURIComponent(CFG.api_lang)}`).then(r => r.json()),
+  ]);
+
+  const monthsHtml = (rM.months || []).map(m => {
+    const fChips = (m.feasts || []).map(f => `<span class="chip gold">${esc(f)}</span>`).join('');
+    const rChips = (m.refs || []).map(r => `<a class="chip" href="${refHref(r.osis, r.c)}">${esc(r.label)}</a>`).join('');
+    return `<div class="card">
+      <div class="card-top">
+        <span class="yr">${esc(CFG.cal_rel.replace('{n}', m.month_no))} · ${esc(m.gregorian)}</span>
+        <span class="heb">${esc(m.hebrew)}</span>
+      </div>
+      <div class="ev-title" style="font-size:15px">${esc(m.name)}</div>
+      <div class="kv" style="color:var(--ok);font-weight:700">🌾 ${esc(m.season)}</div>
+      ${fChips ? `<div class="chip-list">${fChips}</div>` : ''}
+      <div class="kv" style="color:var(--mut)">${esc(m.events)}</div>
+      <div class="chip-list">${rChips}</div>
+    </div>`;
+  }).join('');
+
+  const feastsHtml = (rF.feasts || []).map(f => {
+    const rChips = (f.refs || []).map(r => `<a class="chip" href="${refHref(r.osis, r.c)}">${esc(r.label)}</a>`).join('');
+    return `<div class="card">
+      <div class="card-top"><span class="yr anc">${esc(f.day_spec)}</span><span class="heb">${esc(f.hebrew)}</span></div>
+      <div class="ev-title" style="font-size:15px">${esc(f.name)}</div>
+      <div class="kv"><b>${esc(CFG.cal_feast_ot)}:</b> ${esc(f.ot_meaning)}</div>
+      <div class="kv"><b>${esc(CFG.cal_feast_nt)}:</b> ${esc(f.nt_fulfillment)}</div>
+      <div class="chip-list">${rChips}</div>
+    </div>`;
+  }).join('');
+
+  const astroHtml = (rF.passover_astronomy || []).map(a => `
+    <div class="astro-item">
+      <div class="card-top"><span class="yr anc">${esc(a.date_label)}</span><span class="chip ok">${esc(a.weekday)} ✓</span></div>
+      <div class="kv"><b>${esc(CFG.cal_astro_age)}:</b> ${a.lunar_age_days} d (Full Moon Nisan 14 ✓)</div>
+    </div>`).join('');
+
+  const jesusHtml = (rF.jesus_ministry || []).map(j => {
+    const rChips = (j.refs || []).map(r => `<a class="chip" href="${refHref(r.osis, r.c)}">${esc(r.label)}</a>`).join('');
+    return `<div class="card">
+      <div class="card-top">
+        <span class="yr">${esc(j.hebrew_month)}</span>
+        <span class="sub-tag">AD 30: ${esc(j.ad30_date)} · AD 33: ${esc(j.ad33_date)}</span>
+      </div>
+      <div class="ev-title" style="font-size:14.5px">${j.seq}. ${esc(j.title)}</div>
+      <div class="kv" style="color:var(--mut)">${esc(j.note)}</div>
+      <div class="chip-list">${rChips}</div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('calendarBody').innerHTML = `
+    <section class="tool-box" style="margin-bottom:16px">
+      <div class="tool-hd">
+        <div>
+          <h3 style="margin:0;font-size:15.5px">${esc(CFG.wh_title)}</h3>
+          <div style="font-size:12.5px;color:var(--mut);margin-top:2px">${esc(CFG.wh_sub)}</div>
+        </div>
+      </div>
+      <div id="wheelHost">${buildCalendarWheelHtml(rM.months || [])}</div>
+    </section>
+
+    <section class="tool-box" style="margin-bottom:16px">
+      <div class="tool-hd">
+        <div>
+          <h3 style="margin:0;font-size:15.5px">${esc(CFG.sim_title)}</h3>
+          <div style="font-size:12.5px;color:var(--mut);margin-top:2px">${esc(CFG.sim_sub)}</div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+          <input id="simYearIn" type="number" min="-4000" max="2500" value="30" style="width:104px;padding:6px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-weight:700" onkeydown="if(event.key==='Enter')runPassoverSim(this.value)">
+          <button class="vbtn on" style="padding:6px 12px" onclick="runPassoverSim(document.getElementById('simYearIn').value)">${esc(CFG.sim_btn)}</button>
+          <button class="pill" onclick="runPassoverSim(-1446)">1446 BC</button>
+          <button class="pill" onclick="runPassoverSim(30)">AD 30</button>
+          <button class="pill" onclick="runPassoverSim(33)">AD 33</button>
+          <button class="pill" onclick="runPassoverSim(2026)">2026</button>
+        </div>
+      </div>
+      <div id="simResultBox"><div class="kv">${esc(CFG.loading)}</div></div>
+    </section>
+
+    <section class="astro-box">
+      <h3 style="margin:0 0 4px;font-size:15.5px">${esc(CFG.cal_astro_hd)}</h3>
+      <div style="font-size:12.5px;color:var(--mut)">${esc(CFG.cal_astro_sub)}</div>
+      <div class="astro-grid">${astroHtml}</div>
+    </section>
+    <h2 class="sec-hd">${esc(CFG.cal_feasts_hd)}</h2>
+    <div class="grid3">${feastsHtml}</div>
+    <h2 class="sec-hd">${esc(CFG.cal_jesus_hd)}</h2>
+    <div class="grid2">${jesusHtml}</div>
+    <h2 class="sec-hd">${esc(CFG.cal_months_hd)}</h2>
+    <p class="sec-sub">${esc(CFG.cal_months_sub)}</p>
+    <div class="grid3">${monthsHtml}</div>
+  `;
+  renderWheelDetail();
+  runPassoverSim(30);
+}
+
+</script>
+<script src="/timeline/timeline-tools.js?v=20261203b"></script>
+<script>init();</script>
+<script src="/app/auth-sync.js?v=20261208c" defer></script><script src="/app/app-shell.js?v=20261214u9" defer></script></body>
+</html>

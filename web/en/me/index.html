@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>My Space — Bibleome</title>
+<meta name="description" content="Bookmarks, personal study & SOAP notes, reading history, preferences, and transparency docs.">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#0e121a">
+<link rel="stylesheet" href="/app/app-shell.css?v=20261214u9">
+<script>
+(function(){
+  try{
+    var t = localStorage.getItem('bibleome_theme') || localStorage.getItem('bib_theme') || 'auto';
+    var light = (t === 'light') || (t === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+    if (light) document.documentElement.classList.add('light');
+  }catch(e){}
+})();
+</script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--ux-bg);color:var(--ux-ink);font-family:"Noto Sans TC",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:inherit;text-decoration:none}
+.me-top{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--ux-surface) 92%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--ux-line);padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top,0px))}
+.me-top-in{max-width:920px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.me-brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px}
+.me-brand img{width:24px;height:24px;border-radius:6px}
+.me-sp{flex:1}
+.me-btn{padding:6px 11px;border-radius:10px;border:1px solid var(--ux-line);background:var(--ux-surface2);color:var(--ux-ink);font-size:12.5px;font-weight:700;cursor:pointer}
+.me-btn:hover{border-color:var(--ux-accent);color:var(--ux-accent)}
+.me-btn-pri{background:var(--ux-accent);border-color:var(--ux-accent);color:#fff}
+.me-btn-pri:hover{opacity:.92;color:#fff}
+
+.me-wrap{max-width:920px;margin:0 auto;padding:18px 16px 36px;display:flex;flex-direction:column;gap:16px}
+.me-card{background:var(--ux-surface);border:1px solid var(--ux-line);border-radius:16px;padding:18px}
+.me-profile{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.me-avatar{width:46px;height:46px;border-radius:14px;background:var(--ux-accent-bg);color:var(--ux-accent);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800}
+.me-user-meta{display:flex;align-items:center;gap:12px}
+.me-uname{font-size:16px;font-weight:800}
+.me-usub{font-size:12.5px;color:var(--ux-muted);max-width:520px}
+
+.me-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--ux-line)}
+.me-kpi{background:var(--ux-surface2);border-radius:12px;padding:10px 12px;text-align:center}
+.me-kpi-n{font-size:20px;font-weight:850;color:var(--ux-accent);line-height:1.2}
+.me-kpi-l{font-size:11.5px;color:var(--ux-muted);font-weight:700;margin-top:2px}
+
+.me-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.me-tab{padding:7px 13px;border-radius:999px;border:1px solid var(--ux-line);background:var(--ux-surface2);color:var(--ux-muted);font-size:13px;font-weight:750;cursor:pointer}
+.me-tab.on{background:var(--ux-accent);border-color:var(--ux-accent);color:#fff}
+
+.me-list{display:flex;flex-direction:column;gap:9px}
+.me-item{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:12px;background:var(--ux-surface2);border:1px solid var(--ux-line);transition:border-color .13s}
+.me-item:hover{border-color:var(--ux-accent)}
+.me-item-t{font-size:14px;font-weight:750;margin-bottom:2px}
+.me-item-s{font-size:12.5px;color:var(--ux-muted);white-space:pre-wrap;word-break:break-word}
+.me-item-time{font-size:11px;color:var(--ux-muted);white-space:nowrap}
+.me-empty{text-align:center;padding:24px 14px;color:var(--ux-muted);font-size:13.5px;border:1px dashed var(--ux-line);border-radius:12px}
+.me-empty a{display:inline-block;margin-top:8px;color:var(--ux-accent);font-weight:750}
+
+.me-pref-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--ux-line)}
+.me-pref-row:last-child{border-bottom:none;padding-bottom:0}
+.me-pref-l{font-size:14px;font-weight:750}
+.me-pref-s{font-size:12px;color:var(--ux-muted)}
+.me-seg{display:inline-flex;gap:4px;background:var(--ux-surface2);padding:3px;border-radius:10px;border:1px solid var(--ux-line)}
+.me-seg button{border:none;background:transparent;color:var(--ux-muted);padding:5px 10px;border-radius:7px;font-size:12px;font-weight:750;cursor:pointer}
+.me-seg button.on{background:var(--ux-surface);color:var(--ux-accent);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+
+details.me-legal summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:14.5px;user-select:none}
+details.me-legal summary::-webkit-details-marker{display:none}
+.me-legal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--ux-line)}
+@media(max-width:520px){.me-legal-grid{grid-template-columns:1fr}}
+.me-legal-link{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:10px;background:var(--ux-surface2);border:1px solid var(--ux-line);font-size:13px;font-weight:650}
+.me-legal-link:hover{border-color:var(--ux-accent);color:var(--ux-accent)}
+</style>
+</head>
+<body>
+<header class="me-top">
+  <div class="me-top-in">
+    <a class="me-brand" href="/"><img src="/favicon.svg" alt="Bibleome"><span>My Space</span></a>
+    <span class="me-sp"></span>
+    <a class="me-btn" href="https://zh.bibleome.com/me/">繁中</a>
+    <button class="me-btn" type="button" id="meThemeQuick" aria-label="Toggle theme">🌓</button>
+  </div>
+</header>
+
+<main class="me-wrap">
+  <section class="me-card">
+    <div class="me-profile">
+      <div class="me-user-meta">
+        <div class="me-avatar" id="meAvatar">👤</div>
+        <div>
+          <div class="me-uname" id="meUname">Guest Mode (Ready Instantly)</div>
+          <div class="me-usub" id="meUsub">Your bookmarks, notes, and reading history are safely stored locally. Sign in anytime for cross-device sync.</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="me-btn me-btn-pri" type="button" id="meAuthBtn">🔑 Sign In / Sync</button>
+        <button class="me-btn" type="button" id="meSyncBtn" style="display:none">☁️ Sync Now</button>
+      </div>
+    </div>
+    <div class="me-kpis">
+      <div class="me-kpi"><div class="me-kpi-n" id="kpiBm">0</div><div class="me-kpi-l">Bookmarks</div></div>
+      <div class="me-kpi"><div class="me-kpi-n" id="kpiNote">0</div><div class="me-kpi-l">Notes & SOAP</div></div>
+      <div class="me-kpi"><div class="me-kpi-n" id="kpiHist">0</div><div class="me-kpi-l">Recent Chapters</div></div>
+    </div>
+  </section>
+
+  <section class="me-card">
+    <div class="me-tabs" id="meTabs">
+      <button class="me-tab on" type="button" data-tab="bm">🔖 Bookmarks</button>
+      <button class="me-tab" type="button" data-tab="notes">✍️ Notes & SOAP</button>
+      <button class="me-tab" type="button" data-tab="hist">📖 Recent History</button>
+    </div>
+    <div id="mePanel" class="me-list"></div>
+  </section>
+
+  <section class="me-card">
+    <div style="font-weight:800;font-size:14.5px;margin-bottom:6px">Preferences & Utilities</div>
+    <div class="me-pref-row">
+      <div><div class="me-pref-l">Appearance</div><div class="me-pref-s">Follow system, dark, or light theme</div></div>
+      <div class="me-seg" id="meThemeSeg">
+        <button type="button" data-t="auto">Auto</button>
+        <button type="button" data-t="dark">🌙 Dark</button>
+        <button type="button" data-t="light">☀️ Light</button>
+      </div>
+    </div>
+    <div class="me-pref-row">
+      <div><div class="me-pref-l">Language</div><div class="me-pref-s">Current: English (WEB + Bilingual OIA)</div></div>
+      <a class="me-btn" href="https://zh.bibleome.com/me/">Switch to 繁體中文 →</a>
+    </div>
+    <div class="me-pref-row">
+      <div><div class="me-pref-l">Group Prep & AI Canvas</div><div class="me-pref-s">Launch 45-min study outline or ⌘K AI Canvas</div></div>
+      <div style="display:flex;gap:6px">
+        <a class="me-btn" href="/#/brief">📋 Group Prep</a>
+        <button class="me-btn" type="button" id="meOpenAi">✨ ⌘K</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="me-card">
+    <details class="me-legal">
+      <summary><span>ℹ️ About, Transparency & Legal</span><span style="color:var(--ux-muted);font-size:12px">▾</span></summary>
+      <div class="me-legal-grid">
+        <a class="me-legal-link" href="/guide/"><span>📘 User Guide</span><span>→</span></a>
+        <a class="me-legal-link" href="/method/"><span>🔬 Methodology</span><span>→</span></a>
+        <a class="me-legal-link" href="/progress/"><span>📊 66-Book Progress</span><span>→</span></a>
+        <a class="me-legal-link" href="/bibleml/"><span>🧬 BibleML Open Spec</span><span>→</span></a>
+        <a class="me-legal-link" href="/support/"><span>💬 Support</span><span>→</span></a>
+        <a class="me-legal-link" href="/privacy/"><span>🛡️ Privacy Policy</span><span>→</span></a>
+        <a class="me-legal-link" href="/terms/"><span>📜 Terms of Use</span><span>→</span></a>
+        <a class="me-legal-link" href="/account-delete/"><span>🗑️ Delete Account</span><span>→</span></a>
+      </div>
+    </details>
+  </section>
+</main>
+
+<script src="/app/auth-sync.js?v=20261208d"></script>
+<script src="/app/app-shell.js?v=20261214u9"></script>
+<script>
+(function(){
+  const IS_EN = (document.documentElement.lang || '').toLowerCase().startsWith('en');
+  const T = (zh, en) => IS_EN ? en : zh;
+  const esc = s => String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  let curTab = 'bm';
+
+  function applyTheme(mode){
+    try { localStorage.setItem('bibleome_theme', mode); localStorage.setItem('bib_theme', mode); } catch(e){}
+    const isLight = (mode === 'light') || (mode === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+    document.documentElement.classList.toggle('light', isLight);
+    document.querySelectorAll('#meThemeSeg button').forEach(b => b.classList.toggle('on', b.dataset.t === mode));
+  }
+  const initMode = localStorage.getItem('bibleome_theme') || localStorage.getItem('bib_theme') || 'auto';
+  applyTheme(initMode);
+  document.getElementById('meThemeSeg').addEventListener('click', e => {
+    const b = e.target.closest('button[data-t]');
+    if (b) applyTheme(b.dataset.t);
+  });
+  document.getElementById('meThemeQuick').addEventListener('click', () => {
+    applyTheme(document.documentElement.classList.contains('light') ? 'dark' : 'light');
+  });
+  document.getElementById('meAuthBtn').addEventListener('click', () => {
+    if (window.BibleomeShell) window.BibleomeShell.openAccountDrawer();
+  });
+  document.getElementById('meOpenAi').addEventListener('click', () => {
+    if (window.BibleomeShell && window.BibleomeShell.openAiModal) window.BibleomeShell.openAiModal();
+    else location.href = '/#/canvas';
+  });
+
+  function fmtTime(ms){
+    if (!ms) return '';
+    try { return new Date(ms).toLocaleDateString(IS_EN ? 'en-US' : 'zh-HK', { month:'short', day:'numeric' }); } catch(e){ return ''; }
+  }
+
+  function renderLists(){
+    const bms = (window.BibleomeAuth ? window.BibleomeAuth.getLocalBookmarks() : []).filter(x => !x.deleted);
+    const notes = (window.BibleomeAuth ? window.BibleomeAuth.getLocalNotes() : []).filter(x => !x.deleted);
+    let hist = [];
+    try { hist = JSON.parse(localStorage.getItem('bib_recent_history') || '[]'); } catch(e){}
+    document.getElementById('kpiBm').textContent = bms.length;
+    document.getElementById('kpiNote').textContent = notes.length;
+    document.getElementById('kpiHist').textContent = hist.length;
+
+    const panel = document.getElementById('mePanel');
+    if (curTab === 'bm') {
+      if (!bms.length) {
+        panel.innerHTML = `<div class="me-empty">${T('尚未收藏經文或頁面書籤。查經時點擊「⋯ 工具 → 加入書籤」即可保存。','No bookmarks yet. Open any passage and tap "⋯ Tools → Bookmark" to save it here.')}<br><a href="/">📖 ${T('前往查經 →','Start Studying →')}</a></div>`;
+        return;
+      }
+      panel.innerHTML = bms.map(b => {
+        const href = b.url || (b.book_no && b.chapter ? `/#/study/${b.book_no}/${b.chapter}` : '/');
+        return `<a class="me-item" href="${esc(href)}"><div><div class="me-item-t">🔖 ${esc(b.title || b.ref || b.client_key)}</div>${b.ref && b.title && b.ref !== b.title ? `<div class="me-item-s">${esc(b.ref)}</div>`:''}</div><span class="me-item-time">${fmtTime(b.updated_at_ms)}</span></a>`;
+      }).join('');
+    } else if (curTab === 'notes') {
+      if (!notes.length) {
+        panel.innerHTML = `<div class="me-empty">${T('尚未寫下個人查經筆記或每日 SOAP 靈修短記。','No study notes or SOAP reflections yet.')}<br><a href="/devotion/">🕊️ ${T('寫今日靈修 SOAP →','Write Today\'s SOAP →')}</a></div>`;
+        return;
+      }
+      panel.innerHTML = notes.map(n => {
+        const href = n.url || '/devotion/';
+        return `<a class="me-item" href="${esc(href)}"><div><div class="me-item-t">✍️ ${esc(n.title || n.client_key)}</div><div class="me-item-s">${esc((n.content || '').slice(0, 180))}</div></div><span class="me-item-time">${fmtTime(n.updated_at_ms)}</span></a>`;
+      }).join('');
+    } else {
+      if (!hist.length) {
+        panel.innerHTML = `<div class="me-empty">${T('尚未有最近閱讀紀錄。瀏覽任何聖經章節後會自動記錄於此。','No recent reading history yet. Open any Bible chapter to track progress here.')}<br><a href="/#/study/43/1">📖 ${T('打開約翰福音第 1 章 →','Open John 1 →')}</a></div>`;
+        return;
+      }
+      panel.innerHTML = hist.map(h => {
+        const href = `/#/study/${h.b}/${h.c}`;
+        return `<a class="me-item" href="${esc(href)}"><div><div class="me-item-t">📖 ${esc(h.ref || (`Book ${h.b} Ch ${h.c}`))}</div>${h.title ? `<div class="me-item-s">${esc(h.title)}</div>`:''}</div><span class="me-item-time">${fmtTime(h.ts)}</span></a>`;
+      }).join('');
+    }
+  }
+
+  document.getElementById('meTabs').addEventListener('click', e => {
+    const b = e.target.closest('.me-tab');
+    if (!b) return;
+    curTab = b.dataset.tab;
+    document.querySelectorAll('#meTabs .me-tab').forEach(x => x.classList.toggle('on', x === b));
+    renderLists();
+  });
+
+  async function initUser(){
+    if (!window.BibleomeAuth) return;
+    const u = await window.BibleomeAuth.getMe().catch(() => null);
+    if (u) {
+      document.getElementById('meAvatar').textContent = (u.display_name || u.email || 'U').slice(0,1).toUpperCase();
+      document.getElementById('meUname').textContent = u.display_name || u.email;
+      document.getElementById('meUsub').textContent = T('已啟用雲端同步（Web / iOS / Android 跨裝置保持一致）', 'Cloud sync active across Web, iOS & Android');
+      document.getElementById('meAuthBtn').textContent = T('管理帳號', 'Manage Account');
+      const sb = document.getElementById('meSyncBtn');
+      sb.style.display = '';
+      sb.onclick = async () => {
+        sb.textContent = T('同步中…', 'Syncing…');
+        try { await window.BibleomeAuth.syncNow(); renderLists(); sb.textContent = T('✅ 已同步', '✅ Synced'); }
+        catch(e){ sb.textContent = T('重試同步', 'Retry Sync'); }
+      };
+    }
+  }
+
+  renderLists();
+  initUser();
+})();
+</script>
+</body>
+</html>

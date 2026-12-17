@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Explore Knowledge Atlas — Bibleome</title>
+<meta name="description" content="Interactive Biblical Map, Genealogy Tree, Four-Track Timeline, Theology Atlas, Biblical Values Graph, and Life Tags.">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#0e121a">
+<link rel="stylesheet" href="/app/app-shell.css?v=20261214u9">
+<script>
+(function(){
+  try{
+    var t = localStorage.getItem('bibleome_theme') || localStorage.getItem('bib_theme') || 'auto';
+    var light = (t === 'light') || (t === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+    if (light) document.documentElement.classList.add('light');
+  }catch(e){}
+})();
+</script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--ux-bg);color:var(--ux-ink);font-family:"Noto Sans TC",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:inherit;text-decoration:none}
+.exp-top{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--ux-surface) 92%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--ux-line);padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top,0px))}
+.exp-top-in{max-width:1040px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.exp-brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px;white-space:nowrap}@media(max-width:680px){.exp-sub{display:none}}
+.exp-brand img{width:24px;height:24px;border-radius:6px}
+.exp-sub{font-size:12px;color:var(--ux-muted);font-weight:600}
+.exp-sp{flex:1}
+.exp-btn{padding:6px 11px;border-radius:10px;border:1px solid var(--ux-line);background:var(--ux-surface2);color:var(--ux-ink);font-size:12.5px;font-weight:700;cursor:pointer}
+.exp-btn:hover{border-color:var(--ux-accent);color:var(--ux-accent)}
+
+.exp-wrap{max-width:1040px;margin:0 auto;padding:18px 16px 34px}
+.exp-hero{background:var(--ux-surface);border:1.5px solid color-mix(in srgb,var(--ux-ai) 52%,var(--ux-line));border-radius:18px;padding:16px 18px;margin-bottom:20px;box-shadow:0 8px 26px rgba(0,0,0,.08)}
+.exp-hero-h{font-size:15px;font-weight:800;margin:0 0 8px;display:flex;align-items:center;gap:7px}
+.exp-hero-row{display:flex;gap:8px;flex-wrap:wrap}
+.exp-hero-in{flex:1;min-width:200px;padding:10px 14px;border-radius:12px;border:1px solid var(--ux-line);background:var(--ux-surface2);color:var(--ux-ink);font-size:14.5px;outline:none}
+.exp-hero-in:focus{border-color:var(--ux-ai)}
+.exp-hero-go{padding:10px 16px;border-radius:12px;border:none;background:var(--ux-ai);color:#fff;font-weight:800;font-size:13.5px;cursor:pointer;white-space:nowrap}
+.exp-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.exp-chip{padding:4px 10px;border-radius:999px;border:1px solid var(--ux-line);background:var(--ux-surface2);color:var(--ux-muted);font-size:12px;font-weight:600;cursor:pointer}
+.exp-chip:hover{border-color:var(--ux-ai);color:var(--ux-ai)}
+
+.exp-sec-h{font-size:12.5px;font-weight:800;letter-spacing:.05em;color:var(--ux-muted);text-transform:uppercase;margin:0 0 11px;display:flex;align-items:center;justify-content:space-between}
+.exp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:860px){.exp-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}}
+@media(max-width:420px){.exp-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}}
+
+.atlas-card{position:relative;display:flex;flex-direction:column;background:var(--ux-surface);border:1px solid var(--ux-line);border-radius:16px;padding:16px 15px 14px;transition:transform .14s,border-color .14s,box-shadow .14s;overflow:hidden}
+.atlas-card::before{content:"";position:absolute;top:0;left:0;right:0;height:3.5px;background:var(--card-c,var(--ux-accent))}
+.atlas-card:hover{transform:translateY(-2px);border-color:var(--card-c,var(--ux-accent));box-shadow:0 10px 24px rgba(0,0,0,.14)}
+.atlas-ico{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;background:color-mix(in srgb,var(--card-c,var(--ux-accent)) 14%,transparent);margin-bottom:10px}
+.atlas-t{font-size:15.5px;font-weight:800;line-height:1.3;margin:0 0 5px}
+.atlas-d{font-size:12.5px;color:var(--ux-muted);line-height:1.5;margin:0 0 10px;flex:1}
+.atlas-meta{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11.5px;font-weight:700;color:var(--card-c,var(--ux-accent))}
+.atlas-sublinks{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--ux-line)}
+.atlas-sublinks a{font-size:11.5px;padding:3px 8px;border-radius:8px;background:var(--ux-surface2);color:var(--ux-muted);border:1px solid var(--ux-line)}
+.atlas-sublinks a:hover{color:var(--ux-accent);border-color:var(--ux-accent)}
+
+.tools-row{margin-top:22px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:760px){.tools-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tool-pill{display:flex;align-items:center;gap:9px;padding:12px 13px;border-radius:14px;background:var(--ux-surface);border:1px solid var(--ux-line);transition:border-color .14s}
+.tool-pill:hover{border-color:var(--ux-accent)}
+.tool-pill .ti{font-size:20px;line-height:1}
+.tool-pill .tt{font-size:13px;font-weight:800;display:block}
+.tool-pill .ts{font-size:11.5px;color:var(--ux-muted);display:block}
+</style>
+</head>
+<body>
+<header class="exp-top">
+  <div class="exp-top-in">
+    <a class="exp-brand" href="/"><img src="/favicon.svg" alt="Bibleome"><span>Explore Atlas</span></a>
+    <span class="exp-sub">6 Visual Knowledge Engines</span>
+    <span class="exp-sp"></span>
+    <a class="exp-btn" href="https://zh.bibleome.com/explore/">繁中</a>
+    <button class="exp-btn" type="button" id="expThemeBtn" aria-label="Toggle theme">🌓</button>
+  </div>
+</header>
+
+<main class="exp-wrap">
+  <section class="exp-hero" style="padding:13px 16px">
+    <div class="exp-hero-h" style="margin:0 0 8px"><span>⚡</span><span>Quick Try · Unified Search &amp; Evidence Q&amp;A</span></div>
+    <div class="exp-chips" style="margin-top:0">
+      <button class="exp-chip" type="button" data-q="What is wisdom?" data-tab="answer" data-ask="1">🧠 What is wisdom?</button>
+      <button class="exp-chip" type="button" data-q="Are we justified by faith or by works?" data-tab="answer" data-ask="1">⚖️ Justification Tensions</button>
+      <button class="exp-chip" type="button" data-q="Feeling treated unfairly at work" data-tab="canvas">🏷️ Workplace Unfairness</button>
+      <button class="exp-chip" type="button" data-q="Romans 8:1-11 small group study 45 min" data-tab="canvas">📋 Romans 8 Prep</button>
+    </div>
+  </section>
+
+  <div class="exp-sec-h"><span>6 Visual Knowledge Engines</span><span>Built directly from verified corpus</span></div>
+  <section class="exp-grid">
+    <a class="atlas-card" href="/map/" style="--card-c:#2ea072">
+      <div class="atlas-ico">🗺️</div>
+      <div class="atlas-t">Biblical Map</div>
+      <p class="atlas-d">1,148 ancient places, Scripture coordinates, and journey trails.</p>
+      <div class="atlas-meta"><span>1,148 Places</span><span>→</span></div>
+    </a>
+
+    <a class="atlas-card" href="/tree/" style="--card-c:#d48826">
+      <div class="atlas-ico">🌳</div>
+      <div class="atlas-t">Genealogy Tree</div>
+      <p class="atlas-d">2,094 biblical figures across 72 generations and relationships.</p>
+      <div class="atlas-meta"><span>2,094 Figures</span><span>→</span></div>
+    </a>
+
+    <a class="atlas-card" href="/timeline/" style="--card-c:#5b8bf5">
+      <div class="atlas-ico">⏳</div>
+      <div class="atlas-t">Timeline & Calendar</div>
+      <p class="atlas-d">4-track historical alignment, Hebrew calendar, and 7 feasts.</p>
+      <div class="atlas-meta"><span>4-Track Sync</span><span>→</span></div>
+    </a>
+
+    <a class="atlas-card" href="/theology/" style="--card-c:#9b72e8">
+      <div class="atlas-ico">✨</div>
+      <div class="atlas-t">Theology Atlas</div>
+      <p class="atlas-d">OIA → Biblical Theology → Systematic Theology across traditions.</p>
+      <div class="atlas-meta"><span>Multi-Tradition</span><span>→</span></div>
+    </a>
+
+    <div class="atlas-card" style="--card-c:#e06b8d">
+      <a href="/value_eng/" style="display:flex;flex-direction:column;flex:1">
+        <div class="atlas-ico">💎</div>
+        <div class="atlas-t">Biblical Values Graph</div>
+        <p class="atlas-d">Unsupervised bilingual value clustering surfacing biblical ethics.</p>
+        <div class="atlas-meta"><span>Value Engine</span><span>→</span></div>
+      </a>
+      <div class="atlas-sublinks">
+        <a href="/value/">Classic Values View →</a>
+      </div>
+    </div>
+
+    <div class="atlas-card" style="--card-c:#39a8c9">
+      <a href="/hashtags/" style="display:flex;flex-direction:column;flex:1">
+        <div class="atlas-ico">🏷️</div>
+        <div class="atlas-t">Life Tags & Topics</div>
+        <p class="atlas-d">Trace modern life situations and recurring themes back to passages.</p>
+        <div class="atlas-meta"><span>58+ Life Tags</span><span>→</span></div>
+      </a>
+      <div class="atlas-sublinks">
+        <a href="/#/topic">🎯 Topics & Echoes</a>
+        <a href="/groups/">📚 Group OIA</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="exp-sec-h" style="margin-top:24px"><span>Study & Prep Utilities</span></div>
+  <section class="tools-row">
+    <a class="tool-pill" href="/answer/">
+      <span class="ti">🧠</span>
+      <span><span class="tt">Evidence Q&amp;A Encyclopedia</span><span class="ts">6-layer dossier · Closed-book thesis</span></span>
+    </a>
+    <a class="tool-pill" href="/scholar/">
+      <span class="ti">🎓</span>
+      <span><span class="tt">7 Modern Disciplines</span><span class="ts">1,745 verified DOIs · 220 sparks</span></span>
+    </a>
+    <a class="tool-pill" href="/motifs/">
+      <span class="ti">🧵</span>
+      <span><span class="tt">Canonical Motif Network</span><span class="ts">182 motifs · 5,565 LXX bridges</span></span>
+    </a>
+    <a class="tool-pill" href="/opposite/">
+      <span class="ti">⚖️</span>
+      <span><span class="tt">Opposite Tensions</span><span class="ts">41 canonical tension pairs</span></span>
+    </a>
+    <a class="tool-pill" href="/#/brief">
+      <span class="ti">📋</span>
+      <span><span class="tt">Group Prep Outline</span><span class="ts">Instant 45-min discussion brief</span></span>
+    </a>
+    <a class="tool-pill" href="/#/nebula">
+      <span class="ti">🌌</span>
+      <span><span class="tt">66-Book Nebula</span><span class="ts">Visual overview of the whole canon</span></span>
+    </a>
+    <a class="tool-pill" href="/#/topic">
+      <span class="ti">🎯</span>
+      <span><span class="tt">Topics & Echoes</span><span class="ts">Semantic cross-canon discovery</span></span>
+    </a>
+    <a class="tool-pill" href="/groups/">
+      <span class="ti">📚</span>
+      <span><span class="tt">Synoptic Group OIA</span><span class="ts">Cross-book parallel passage analysis</span></span>
+    </a>
+    <a class="tool-pill" href="/book/">
+      <span class="ti">📚</span>
+      <span><span class="tt">66-Book Survey</span><span class="ts">Proportion heatmap, bookends & root stems</span></span>
+    </a>
+    <a class="tool-pill" href="/character/">
+      <span class="ti">👤</span>
+      <span><span class="tt">Character Lifecycle Arcs</span><span class="ts">Homonym disambiguation & Early/Mid/Late arcs</span></span>
+    </a>
+    <a class="tool-pill" href="/meaning/">
+      <span class="ti">💡</span>
+      <span><span class="tt">Cross-Lexical Echoes</span><span class="ts">OIA deep meaning links beyond shared words</span></span>
+    </a>
+    <a class="tool-pill" href="/character_list/">
+      <span class="ti">🧬</span>
+      <span><span class="tt">Character Visual DNA</span><span class="ts">3,054 characters · Visual specs &amp; seed plates</span></span>
+    </a>
+    <a class="tool-pill" href="/visual/">
+      <span class="ti">🎨</span>
+      <span><span class="tt">13-Dim Visual Params</span><span class="ts">Artifacts, realia, topography &amp; seed plates</span></span>
+    </a>
+  </section>
+</main>
+
+<script src="/app/auth-sync.js?v=20261208d"></script>
+<script src="/app/app-shell.js?v=20261214u9"></script>
+<script>
+(function(){
+  document.getElementById('expThemeBtn').addEventListener('click', function(){
+    var isLight = document.documentElement.classList.toggle('light');
+    try { localStorage.setItem('bibleome_theme', isLight ? 'light' : 'dark'); } catch(e){}
+  });
+  document.querySelectorAll('.exp-chip').forEach(function(b){
+    b.addEventListener('click', function(){
+      var q = (b.getAttribute('data-q') || '').trim();
+      var tab = b.getAttribute('data-tab') || 'canvas';
+      var ask = b.getAttribute('data-ask') === '1' ? '&ask=1' : '';
+      if (!q) return;
+      location.href = '/#/q?q=' + encodeURIComponent(q) + '&tab=' + encodeURIComponent(tab) + ask;
+    });
+  });
+})();
+</script>
+</body>
+</html>

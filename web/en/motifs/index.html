@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Canonical Meaning Network & LXX Bridge — Bibleome</title>
+<link rel="icon" href="/favicon.svg">
+<style>
+:root{--bg:#f8f9fb;--card:#ffffff;--ink:#1b2430;--muted:#5a6577;--line:#e2e7ef;--pri:#1f5fa8;--pri-soft:rgba(31,95,168,.10);--ok:#187948;--amber:#9a5d08}
+@media (prefers-color-scheme:dark){:root{--bg:#0f141b;--card:#171e28;--ink:#e7edf5;--muted:#9aa7b8;--line:#273244;--pri:#63a4ff;--pri-soft:rgba(99,164,255,.14);--ok:#52c788;--amber:#f0b356}}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang HK",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:14px 20px;position:sticky;top:0;z-index:20}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:850;font-size:17px;text-decoration:none;color:var(--ink)}
+.nav{display:flex;gap:12px;flex-wrap:wrap;font-size:13.5px}
+.nav a{color:var(--pri);text-decoration:none;font-weight:650}
+.hero{padding:24px 0 14px}
+.hero h1{margin:0 0 8px;font-size:28px;font-weight:850}
+.hero p{margin:0;color:var(--muted);max-width:860px;font-size:14.5px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+input[type=search],input[type=text]{flex:1;min-width:220px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:14px}
+button.btn{padding:10px 16px;border:1px solid var(--pri);border-radius:10px;background:var(--pri);color:#fff;font-weight:750;cursor:pointer;font-size:13.5px}
+button.btn-ghost{background:var(--card);color:var(--pri)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;margin:14px 0 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px 16px;cursor:pointer;transition:transform .12s,border-color .12s}
+.card:hover{transform:translateY(-2px);border-color:var(--pri)}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;padding:2px 8px;border-radius:999px;background:var(--pri-soft);color:var(--pri);font-weight:700;text-decoration:none}
+.chip-gray{background:transparent;border:1px solid var(--line);color:var(--muted)}
+.detail{background:var(--card);border:1px solid var(--pri);border-radius:14px;padding:20px 22px;margin:14px 0 22px;display:none}
+.timeline{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:12px 0}
+.tnode{text-decoration:none;color:inherit;padding:8px 11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);min-width:130px;display:flex;flex-direction:column;gap:2px}
+.tnode:hover{border-color:var(--pri)}
+.box-note{padding:10px 13px;border-radius:10px;background:var(--bg);margin-top:10px;font-size:13.5px}
+.box-tension{padding:10px 13px;border-radius:10px;background:rgba(194,109,10,.09);border-left:3px solid #c26d0a;margin-top:10px;font-size:13.5px}
+.lxx-box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:12px 0;display:none}
+footer{border-top:1px solid var(--line);padding:18px 0 28px;color:var(--muted);font-size:12.5px;margin-top:24px}
+</style>
+<link rel="stylesheet" href="/app/app-shell.css?v=20261214u9">
+</head>
+<body>
+<header>
+  <div class="wrap topbar">
+    <a class="brand" href="/">📖 Bibleome · 🧵 Canonical Meaning Network</a>
+    <nav class="nav">
+      <a href="/">Home</a>
+      <a href="/answer/">Answer</a><a href="/meaning/">💡 OIA Cross-Lexical</a>
+      <a href="/hashtags/">Life Situations</a>
+      <a href="/opposite/">⚖️ Opposites</a>
+      <a href="/scholar/">Scholar Cross-Over</a>
+      <a href="/api/openapi.json" target="_blank" rel="noopener noreferrer">OpenAPI</a>
+      <a href="https://zh.bibleome.com/motifs/">繁體中文</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>🧵 Canonical Meaning Network</h1>
+    <p>Trace how biblical concepts evolve across all 66 books — powered by open-license Septuagint (LXX) lexical bridges (STEPBible CC BY 4.0 + OpenScriptures CC0), 344k canonical cross-references, and Bibleome's proprietary OIA meaning layer.</p>
+    <div id="stats-line" style="margin-top:8px;font-size:13px;color:var(--muted)"></div>
+  </section>
+
+  <section class="controls">
+    <input id="q" type="search" placeholder="Filter this page: motifs or Strong's (e.g. sojourner, covenant, H4033, G3941)...">
+    <button class="btn" id="btn-search">Search Motifs</button>
+    <input id="strong-in" type="text" style="max-width:220px" placeholder="LXX Bridge: H4033 / G3941">
+    <button class="btn btn-ghost" id="btn-lxx">🌉 LXX Lookup</button>
+  </section>
+
+  <section id="lxx-result" class="lxx-box"></section>
+  <section id="detail-panel" class="detail"></section>
+  <section id="grid" class="grid"></section>
+</main>
+
+<footer class="wrap">
+  Data Attribution: STEPBible TBESH/TBESG (CC BY 4.0), OpenScriptures Strong's Hebrew & Greek Lexicons (CC0), Treasury of Scripture Knowledge / OpenBible Cross-References (CC BY 4.0), and Bibleome OIA v10.
+</footer>
+
+<script>
+const LANG = 'en';
+const IS_EN = LANG === 'en';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const stageLabel = s => ({
+  origin: IS_EN ? '1. Origin' : '① 源頭',
+  deepening: IS_EN ? '2. Deepening' : '② 深化',
+  fulfillment_reversal: IS_EN ? '3. Fulfillment / Reversal' : '③ 應驗／翻轉',
+  ethics_consummation: IS_EN ? '4. Ethics / Consummation' : '④ 群體倫理／終末',
+}[s] || s);
+
+async function loadMotifs(q=''){
+  const r = await fetch(`/api/motifs?lang=${encodeURIComponent(LANG)}&q=${encodeURIComponent(q)}&limit=200&only_verified=true`);
+  const d = await r.json();
+  document.getElementById('stats-line').textContent = IS_EN
+    ? `Showing ${d.motifs.length} verified canonical motifs (total verified: ${d.verified_count}) · 100% guard-checked (MN_G1–MN_G4)`
+    : `顯示 ${d.motifs.length} 個已核實正典母題（全庫已核實：${d.verified_count}）· 全程通過 MN_G1–MN_G4 零幻覺與四傳統中立守衛`;
+  const grid = document.getElementById('grid');
+  if(!d.motifs.length){
+    grid.innerHTML = `<p style="color:var(--muted)">${IS_EN ? 'No matching motifs found.' : '找不到相符母題。'}</p>`;
+    return;
+  }
+  grid.innerHTML = d.motifs.map(m => {
+    const ot = (m.ot_bridges||[]).slice(0,2).map(b=>b.strong_no).join(', ');
+    const nt = (m.nt_bridges||[]).slice(0,2).map(b=>b.strong_no).join(', ');
+    const chain = (m.anchors_preview||[]).slice(0,4).map(a=>esc(a.ref)).join(' → ');
+    return `<article class="card" onclick="openMotif(${m.motif_id})">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px">
+        <span class="chip">🔗 #${m.motif_id}</span>
+        <span style="font-size:11.5px;color:var(--muted)">${m.ot_books} OT + ${m.nt_books} NT · ${m.covered_passages} ${IS_EN?'passages':'段'}</span>
+      </div>
+      <h3 style="margin:4px 0 6px;font-size:17px">${esc(m.title)}</h3>
+      <div style="font-size:12px;color:var(--pri);font-weight:700;margin-bottom:6px">${esc(ot)} ↔ ${esc(nt)}</div>
+      <p style="margin:0 0 8px;font-size:13.2px;color:var(--muted)">${esc((m.arc_summary||'').slice(0,130))}${(m.arc_summary||'').length>130?'…':''}</p>
+      <div style="font-size:11.5px;color:var(--muted)">${chain}</div>
+    </article>`;
+  }).join('');
+}
+
+async function openMotif(id){
+  const panel = document.getElementById('detail-panel');
+  const r = await fetch(`/api/motifs/${encodeURIComponent(id)}?lang=${encodeURIComponent(LANG)}`);
+  if(!r.ok) return;
+  const m = await r.json();
+  const ot = (m.bridges||[]).filter(b=>b.testament==='OT');
+  const nt = (m.bridges||[]).filter(b=>b.testament==='NT');
+  const bChip = b => `<a class="chip chip-gray" href="/#/orig?strong=${encodeURIComponent(b.strong_no)}" onclick="event.stopPropagation()" title="${esc(b.gloss)}">${esc(b.strong_no)} ${esc(b.lemma)} (${esc(b.gloss)})</a>`;
+  const timeline = (m.anchors||[]).map(a => {
+    const href = `/#/study/${a.book_no}/${a.chapter}?v=${a.verse}`;
+    return `<a class="tnode" href="${href}">
+      <span style="font-size:11px;color:var(--muted)">${esc(stageLabel(a.stage))}</span>
+      <b style="font-size:13.5px;color:var(--pri)">${esc(a.ref)}</b>
+      <span style="font-size:11px;color:var(--muted)">${(a.strongs||[]).join(', ')}</span>
+    </a>`;
+  }).join('<span style="align-self:center;opacity:.4;font-weight:800">→</span>');
+
+  const stagesHtml = (m.stages||[]).map(st =>
+    `<div style="margin-top:6px;font-size:13.5px"><b>[${esc(stageLabel(st.stage))} · ${esc(st.ref)}]</b> ${esc(st.summary)}</div>`
+  ).join('');
+
+  panel.style.display = 'block';
+  panel.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+      <div>
+        <span class="chip">🔗 #${m.motif_id} · ${IS_EN?'Canonical Verified':'正典雙重驗證線'}</span>
+        <h2 style="margin:8px 0 4px;font-size:23px">${esc(m.title)}</h2>
+        <div style="font-size:12.5px;color:var(--muted)">${m.stats.ot_books} OT + ${m.stats.nt_books} NT ${IS_EN?'books':'卷'} · ${m.stats.cross_t_xrefs} ${IS_EN?'OT↔NT cross-refs':'跨約交叉引用'} · ${m.stats.covered_passages} ${IS_EN?'covered passages':'覆蓋段落'}</div>
+      </div>
+      <button class="btn btn-ghost" onclick="document.getElementById('detail-panel').style.display='none'">✕</button>
+    </div>
+    <div style="margin:12px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+      ${ot.map(bChip).join('')}<span style="font-weight:800;color:var(--pri)">↔ LXX ↔</span>${nt.map(bChip).join('')}
+    </div>
+    <div class="timeline">${timeline}</div>
+    <p style="font-size:14.5px;margin:10px 0">${esc(m.arc_summary)}</p>
+    ${stagesHtml}
+    <div class="box-note"><b>🔄 ${IS_EN?'Meaning Shift:':'語意重心演變：'}</b> ${esc(m.meaning_shift)}</div>
+    <div class="box-tension"><b>⚖️ ${IS_EN?'Four-Tradition Open Tension:':'四傳統詮釋張力：'}</b> ${esc(m.open_tension)}</div>
+  `;
+  panel.scrollIntoView({behavior:'smooth', block:'start'});
+  history.replaceState(null, '', `?id=${m.motif_id}`);
+}
+
+async function lookupLxx(code){
+  const s = (code || document.getElementById('strong-in').value || '').trim();
+  if(!s) return;
+  const box = document.getElementById('lxx-result');
+  const r = await fetch(`/api/lexicon/${encodeURIComponent(s)}/lxx-bridge?lang=${encodeURIComponent(LANG)}`);
+  if(!r.ok){
+    box.style.display = 'block';
+    box.innerHTML = `<span style="color:#c0392b">Invalid Strong's code (use e.g. H4033 or G3941).</span>`;
+    return;
+  }
+  const d = await r.json();
+  const wf = d.word_family || {};
+  const brs = (d.lxx_bridges||[]).map(b =>
+    `<a class="chip" href="/#/orig?strong=${encodeURIComponent(b.target_strong)}" title="${esc(b.lxx_refs)}">${esc(b.target_strong)} ${esc(b.lemma)} (${esc(b.gloss_en)}) · ${b.match_tier}</a>`
+  ).join(' ');
+  const mots = (d.motifs||[]).map(m =>
+    `<a class="chip" href="?id=${m.motif_id}" onclick="event.preventDefault();openMotif(${m.motif_id})">🧵 ${esc(m.title)}</a>`
+  ).join(' ');
+  box.style.display = 'block';
+  box.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <b>🌉 ${esc(d.strong_no)} ${esc(wf.lemma||'')} — ${esc(wf.gloss_en||'')} (${wf.df_verses||0} ${IS_EN?'verses':'節'})</b>
+      <button class="btn btn-ghost" style="padding:4px 10px" onclick="document.getElementById('lxx-result').style.display='none'">✕</button>
+    </div>
+    <div style="margin-top:8px"><b>${IS_EN?'LXX Cross-Testament Bridges:':'LXX 跨約對應詞：'}</b> ${brs || (IS_EN?'None':'無')}</div>
+    <div style="margin-top:8px"><b>${IS_EN?'Canonical Motifs:':'所屬正典母題：'}</b> ${mots || (IS_EN?'None yet':'暫無')}</div>
+  `;
+}
+
+document.getElementById('btn-search').onclick = () => loadMotifs(document.getElementById('q').value);
+document.getElementById('q').addEventListener('keydown', e => { if(e.key==='Enter') loadMotifs(e.target.value); });
+document.getElementById('btn-lxx').onclick = () => lookupLxx();
+document.getElementById('strong-in').addEventListener('keydown', e => { if(e.key==='Enter') lookupLxx(e.target.value); });
+
+const params = new URLSearchParams(location.search);
+loadMotifs(params.get('q') || '').then(() => {
+  if(params.get('id')) openMotif(params.get('id'));
+  if(params.get('strong')){ document.getElementById('strong-in').value = params.get('strong'); lookupLxx(params.get('strong')); }
+});
+</script>
+<script src="/app/app-shell.js?v=20261214u9"></script>
+</body>
+</html>

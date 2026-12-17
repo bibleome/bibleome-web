@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK" class="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>全聖經 3,054 人物視覺特徵參數庫 — Bibleome Character Parameters</title>
+<meta name="description" content="Project 171 全聖經 3,054 位人物三類正典分級、五維 Visual DNA 視覺特徵 JSON、生命階段變體與 CP_G1–CP_G5 防撞樣守衛公開總覽。">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>(function(){var t=localStorage.getItem("bib_gallery_theme")||"light";
+if(t==="dark")document.documentElement.classList.remove("light");
+else document.documentElement.classList.add("light");})();</script>
+<link rel="stylesheet" href="/app/app-shell.css?v=20261215d">
+<style>
+:root{
+  --bg:#0b1018; --bg2:#121a26; --card:#151f2f; --line:#24334a;
+  --ink:#edf2fa; --muted:#95a4bc; --accent:#6495ff; --accent2:#2fd6a6; --gold:#f0b94f; --rose:#f06c85;
+}
+html.light{
+  --bg:#f6f4ee; --bg2:#ece8de; --card:#ffffff; --line:#ded8ca;
+  --ink:#192230; --muted:#566275; --accent:#2d55b8; --accent2:#147a5e; --gold:#b06d12; --rose:#b8324f;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Noto Sans CJK HK","Noto Sans TC",sans-serif;line-height:1.6;font-size:15px}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 16px 96px}
+.topbar-mini{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.nav-links{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.back-lnk{color:var(--accent);text-decoration:none;font-size:13.8px;font-weight:700}
+.back-lnk:hover{text-decoration:underline}
+.btn-pill{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:6px 13px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn-pill:hover{border-color:var(--accent)}
+.btn-accent{background:var(--accent);border-color:var(--accent);color:#fff}
+
+.hero{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:16px}
+.kicker{font-size:12px;font-weight:800;letter-spacing:.6px;color:var(--gold);text-transform:uppercase;margin-bottom:6px}
+.hero h1{margin:0 0 8px;font-size:clamp(22px,3.8vw,31px);font-weight:850;line-height:1.25}
+.hero p{margin:0;color:var(--muted);font-size:14.2px;max-width:860px}
+.stats-row{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:16px}
+@media(max-width:920px){.stats-row{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:520px){.stats-row{grid-template-columns:repeat(2,1fr)}}
+.sbox{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.sbox .num{font-size:20px;font-weight:850;color:var(--ink);line-height:1.2}
+.sbox .lbl{font-size:11.8px;color:var(--muted);margin-top:2px}
+
+.controls{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:16px;display:flex;flex-direction:column;gap:12px}
+.search-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.search-inp{flex:1;min-width:220px;background:var(--bg2);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:10px 14px;font-size:14.5px;font-family:inherit;outline:none}
+.search-inp:focus{border-color:var(--accent)}
+.sel{background:var(--bg2);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:9px 12px;font-size:13.5px;font-family:inherit;cursor:pointer}
+.tab-bar{display:flex;flex-wrap:wrap;gap:7px}
+.tbtn{background:var(--bg2);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:6px 13px;font-size:13px;font-weight:750;cursor:pointer;font-family:inherit;transition:all .13s}
+.tbtn:hover{border-color:var(--accent);color:var(--ink)}
+.tbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.meta-bar{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);margin-bottom:10px;flex-wrap:wrap;gap:8px}
+
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+@media(max-width:1020px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.grid{grid-template-columns:1fr}}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:15px;display:flex;flex-direction:column;gap:9px;cursor:pointer;transition:border-color .15s,transform .15s}
+.card:hover{border-color:var(--accent);transform:translateY(-1px)}
+.card-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.card-title{font-size:16.5px;font-weight:850;line-height:1.3}
+.card-en{font-size:12.8px;color:var(--muted);font-weight:600;display:block}
+.thumb{width:54px;height:54px;border-radius:10px;object-fit:cover;border:1px solid var(--line);background:#f3efe4;flex-shrink:0}
+.badges{display:flex;flex-wrap:wrap;gap:5px}
+.badge{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:var(--bg2);color:var(--muted)}
+.b-c1{color:var(--gold);border-color:rgba(240,185,79,.45);background:rgba(240,185,79,.1)}
+.b-c2{color:var(--accent);border-color:rgba(100,149,255,.45);background:rgba(100,149,255,.1)}
+.b-c3{color:var(--muted);border-color:var(--line)}
+.b-st{color:var(--accent2);border-color:rgba(47,214,166,.45);background:rgba(47,214,166,.1)}
+.b-gold{color:var(--rose);border-color:rgba(240,108,133,.45);background:rgba(240,108,133,.1)}
+.b-hero{color:#b45309;border-color:rgba(245,158,11,.5);background:rgba(245,158,11,.14)}
+.b-arch{color:#6d28d9;border-color:rgba(139,92,246,.45);background:rgba(139,92,246,.1)}
+.brief{font-size:12.8px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dna-pills{display:grid;grid-template-columns:1fr 1fr;gap:5px;font-size:11.5px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.dna-pills div b{color:var(--ink);font-weight:700}
+.dna-pills div span{color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.anchors-row{display:flex;flex-wrap:wrap;gap:5px;font-size:11.2px}
+.anc{padding:2px 7px;border-radius:6px;background:rgba(240,185,79,.12);color:var(--gold);border:1px solid rgba(240,185,79,.3)}
+
+.more-wrap{text-align:center;margin-top:22px}
+.loading{text-align:center;padding:48px 16px;color:var(--muted);font-size:15px}
+
+/* Detail Modal */
+.modal{position:fixed;inset:0;background:rgba(5,8,15,.84);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;z-index:9999;padding:16px}
+.modal.open{display:flex}
+.mcard{background:var(--card);border:1px solid var(--line);border-radius:18px;max-width:860px;width:100%;max-height:90vh;overflow-y:auto;padding:22px;position:relative}
+.mclose{position:sticky;top:0;float:right;background:var(--bg2);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:800;cursor:pointer}
+.m-sec{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.m-sec h3{margin:0 0 8px;font-size:14.5px;color:var(--gold);font-weight:800}
+.kv-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media(max-width:600px){.kv-grid{grid-template-columns:1fr}}
+.kv{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:12.8px}
+.kv b{display:block;color:var(--accent2);font-size:11.5px;margin-bottom:2px}
+.code-box{background:#090d14;color:#d6e3ff;border:1px solid var(--line);border-radius:10px;padding:12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;overflow-x:auto;max-height:280px;white-space:pre-wrap;word-break:break-word}
+html.light .code-box{background:#18202c;color:#e8eefc}
+.stage-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.mimg{max-width:340px;width:100%;border-radius:12px;border:1px solid var(--line);background:#f3efe4;display:block;margin-top:8px}
+.grid.seed-wide{grid-template-columns:repeat(2,1fr)}
+@media(max-width:780px){.grid.seed-wide{grid-template-columns:1fr}}
+.card{min-width:0;overflow:hidden}
+.seed-box{width:100%;min-width:0;background:#ffffff;border:1px solid rgba(15,23,42,.14);border-radius:12px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:zoom-in}
+.seed-img{width:100%;height:320px;object-fit:contain;background:#ffffff;display:block;border-radius:8px}
+.grid.seed-wide .seed-img{height:480px}
+@media(max-width:640px){.seed-img,.grid.seed-wide .seed-img{height:300px}}
+.seed-meta{width:100%;display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:#475569;padding:0 2px}
+.m-seed-wrap{margin-top:12px;background:#ffffff;border:1px solid rgba(15,23,42,.15);border-radius:14px;padding:14px;text-align:center}
+.m-seed-img{max-width:520px;width:100%;aspect-ratio:1/1;object-fit:contain;background:#ffffff;display:block;margin:0 auto;cursor:zoom-in}
+.stage-pills{display:flex;flex-wrap:wrap;gap:5px;width:100%;padding-top:4px;border-top:1px solid rgba(15,23,42,.08)}
+.sp-btn{background:#f1f5f9;border:1px solid #cbd5e1;color:#334155;border-radius:999px;padding:3px 9px;font-size:11.2px;font-weight:750;cursor:pointer;font-family:inherit;line-height:1.35;transition:all .12s;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp-btn:hover{border-color:#2563eb;color:#1d4ed8}
+.sp-btn.on{background:#2563eb;border-color:#2563eb;color:#ffffff}
+.sp-sheet{background:#fff7ed;border-color:#fdba74;color:#9a3412}
+.sp-sheet:hover{border-color:#ea580c;color:#c2410c}
+.m-stage-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px;text-align:center}
+@media(max-width:600px){.m-stage-strip{grid-template-columns:repeat(2,1fr)}}
+.m-stage-item{background:#ffffff;border:2px solid #e2e8f0;border-radius:10px;padding:6px;cursor:pointer;transition:border-color .14s}
+.m-stage-item:hover{border-color:#60a5fa}
+.m-stage-item.on{border-color:#2563eb;box-shadow:0 0 0 2px rgba(37,99,235,.18)}
+.m-stage-item img{width:100%;aspect-ratio:1/1;object-fit:contain;background:#ffffff;display:block;border-radius:6px}
+.m-stage-item span{display:block;font-size:11px;font-weight:750;color:#334155;margin-top:4px;line-height:1.25}
+.lb-img{max-width:92vw;max-height:82vh;background:#ffffff;padding:14px;border-radius:14px;box-shadow:0 24px 64px rgba(0,0,0,.6);object-fit:contain}
+.pager{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:14px 0}
+.pbtn{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:6px 12px;font-size:13px;font-weight:750;cursor:pointer;font-family:inherit;min-width:36px;transition:all .14s}
+.pbtn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.pbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.pbtn:disabled{opacity:.4;cursor:not-allowed}
+.pinfo{font-size:12.5px;color:var(--muted);margin:0 4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar-mini">
+    <div class="nav-links">
+      <a class="back-lnk" href="/">← 返回 Bibleome 首頁</a>
+      <a class="back-lnk" href="/visual/">🏛 建築／器物／地貌／異象參數</a>
+      <a class="back-lnk" href="/character/">📖 人物時間軸傳記</a>
+      <a class="back-lnk" href="/movie/?tab=chars">🎨 風格①實測畫廊</a>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <a class="btn-pill" href="/character_list/bibleome_characters_3054.json" download>⬇ 下載全庫 JSON (3,054)</a>
+      <button class="btn-pill" id="themeBtn" type="button">🌓 主題</button>
+    </div>
+  </div>
+
+  <section class="hero">
+    <div class="kicker">Project 171 · Bibleome Character Parameters</div>
+    <h1>全聖經 3,054 人物視覺特徵參數總表</h1>
+    <p>將聖經知識圖譜（<code>kg_nodes</code>）全部 3,054 位具名人物依正典記載分成三類，以程式化五維 <b>Visual DNA</b>（體型比例 × 線條脾氣 × 骨相姿態 × 時代剪裁 × 正典道具）＋ 生命階段變體管理，強制通過 <code>CP_G1–CP_G5</code> 反教科書臉譜與防撞樣守衛。點擊任何人物卡可檢視完整參數 JSON 與盲名生圖 Prompt。</p>
+    <div class="stats-row">
+      <div class="sbox"><div class="num" id="stTotal">—</div><div class="lbl">聖經人物總數</div></div>
+      <div class="sbox"><div class="num" id="stC1" style="color:var(--gold)">—</div><div class="lbl">Class 1 明文外表</div></div>
+      <div class="sbox"><div class="num" id="stC2" style="color:var(--accent)">—</div><div class="lbl">Class 2 性格／身分</div></div>
+      <div class="sbox"><div class="num" id="stC3">—</div><div class="lbl">Class 3 無特徵背景</div></div>
+      <div class="sbox"><div class="num" id="stStages" style="color:var(--accent2)">—</div><div class="lbl">含多生命階段人物</div></div>
+      <div class="sbox"><div class="num" id="stErrors" style="color:var(--accent2)">—</div><div class="lbl">CP_G1–G5 違規數</div></div>
+    </div>
+  </section>
+
+  <section class="controls">
+    <div class="search-row">
+      <input class="search-inp" id="qInp" type="search" placeholder="搜尋中文名、英文名、別名、kg_node_id、經文特徵（如：大衛 / David / Saul / bald / cave）…">
+      <select class="sel" id="eraSel">
+        <option value="all">全部時代剪裁 (EraStratum)</option>
+      </select>
+      <select class="sel" id="sortSel">
+        <option value="rank">按熱度權重 (由高到低)</option>
+        <option value="mentions">按聖經出現次數</option>
+        <option value="books">按跨書卷數</option>
+        <option value="canon">按首次登場書卷順序</option>
+      </select>
+    </div>
+    <div class="tab-bar" id="tabBar">
+      <button class="tbtn on" data-cls="all">全部人物</button>
+      <button class="tbtn" data-cls="core_279" id="coreTabBtn">⭐ 核心常駐 (288)</button>
+      <button class="tbtn" data-cls="class_1_explicit_appearance">Class 1 明文外表</button>
+      <button class="tbtn" data-cls="class_2_trait_or_role">Class 2 性格身分</button>
+      <button class="tbtn" data-cls="class_3_background_anonymous">Class 3 背景無特徵</button>
+      <button class="tbtn" data-cls="has_stages">多生命階段變體</button>
+      <button class="tbtn" data-cls="has_seed" id="seedTabBtn">🖼 白底種子圖</button>
+      <button class="tbtn" data-cls="has_img">已有風格①定妝圖</button>
+    </div>
+  </section>
+
+  <div class="meta-bar" id="metaBar">
+    <div id="resMeta">載入人物參數庫中…</div>
+    <div id="guardStatus">CP_G1 · CP_G2 · CP_G4 · OpenCC zh-HK</div>
+  </div>
+  <div class="pager" id="pagerTop" style="display:none"></div>
+
+  <div class="grid" id="cardGrid">
+    <div class="loading">正在載入 3,054 位人物 Visual DNA 參數…</div>
+  </div>
+  <div class="pager" id="pagerBot" style="display:none"></div>
+</div>
+
+<div class="modal" id="lbModal" role="dialog" aria-modal="true" style="z-index:10005">
+  <div style="text-align:center;max-width:96vw">
+    <img class="lb-img" id="lbImg" src="" alt="">
+    <div id="lbCap" style="color:#eef3ff;margin-top:10px;font-size:14px;font-weight:700"></div>
+    <div id="lbLinks" style="margin-top:8px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"></div>
+  </div>
+</div>
+
+<div class="modal" id="detailModal" role="dialog" aria-modal="true">
+  <div class="mcard">
+    <button class="mclose" id="mClose" type="button">✕ 關閉</button>
+    <div id="mBody"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var PAGE_SIZE = 24;
+  var ERA_ZH = {
+    patriarchal_nomad: "族長游牧期",
+    egypt_wilderness: "埃及與曠野期",
+    judges_warrior: "士師與戰士期",
+    monarchy_court: "王國宮廷期",
+    prophet_ascetic: "先知苦行期",
+    exile_scribe: "被擄與歸回文士期",
+    nt_galilean_worker: "新約加利利平民期",
+    nt_pharisee_scribe: "新約祭司文士期",
+    nt_roman_official: "新約羅馬官員期"
+  };
+  var CLS_ZH = {
+    class_1_explicit_appearance: "Class 1 · 明文外表",
+    class_2_trait_or_role: "Class 2 · 性格身分",
+    class_3_background_anonymous: "Class 3 · 背景無特徵"
+  };
+
+  var allItems = [];
+  var filtered = [];
+  var curPage = 1;
+  var activeCls = "all";
+
+  document.getElementById("themeBtn").onclick = function(){
+    var light = document.documentElement.classList.toggle("light");
+    localStorage.setItem("bib_gallery_theme", light ? "light" : "dark");
+  };
+
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];
+    });
+  }
+
+  function clsBadge(cls){
+    if(cls === "class_1_explicit_appearance") return '<span class="badge b-c1">Class 1 明文外表</span>';
+    if(cls === "class_2_trait_or_role") return '<span class="badge b-c2">Class 2 性格身分</span>';
+    return '<span class="badge b-c3">Class 3 背景模板</span>';
+  }
+
+  var seedMap = {};
+  var stageMap = {};
+  var archMap = {};
+  var stageTotalCount = 0;
+
+  var VALID_ARCHETYPES_26 = {
+    "arch__patriarchal_nomad__male__adult":"族長游牧期・成年男","arch__patriarchal_nomad__male__elder":"族長游牧期・長老男",
+    "arch__patriarchal_nomad__female__adult":"族長游牧期・成年女","arch__patriarchal_nomad__female__elder":"族長游牧期・長老女",
+    "arch__egypt_wilderness__male__adult":"埃及與曠野期・成年男","arch__egypt_wilderness__male__elder":"埃及與曠野期・長老男","arch__egypt_wilderness__female__adult":"埃及與曠野期・成年女",
+    "arch__judges_warrior__male__adult":"士師與戰士期・成年男","arch__judges_warrior__female__adult":"士師與戰士期・成年女",
+    "arch__monarchy_court__male__adult":"王國宮廷期・成年男","arch__monarchy_court__male__elder":"王國宮廷期・長老男","arch__monarchy_court__male__youth":"王國宮廷期・少年男","arch__monarchy_court__female__adult":"王國宮廷期・成年女",
+    "arch__prophet_ascetic__male__adult":"先知苦行期・成年男","arch__prophet_ascetic__male__elder":"先知苦行期・長老男","arch__prophet_ascetic__female__adult":"先知苦行期・成年女",
+    "arch__exile_scribe__male__adult":"被擄與歸回文士期・成年男","arch__exile_scribe__male__elder":"被擄與歸回文士期・長老男","arch__exile_scribe__female__adult":"被擄與歸回文士期・成年女",
+    "arch__nt_galilean_worker__male__adult":"新約加利利平民期・成年男","arch__nt_galilean_worker__male__elder":"新約加利利平民期・長老男","arch__nt_galilean_worker__female__adult":"新約加利利平民期・成年女",
+    "arch__nt_pharisee_scribe__male__adult":"新約祭司文士期・成年男","arch__nt_pharisee_scribe__female__adult":"新約祭司文士期・成年女",
+    "arch__nt_roman_official__male__adult":"新約羅馬官員期・成年男","arch__nt_roman_official__female__adult":"新約羅馬官員期・成年女"
+  };
+
+  var ICONIC_CORE_OVERRIDES = {eve:1,abel:1,rahab:1,delilah:1,ezekiel:1,priscilla:1,aquila:1,lydia:1,philemon:1};
+
+  function isCore279(it){
+    if(ICONIC_CORE_OVERRIDES[it.char_key]) return true;
+    var sp = it.spec || {};
+    if(sp.character_class === "class_1_explicit_appearance") return true;
+    if(sp.life_stage_variants && sp.life_stage_variants.length >= 2) return true;
+    if((it.mention_count || 0) >= 10) return true;
+    return false;
+  }
+
+  function resolveArchetypeKey(it){
+    var sp = it.spec || {};
+    var dna = sp.default_dna || {};
+    var era = (dna.era_garment_cut && dna.era_garment_cut.era_stratum) || "monarchy_court";
+    var sexL = String(it.sex || "").toLowerCase() === "female" ? "female" : "male";
+    var age = String((dna.body_proportion && dna.body_proportion.age_stage) || "prime_adult").toLowerCase();
+    var ageB = (age === "youth" || age === "child" || age === "infant") ? "youth" : ((age === "aged_patriarch" || age === "elder") ? "elder" : "adult");
+    var cand = "arch__" + era + "__" + sexL + "__" + ageB;
+    if(VALID_ARCHETYPES_26[cand]) return cand;
+    var fb = "arch__" + era + "__" + sexL + "__adult";
+    return VALID_ARCHETYPES_26[fb] ? fb : "arch__monarchy_court__male__adult";
+  }
+
+  function withVer(url, v){
+    if(!url) return "";
+    if(!v) return url;
+    return url + (url.indexOf("?") === -1 ? "?v=" : "&v=") + encodeURIComponent(v);
+  }
+
+  function getCharacterPlates(it){
+    var sp = it.spec || {};
+    var ck = sp.char_key;
+    var sd = seedMap[ck] || null;
+    var stDict = stageMap[ck] || null;
+    var variants = sp.life_stage_variants || [];
+    var plates = [];
+    if(sd && !sd.from_stage_id){
+      plates.push({
+        key: "default",
+        stIdx: -1,
+        shortLabel: "主像",
+        fullLabel: "標準主像 (Default)",
+        isArchetype: false,
+        raw_url: sd.web_url,
+        web_url: withVer(sd.web_url, sd.v),
+        sheet_url: withVer(sd.sheet_url, sd.sheet_v || sd.v)
+      });
+    }
+    if(stDict && variants.length){
+      variants.forEach(function(v, idx){
+        var e = stDict[v.stage_id];
+        if(e){
+          plates.push({
+            key: v.stage_id,
+            stIdx: idx,
+            shortLabel: (idx + 1) + " " + v.label_zh,
+            fullLabel: "階段 " + (idx + 1) + " · " + v.label_zh + (v.scripture_range ? " (" + v.scripture_range + ")" : ""),
+            isArchetype: false,
+            raw_url: e.web_url,
+            web_url: withVer(e.web_url, e.v),
+            sheet_url: withVer(e.sheet_url, e.sheet_v || e.v)
+          });
+        }
+      });
+    }
+    if(!plates.length && sd){
+      plates.push({
+        key: "default",
+        stIdx: -1,
+        shortLabel: "主像",
+        fullLabel: "標準主像 (Default)",
+        isArchetype: false,
+        raw_url: sd.web_url,
+        web_url: withVer(sd.web_url, sd.v),
+        sheet_url: withVer(sd.sheet_url, sd.sheet_v || sd.v)
+      });
+    }
+    // Non-core fallback -> matched 26 Era Archetype Template when generated
+    if(!plates.length && !isCore279(it)){
+      var akey = resolveArchetypeKey(it);
+      var ae = archMap[akey];
+      if(ae && ae.web_url){
+        plates.push({
+          key: akey,
+          stIdx: -1,
+          shortLabel: "時代模板",
+          fullLabel: "時代共用模板 · " + (VALID_ARCHETYPES_26[akey] || akey),
+          isArchetype: true,
+          raw_url: ae.web_url,
+          web_url: withVer(ae.web_url, ae.v),
+          sheet_url: withVer(ae.sheet_url, ae.sheet_v || ae.v)
+        });
+      }
+    }
+    return plates;
+  }
+
+  function initialPlateIndex(it, plates){
+    if(!plates.length) return -1;
+    var sd = seedMap[it.spec.char_key];
+    if(sd && sd.from_stage_id){
+      for(var i = 0; i < plates.length; i++){
+        if(plates[i].key === sd.from_stage_id) return i;
+      }
+    }
+    return 0;
+  }
+
+  function openSeedLightbox(url, title, sheetUrl){
+    document.getElementById('lbImg').src = url;
+    document.getElementById('lbCap').textContent = title;
+    var lnk = document.getElementById('lbLinks');
+    lnk.innerHTML = '<a class="btn-pill" href="' + esc(url) + '" target="_blank" rel="noopener">🔍 新分頁開原圖</a>' +
+      (sheetUrl ? ' <a class="btn-pill" href="' + esc(sheetUrl) + '" target="_blank" rel="noopener">📐 檢視同人 2×2 原稿圖鑑</a>' : '');
+    document.getElementById('lbModal').classList.add('open');
+  }
+
+  function applyFilters(){
+    var q = (document.getElementById("qInp").value || "").trim().toLowerCase();
+    var era = document.getElementById("eraSel").value;
+    var sortBy = document.getElementById("sortSel").value;
+
+    filtered = allItems.filter(function(it){
+      var sp = it.spec;
+      if(activeCls === "core_279"){ if(!isCore279(it)) return false; }
+      else if(activeCls === "has_stages"){ if(!sp.life_stage_variants || !sp.life_stage_variants.length) return false; }
+      else if(activeCls === "has_seed"){ if(!seedMap[sp.char_key] && !stageMap[sp.char_key]) return false; }
+      else if(activeCls === "has_img"){ if(!it.ref_img && !seedMap[sp.char_key] && !stageMap[sp.char_key]) return false; }
+      else if(activeCls !== "all"){ if(sp.character_class !== activeCls) return false; }
+
+      if(era !== "all" && sp.default_dna.era_garment_cut.era_stratum !== era) return false;
+
+      if(q){
+        var hay = [
+          it.canonical_zh, it.canonical_en, it.char_key, it.kg_node_id, it.brief_zh,
+          sp.trait_or_role_summary || "",
+          (sp.explicit_physical_basis || []).join(" "),
+          (it.aliases_zh || []).join(" "),
+          (it.aliases_en || []).join(" "),
+          sp.default_dna.era_garment_cut.era_stratum
+        ].join(" ").toLowerCase();
+        if(hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+
+    if(sortBy === "mentions") filtered.sort(function(a,b){ return b.mention_count - a.mention_count || a.rank - b.rank; });
+    else if(sortBy === "books") filtered.sort(function(a,b){ return b.book_count - a.book_count || b.mention_count - a.mention_count; });
+    else if(sortBy === "canon") filtered.sort(function(a,b){ return a.first_b - b.first_b || a.rank - b.rank; });
+    else filtered.sort(function(a,b){ return a.rank - b.rank; });
+
+    curPage = 1;
+    var cg = document.getElementById("cardGrid");
+    cg.classList.toggle("seed-wide", activeCls === "has_seed");
+    renderPage(false);
+  }
+
+  function buildPageNums(cur, total){
+    if(total <= 7){
+      var all = [];
+      for(var p = 1; p <= total; p++) all.push(p);
+      return all;
+    }
+    var arr = [1];
+    if(cur > 3) arr.push("...");
+    var lo = Math.max(2, cur - 1), hi = Math.min(total - 1, cur + 1);
+    for(var q = lo; q <= hi; q++) arr.push(q);
+    if(cur < total - 2) arr.push("...");
+    arr.push(total);
+    return arr;
+  }
+
+  function renderPager(el, totalPages){
+    if(totalPages <= 1){ el.style.display = "none"; el.innerHTML = ""; return; }
+    el.style.display = "flex";
+    var nums = buildPageNums(curPage, totalPages);
+    var html = '<button class="pbtn" type="button" data-p="' + (curPage - 1) + '"' + (curPage <= 1 ? ' disabled' : '') + '>‹ 上一頁</button>';
+    nums.forEach(function(n){
+      if(n === "...") html += '<span class="pinfo">…</span>';
+      else html += '<button class="pbtn' + (n === curPage ? ' on' : '') + '" type="button" data-p="' + n + '">' + n + '</button>';
+    });
+    html += '<button class="pbtn" type="button" data-p="' + (curPage + 1) + '"' + (curPage >= totalPages ? ' disabled' : '') + '>下一頁 ›</button>';
+    html += '<span class="pinfo">第 ' + curPage + ' / ' + totalPages + ' 頁（每頁 ' + PAGE_SIZE + ' 位）</span>';
+    el.innerHTML = html;
+    el.querySelectorAll("button[data-p]").forEach(function(btn){
+      btn.onclick = function(){
+        var np = parseInt(btn.getAttribute("data-p"), 10);
+        if(np >= 1 && np <= totalPages && np !== curPage){
+          curPage = np;
+          renderPage(true);
+        }
+      };
+    });
+  }
+
+  function renderPage(scrollTop){
+    var grid = document.getElementById("cardGrid");
+    grid.innerHTML = "";
+    var pTop = document.getElementById("pagerTop");
+    var pBot = document.getElementById("pagerBot");
+    if(filtered.length === 0){
+      grid.innerHTML = '<div class="loading">找不到符合條件的聖經人物。</div>';
+      renderPager(pTop, 0);
+      renderPager(pBot, 0);
+      document.getElementById("resMeta").textContent = "顯示 0 / " + allItems.length + " 位人物";
+      return;
+    }
+    var totalPages = Math.ceil(filtered.length / PAGE_SIZE);
+    if(curPage > totalPages) curPage = totalPages;
+    var start = (curPage - 1) * PAGE_SIZE;
+    var end = Math.min(start + PAGE_SIZE, filtered.length);
+    var frag = document.createDocumentFragment();
+    for(var i = start; i < end; i++){
+      var it = filtered[i];
+      var sp = it.spec;
+      var dna = sp.default_dna;
+      var bp = dna.body_proportion;
+      var lt = dna.line_temperament;
+      var ps = dna.posture_silhouette;
+      var eg = dna.era_garment_cut;
+      var card = document.createElement("article");
+      card.className = "card";
+      card.setAttribute("data-idx", String(i));
+      var stBadge = (sp.life_stage_variants && sp.life_stage_variants.length)
+        ? '<span class="badge b-st">' + sp.life_stage_variants.length + ' 生命階段</span>' : "";
+      var goldBadge = it.source_tier === "gold_seed" ? '<span class="badge b-gold">Seed 精調</span>' : "";
+      var tierBadge = isCore279(it)
+        ? '<span class="badge b-hero">⭐ 核心常駐</span>'
+        : '<span class="badge b-arch">🏷 時代模板 · ' + esc(VALID_ARCHETYPES_26[resolveArchetypeKey(it)] || "") + '</span>';
+      var ancHtml = (dna.canonical_anchors || []).map(function(a){
+        return '<span class="anc">⚓ ' + esc(a.name) + ' (' + esc((a.scripture_refs||[]).join(", ")) + ')</span>';
+      }).join("");
+      var plates = getCharacterPlates(it);
+      var initIdx = initialPlateIndex(it, plates);
+      var curPlate = initIdx >= 0 ? plates[initIdx] : null;
+      var imgHtml = (!curPlate && it.ref_img) ? '<img class="thumb" src="' + esc(it.ref_img) + '" alt="' + esc(it.canonical_zh) + '" loading="lazy">' : "";
+      var stagePillsHtml = (plates.length > 1) ? (
+        '<div class="stage-pills">' +
+        plates.map(function(pl, pIdx){
+          return '<button type="button" class="sp-btn' + (pIdx === initIdx ? ' on' : '') + '" data-pi="' + pIdx + '">' + esc(pl.shortLabel) + '</button>';
+        }).join("") +
+        (curPlate && curPlate.sheet_url ? '<button type="button" class="sp-btn sp-sheet" data-sheet="' + esc(curPlate.sheet_url) + '">📐 2×2全表</button>' : '') +
+        '</div>'
+      ) : "";
+      var seedMetaLbl = curPlate
+        ? (curPlate.isArchetype ? ('🏷 ' + esc(curPlate.fullLabel)) : (plates.length > 1 ? ('🎭 ' + esc(curPlate.fullLabel)) : '🖼 Nano Banana 白底種子圖'))
+        : '';
+      var seedBoxHtml = curPlate ? (
+        '<div class="seed-box" data-seed-url="' + esc(curPlate.web_url) + '" data-seed-sheet="' + esc(curPlate.sheet_url) + '" data-seed-cap="#' + it.rank + ' ' + esc(it.canonical_zh) + ' (' + esc(it.canonical_en) + ') · ' + esc(curPlate.fullLabel) + '">' +
+        '<img class="seed-img" src="' + esc(curPlate.web_url) + '" alt="' + esc(it.canonical_zh) + '" loading="lazy">' +
+        '<div class="seed-meta"><span class="seed-lbl">' + seedMetaLbl + '</span><span>點擊放大 🔍</span></div>' +
+        stagePillsHtml + '</div>'
+      ) : "";
+
+      card.innerHTML =
+        seedBoxHtml +
+        '<div class="card-hd"><div>' +
+          '<div class="card-title">#' + it.rank + ' ' + esc(it.canonical_zh) + ' <span class="card-en">' + esc(it.canonical_en) + ' · ' + esc(sp.char_key) + '</span></div>' +
+        '</div>' + imgHtml + '</div>' +
+        '<div class="badges">' +
+          tierBadge + clsBadge(sp.character_class) + goldBadge + stBadge +
+          '<span class="badge">' + esc(ERA_ZH[eg.era_stratum] || eg.era_stratum) + '</span>' +
+          '<span class="badge">' + it.mention_count + ' 節 / ' + it.book_count + ' 卷</span>' +
+        '</div>' +
+        '<div class="brief">' + esc(it.brief_zh || sp.trait_or_role_summary) + '</div>' +
+        '<div class="dna-pills">' +
+          '<div><b>身型比例</b><span>' + esc(bp.height_tier + ' · ' + bp.build + ' · ' + bp.age_stage) + '</span></div>' +
+          '<div><b>線條留白</b><span>' + esc(lt.contour_weight + ' · ' + lt.min_negative_space_pct + '% 留白') + '</span></div>' +
+          '<div><b>骨相姿態</b><span>' + esc(ps.spine_angle + ' · ' + ps.head_orientation) + '</span></div>' +
+          '<div><b>時代服飾</b><span>' + esc(eg.hemline_length + ' · ' + eg.texture_code) + '</span></div>' +
+        '</div>' +
+        (ancHtml ? '<div class="anchors-row">' + ancHtml + '</div>' : '');
+
+      (function(item, cEl, cPlates){
+        var sb = cEl.querySelector('.seed-box');
+        if(sb){
+          sb.onclick = function(ev){
+            if(ev.target && ev.target.closest && ev.target.closest('.stage-pills')) return;
+            ev.stopPropagation();
+            openSeedLightbox(sb.getAttribute('data-seed-url'), sb.getAttribute('data-seed-cap'), sb.getAttribute('data-seed-sheet'));
+          };
+          sb.querySelectorAll('.sp-btn[data-pi]').forEach(function(btn){
+            btn.onclick = function(ev){
+              ev.stopPropagation();
+              var pi = parseInt(btn.getAttribute('data-pi'), 10);
+              var pl = cPlates[pi];
+              if(!pl) return;
+              sb.querySelectorAll('.sp-btn[data-pi]').forEach(function(x){ x.classList.remove('on'); });
+              btn.classList.add('on');
+              var im = sb.querySelector('.seed-img');
+              if(im) im.src = pl.web_url;
+              var lbl = sb.querySelector('.seed-lbl');
+              if(lbl) lbl.textContent = '🎭 ' + pl.fullLabel;
+              sb.setAttribute('data-seed-url', pl.web_url);
+              sb.setAttribute('data-seed-sheet', pl.sheet_url || '');
+              sb.setAttribute('data-seed-cap', '#' + item.rank + ' ' + item.canonical_zh + ' (' + item.canonical_en + ') · ' + pl.fullLabel);
+            };
+          });
+          var shBtn = sb.querySelector('.sp-sheet');
+          if(shBtn){
+            shBtn.onclick = function(ev){
+              ev.stopPropagation();
+              var shUrl = shBtn.getAttribute('data-sheet');
+              openSeedLightbox(shUrl, '#' + item.rank + ' ' + item.canonical_zh + ' (' + item.canonical_en + ') · 同人多階段 2×2 成長全表', shUrl);
+            };
+          }
+        }
+        cEl.onclick = function(){ openModal(item); };
+      })(it, card, plates);
+      frag.appendChild(card);
+    }
+    grid.appendChild(frag);
+    document.getElementById("resMeta").textContent = "顯示第 " + (start + 1) + "–" + end + " / " + filtered.length + " 位符合人物（第 " + curPage + "/" + totalPages + " 頁 · 總庫 " + allItems.length + " 位）";
+    renderPager(pTop, totalPages);
+    renderPager(pBot, totalPages);
+    if(scrollTop){
+      var mb = document.getElementById("metaBar");
+      if(mb) mb.scrollIntoView({behavior:"smooth", block:"start"});
+    }
+  }
+
+  function renderDnaBlock(dna){
+    var bp = dna.body_proportion, lt = dna.line_temperament, ps = dna.posture_silhouette, eg = dna.era_garment_cut;
+    var ancs = (dna.canonical_anchors || []).map(function(a){
+      return "<li><b>" + esc(a.name) + "</b>（" + esc((a.scripture_refs||[]).join(", ")) + "）：" + esc(a.visual_instruction) + "</li>";
+    }).join("");
+    return '<div class="kv-grid">' +
+      '<div class="kv"><b>1. 體型與比例 (body_proportion)</b>height: ' + esc(bp.height_tier) + '<br>build: ' + esc(bp.build) + '<br>age_stage: ' + esc(bp.age_stage) + '<br>scale: ' + esc(bp.horizontal_scale_cue || "-") + '</div>' +
+      '<div class="kv"><b>2. 筆觸與留白 (line_temperament)</b>weight: ' + esc(lt.contour_weight) + '<br>geometry: ' + esc(lt.stroke_geometry) + '<br>min_negative_space_pct: ' + esc(lt.min_negative_space_pct) + '%</div>' +
+      '<div class="kv"><b>3. 骨相與朝向 (posture_silhouette)</b>spine: ' + esc(ps.spine_angle) + '<br>head: ' + esc(ps.head_orientation) + '<br>hands: ' + esc(ps.hand_signature) + '</div>' +
+      '<div class="kv"><b>4. 時代與服飾剪裁 (era_garment_cut)</b>era: ' + esc(eg.era_stratum) + ' (' + esc(ERA_ZH[eg.era_stratum]||"") + ')<br>hemline: ' + esc(eg.hemline_length) + '<br>texture: ' + esc(eg.texture_code) + '<br>hair/headwear: ' + esc(eg.headwear_or_hair) + '<br>belt: ' + esc(eg.belt_or_strap) + '</div>' +
+    '</div>' + (ancs ? '<ul style="margin:10px 0 0;padding-left:18px;font-size:13px">' + ancs + '</ul>' : '<div style="margin-top:8px;font-size:12.5px;color:var(--muted)">正典道具錨點 (canonical_anchors): []（無專屬道具）</div>');
+  }
+
+  function sanitizeBlindAndDeidiomatize(text){
+    var out = String(text || "");
+    out = out.replace(/\(\s*(?:Gen|Exo|Lev|Num|Deu|Jos|Jdg|Rut|1Sa|2Sa|1Ki|2Ki|1Ch|2Ch|Ezr|Neh|Est|Job|Psa|Pro|Ecc|Isa|Jer|Lam|Eze|Dan|Hos|Joe|Amo|Oba|Jon|Mic|Nah|Hab|Zep|Hag|Zec|Mal|Mat|Mar|Luk|Jhn|Joh|Act|Rom|1Co|2Co|Gal|Eph|Phi|Col|1Th|2Th|1Ti|2Ti|Tit|Phm|Heb|Jas|1Pe|2Pe|1Jn|2Jn|3Jn|Jud|Rev)\s+\d+[^)]*\)/gi, "");
+    out = out.replace(/\b(?:David|Saul|Goliath|Esau|Jacob|Samson|Moses|Joseph|Zacchaeus|John the Baptist|John|Elijah|Elisha|Peter|Paul|Martha|Mary of Bethany|Mary|Ruth|Jeremiah|Nicodemus|Abraham|Abram|Isaac|Aaron|Solomon|Samuel|Joshua|Caleb|Daniel|Esther|Mordecai|Jonah|Job|Pharaoh|Pilate|Herod|Absalom|Bathsheba|Jezebel|Ahab|Gideon|Noah|Adam|Eve|Jesus|Christ|Lazarus|Jonathan|Joab|Naomi|Boaz|Leah|Rachel|Sarah|Rebekah|Miriam|Hannah|Deborah|Nehemiah|Ezra|Judas|Cain|Abel|Eli|Laban)\b/gi, "a companion figure");
+    out = out.replace(/\b(?:Israelite|Judean|Galilean|Pharisaic|Pharisee|Philistine|Moabite|Nazirite|Egyptian|Babylonian|Assyrian|Aramean|Persian|Canaanite|Edomite|Midianite)\b/gi, "ancient eastern Mediterranean");
+    out = out.replace(/\b(?:En-gedi|Horeb|Valley of Elah|Elah|Peniel|Sinai|Jordan|Dothan|Bethlehem|Jerusalem|Gilboa|Galilee|Roman|Egypt|Israel|Babylon|Nazareth|Rome|Midian|Canaan|Nineveh|Hebron|Carmel|Gaza|Dagon|Endor|Paddan|Damascus|Samaria|Shiloh|Shushan|Susa)\b/gi, "ancient Mediterranean");
+    out = out.replace(/than a companion figure(?:\s+or\s+a companion figure)*/gi, "compared to larger adult figures");
+    out = out.replace(/sackcloth/gi, "coarse dark woven hemp cloth");
+    out = out.replace(/camel['’]?s?[\s-]hair|camel\s+mantle/gi, "coarse rough-woven wool");
+    out = out.replace(/shepherd/gi, "pastoral field-herder");
+    out = out.replace(/prison(?:er)?/gi, "captive");
+    out = out.replace(/stone\s+pillar/gi, "tall carved limestone column");
+    out = out.replace(/unshorn/gi, "long uncut");
+    out = out.replace(/barley/gi, "dried wild grain");
+    out = out.replace(/sycamore/gi, "broad-leaf tree");
+    out = out.replace(/epistle/gi, "rolled parchment letter");
+    out = out.replace(/prophet/gi, "austere elder");
+    out = out.replace(/ruddy/gi, "sun-weathered");
+    return out.replace(/\s{2,}/g, " ").trim();
+  }
+
+  function compileBlindPrompt(sp, stageIdx){
+    var dna = (stageIdx >= 0 && sp.life_stage_variants[stageIdx]) ? sp.life_stage_variants[stageIdx].visual_dna : sp.default_dna;
+    var bp = dna.body_proportion, lt = dna.line_temperament, ps = dna.posture_silhouette, eg = dna.era_garment_cut;
+    var ancs = (dna.canonical_anchors || []).map(function(a){ return sanitizeBlindAndDeidiomatize(a.visual_instruction); }).join("; ");
+    var raw = "[STYLE: Ultra-minimalist continuous fine black ink contour line drawing on warm pale cream cotton paper (#f3efe4), " +
+      lt.min_negative_space_pct + "%+ untouched negative space, zero facial features, zero eyes, zero shading]\n" +
+      "[SUBJECT (Blind-name CP_G6 + Deidiomatized CP_G7): A " + bp.age_stage + " ancient eastern Mediterranean figure (" + bp.height_tier + " stature, " + bp.build + " build" +
+      (bp.horizontal_scale_cue ? "; " + sanitizeBlindAndDeidiomatize(bp.horizontal_scale_cue) : "") + ")]\n" +
+      "[LINE & POSTURE: " + lt.contour_weight + ", " + lt.stroke_geometry + ", " + ps.spine_angle + ", " + ps.head_orientation + ", " + sanitizeBlindAndDeidiomatize(ps.hand_signature) + "]\n" +
+      "[GARMENT: " + sanitizeBlindAndDeidiomatize(eg.era_stratum + ", " + eg.hemline_length + " hem, " + eg.texture_code + ", " + eg.headwear_or_hair + ", " + eg.belt_or_strap) + "]" +
+      (ancs ? "\n[ANCHORS: " + ancs + "]" : "") +
+      "\n[ANTI-TEXTBOOK CP_G2: NO symmetrical front face, NO eyes/pupils, NO halo, NO generic white robe cliché]";
+    return raw;
+  }
+
+  function openModal(it){
+    var sp = it.spec;
+    var modal = document.getElementById("detailModal");
+    var body = document.getElementById("mBody");
+    var stages = sp.life_stage_variants || [];
+
+    var basisHtml = (sp.explicit_physical_basis && sp.explicit_physical_basis.length)
+      ? '<div class="m-sec"><h3>📖 聖經明文外貌依據 (Class 1 CP_G1)</h3><ul style="margin:0;padding-left:18px;font-size:13.5px">' +
+        sp.explicit_physical_basis.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join("") + '</ul></div>' : "";
+
+    var stageTabsHtml = stages.length ? ('<div class="stage-tabs"><button class="tbtn on" data-st="-1">Default 預設造型</button>' +
+      stages.map(function(st, idx){
+        return '<button class="tbtn" data-st="' + idx + '">' + esc(st.label_zh) + ' (' + esc(st.scripture_range) + ')</button>';
+      }).join("") + '</div>') : "";
+
+    var plates = getCharacterPlates(it);
+    var initPi = initialPlateIndex(it, plates);
+    var initPlate = initPi >= 0 ? plates[initPi] : null;
+
+    var modalSeedHtml = initPlate ? (
+      '<div class="m-seed-wrap">' +
+        '<img class="m-seed-img" id="mSeedImg" src="' + esc(initPlate.web_url) + '" alt="' + esc(it.canonical_zh) + '">' +
+        '<div id="mSeedMeta" style="margin-top:8px;font-size:12.5px;color:#475569">' +
+          '<b id="mSeedLabel">' + esc(initPlate.fullLabel) + '</b> · <code id="mSeedPath">' + esc(initPlate.raw_url || initPlate.web_url) + '</code>' +
+          (initPlate.sheet_url ? ' · <a id="mSeedSheetLnk" href="' + esc(initPlate.sheet_url) + '" target="_blank" rel="noopener" style="color:#2563eb;font-weight:700">📐 檢視同人 2×2 原稿全表</a>' : '') +
+        '</div>' +
+        (plates.length > 1 ? (
+          '<div class="m-stage-strip" id="mStageStrip">' +
+          plates.map(function(pl, pIdx){
+            return '<div class="m-stage-item' + (pIdx === initPi ? ' on' : '') + '" data-pi="' + pIdx + '" data-st="' + pl.stIdx + '">' +
+              '<img src="' + esc(pl.web_url) + '" alt="' + esc(pl.shortLabel) + '" loading="lazy">' +
+              '<span>' + esc(pl.shortLabel) + '</span></div>';
+          }).join("") +
+          '</div>'
+        ) : '') +
+      '</div>'
+    ) : '';
+
+    body.innerHTML =
+      '<div class="kicker">' + esc(CLS_ZH[sp.character_class] || sp.character_class) + ' · ' + esc(sp.kg_node_id) + '</div>' +
+      '<h2 style="margin:2px 0 4px">' + esc(it.canonical_zh) + ' (' + esc(it.canonical_en) + ')</h2>' +
+      '<div style="font-size:13.5px;color:var(--muted)">' + esc(it.brief_zh) + '</div>' +
+      '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">' +
+        '<a class="btn-pill" href="/character/#' + encodeURIComponent(it.kg_node_id) + '">📖 在人物時間軸頁檢視</a>' +
+        '<button class="btn-pill btn-accent" id="copyJsonBtn" type="button">📋 複製人物特徵 JSON</button>' +
+      '</div>' +
+      modalSeedHtml +
+      (it.ref_img ? '<img class="mimg" src="' + esc(it.ref_img) + '" alt="' + esc(it.canonical_zh) + '">' : '') +
+      basisHtml +
+      '<div class="m-sec"><h3>🧬 五維 Visual DNA 參數' + (stages.length ? '與生命階段' : '') + '</h3>' +
+        stageTabsHtml +
+        '<div id="mStageNote" style="font-size:12.8px;color:var(--accent2);margin-bottom:8px"></div>' +
+        '<div id="mDnaWrap">' + renderDnaBlock(sp.default_dna) + '</div>' +
+      '</div>' +
+      '<div class="m-sec"><h3>🎨 編譯後生圖 Prompt（CP_G6 去人名／CP_G2 反教科書）</h3>' +
+        '<pre class="code-box" id="mPromptBox">' + esc(compileBlindPrompt(sp, -1)) + '</pre>' +
+      '</div>' +
+      '<div class="m-sec"><h3>📦 Project 171 完整 CharacterSpec JSON</h3>' +
+        '<pre class="code-box">' + esc(JSON.stringify(sp, null, 2)) + '</pre>' +
+      '</div>';
+
+    var activeModalPlate = initPlate;
+    function syncModalStageImage(stIdx){
+      if(!plates.length) return;
+      var matchedPi = -1;
+      for(var i = 0; i < plates.length; i++){
+        if(plates[i].stIdx === stIdx){ matchedPi = i; break; }
+      }
+      if(matchedPi < 0) matchedPi = initPi >= 0 ? initPi : 0;
+      var pl = plates[matchedPi];
+      if(!pl) return;
+      activeModalPlate = pl;
+      var msiEl = document.getElementById("mSeedImg");
+      if(msiEl) msiEl.src = pl.web_url;
+      var lblEl = document.getElementById("mSeedLabel");
+      if(lblEl) lblEl.textContent = pl.fullLabel;
+      var pthEl = document.getElementById("mSeedPath");
+      if(pthEl) pthEl.textContent = pl.raw_url || pl.web_url;
+      var shEl = document.getElementById("mSeedSheetLnk");
+      if(shEl && pl.sheet_url) shEl.href = pl.sheet_url;
+      body.querySelectorAll("#mStageStrip .m-stage-item").forEach(function(el){
+        el.classList.toggle("on", parseInt(el.getAttribute("data-pi"), 10) === matchedPi);
+      });
+    }
+
+    function activateModalStage(idx){
+      body.querySelectorAll(".stage-tabs .tbtn").forEach(function(x){
+        x.classList.toggle("on", parseInt(x.getAttribute("data-st"), 10) === idx);
+      });
+      var dna = idx >= 0 && stages[idx] ? stages[idx].visual_dna : sp.default_dna;
+      document.getElementById("mStageNote").textContent = (idx >= 0 && stages[idx]) ? ("連續性備註：" + stages[idx].continuity_note) : "";
+      document.getElementById("mDnaWrap").innerHTML = renderDnaBlock(dna);
+      document.getElementById("mPromptBox").textContent = compileBlindPrompt(sp, idx);
+      syncModalStageImage(idx);
+    }
+
+    var msi = document.getElementById("mSeedImg");
+    if(msi && activeModalPlate){
+      msi.onclick = function(){
+        var pl = activeModalPlate;
+        openSeedLightbox(pl.web_url, "#" + it.rank + " " + it.canonical_zh + " (" + it.canonical_en + ") · " + pl.fullLabel, pl.sheet_url);
+      };
+    }
+    body.querySelectorAll("#mStageStrip .m-stage-item").forEach(function(el){
+      el.onclick = function(){
+        var idx = parseInt(el.getAttribute("data-st"), 10);
+        activateModalStage(idx);
+      };
+    });
+    document.getElementById("copyJsonBtn").onclick = function(){
+      var btn = this;
+      navigator.clipboard.writeText(JSON.stringify(sp, null, 2)).then(function(){
+        btn.textContent = "✅ 已複製 JSON";
+        setTimeout(function(){ btn.textContent = "📋 複製人物特徵 JSON"; }, 1800);
+      });
+    };
+
+    body.querySelectorAll(".stage-tabs .tbtn").forEach(function(b){
+      b.onclick = function(){
+        activateModalStage(parseInt(b.getAttribute("data-st"), 10));
+      };
+    });
+
+    if(initPlate && initPlate.stIdx >= 0){
+      activateModalStage(initPlate.stIdx);
+    }
+
+    modal.classList.add("open");
+  }
+
+  document.getElementById("mClose").onclick = function(){ document.getElementById("detailModal").classList.remove("open"); };
+  document.getElementById("detailModal").onclick = function(e){ if(e.target === this) this.classList.remove("open"); };
+  document.getElementById("lbModal").onclick = function(e){ if(e.target === this || e.target.id === "lbImg") this.classList.remove("open"); };
+  window.addEventListener("keydown", function(e){ if(e.key === "Escape"){ document.getElementById("detailModal").classList.remove("open"); document.getElementById("lbModal").classList.remove("open"); } });
+
+  document.getElementById("qInp").addEventListener("input", applyFilters);
+  document.getElementById("eraSel").addEventListener("change", applyFilters);
+  document.getElementById("sortSel").addEventListener("change", applyFilters);
+
+  document.querySelectorAll("#tabBar .tbtn").forEach(function(b){
+    b.onclick = function(){
+      document.querySelectorAll("#tabBar .tbtn").forEach(function(x){ x.classList.remove("on"); });
+      b.classList.add("on");
+      activeCls = b.getAttribute("data-cls");
+      applyFilters();
+    };
+  });
+
+  Promise.all([
+    fetch("/character_list/character_list_web.json?v=20261216d").then(function(r){ return r.json(); }),
+    fetch("/seed_plates/seed_manifest.json?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.ok ? r.json() : {}; }).catch(function(){ return {}; })
+  ]).then(function(pair){
+      var data = pair[0];
+      seedMap = (pair[1] && pair[1].characters) ? pair[1].characters : {};
+      archMap = (pair[1] && pair[1].character_archetypes) ? pair[1].character_archetypes : {};
+      var archCnt = Object.keys(archMap).length;
+      var stageRaw = (pair[1] && pair[1].character_stages) ? pair[1].character_stages : {};
+      stageMap = {};
+      stageTotalCount = 0;
+      Object.keys(stageRaw).forEach(function(k){
+        var e = stageRaw[k];
+        if(e && e.char_key && e.stage_id){
+          if(!stageMap[e.char_key]) stageMap[e.char_key] = {};
+          stageMap[e.char_key][e.stage_id] = e;
+          stageTotalCount++;
+        }
+      });
+      var sb = document.getElementById("seedTabBtn");
+      var chrSet = {};
+      Object.keys(seedMap).forEach(function(k){ chrSet[k] = 1; });
+      Object.keys(stageMap).forEach(function(k){ chrSet[k] = 1; });
+      var chrCnt = Object.keys(chrSet).length;
+      if(sb){
+        var parts = [chrCnt + " 人"];
+        if(stageTotalCount > 0) parts.push(stageTotalCount + " 階段");
+        if(archCnt > 0) parts.push(archCnt + " 時代模板");
+        sb.textContent = "🖼 白底種子圖 (" + parts.join(" · ") + ")";
+      }
+      allItems = data.items || [];
+      document.getElementById("stTotal").textContent = String(data.total || allItems.length);
+      document.getElementById("stC1").textContent = String((data.class_counts || {}).class_1_explicit_appearance || 0);
+      document.getElementById("stC2").textContent = String((data.class_counts || {}).class_2_trait_or_role || 0);
+      document.getElementById("stC3").textContent = String((data.class_counts || {}).class_3_background_anonymous || 0);
+      document.getElementById("stStages").textContent = String(data.multi_stage_character_count || 0);
+      document.getElementById("stErrors").textContent = String(data.validation_errors || 0);
+
+      var eraSel = document.getElementById("eraSel");
+      var eras = data.era_counts || {};
+      Object.keys(eras).sort().forEach(function(k){
+        var opt = document.createElement("option");
+        opt.value = k;
+        opt.textContent = (ERA_ZH[k] || k) + " (" + eras[k] + ")";
+        eraSel.appendChild(opt);
+      });
+      applyFilters();
+    })
+    .catch(function(err){
+      document.getElementById("cardGrid").innerHTML = '<div class="loading">載入失敗：' + esc(String(err)) + '</div>';
+    });
+})();
+</script>
+<script src="/app/auth-sync.js?v=20261208d"></script>
+<script src="/app/app-shell.js?v=20261215e"></script>
+</body>
+</html>

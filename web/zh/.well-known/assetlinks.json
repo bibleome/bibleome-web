@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.bibleome.app",
+      "sha256_cert_fingerprints": [
+        "84:99:1C:38:4B:39:02:DB:EA:D1:FF:9A:7B:EF:6B:55:39:92:B1:6C:57:4C:0E:FB:73:AD:6C:81:3A:E5:C7:99"
+      ]
+    }
+  }
+]

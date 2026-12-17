@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5">
+<title>Interactive Biblical Family Tree — Bibleome (2,094 People · 72 Generations · CC BY 4.0)</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{
+  --bg:#f7f5f0; --canvas:#f2eee6; --card:#ffffff; --tx:#1d2433; --mut:#5c667a; --bd:#dfd9cc;
+  --pri:#1f5fa8; --pri-bg:#eaf2fc; --gold:#b87814; --gold-bg:#fdf4e3;
+  --fem:#b8526a; --fem-bg:#fdf0f3; --ok:#1b7a4a; --ok-bg:#e8f6ee;
+}
+@media (prefers-color-scheme:dark){
+  :root:not(.light){
+    --bg:#0f141e; --canvas:#121926; --card:#171f2e; --tx:#e8edf5; --mut:#9aa7bd; --bd:#29354a;
+    --pri:#6aa6ff; --pri-bg:#1a2b45; --gold:#f0b94f; --gold-bg:#332814;
+    --fem:#eb8aa0; --fem-bg:#361b24; --ok:#4cd38c; --ok-bg:#143024;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang HK",sans-serif;background:var(--bg);color:var(--tx)}
+body{display:flex;flex-direction:column;min-height:100vh}
+.topbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--bd);z-index:20}
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--tx);font-weight:800;font-size:17px}
+.brand img{height:28px;width:28px;border-radius:6px}
+.brand small{font-weight:600;color:var(--pri);font-size:12.5px;background:var(--pri-bg);padding:2px 8px;border-radius:999px}
+.navlinks{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:13px}
+.navlinks a{text-decoration:none;color:var(--tx);padding:5px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);font-weight:600}
+.navlinks a:hover{border-color:var(--pri);color:var(--pri)}
+
+.controls{padding:10px 16px;background:var(--card);border-bottom:1px solid var(--bd);display:flex;flex-direction:column;gap:8px;z-index:15}
+.ctrl-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.pill{padding:5px 11px;border-radius:999px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:12.5px;font-weight:600;cursor:pointer}
+.pill.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.pill.gold.on{background:var(--gold);color:#fff;border-color:var(--gold)}
+
+.search-wrap{position:relative;flex:1;min-width:200px;max-width:380px}
+.search-input{width:100%;padding:7px 11px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:13px}
+.search-drop{display:none;position:absolute;top:100%;left:0;right:0;margin-top:4px;background:var(--card);border:1px solid var(--bd);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);max-height:260px;overflow-y:auto;z-index:50}
+.search-drop.open{display:block}
+.s-item{padding:8px 11px;cursor:pointer;border-bottom:1px solid var(--bd);font-size:13px}
+.s-item:last-child{border-bottom:none}
+.s-item:hover{background:var(--pri-bg)}
+.s-sub{font-size:11.5px;color:var(--mut);margin-top:2px}
+
+.ego-ctrls{display:none;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px}
+.ego-ctrls.show{display:inline-flex}
+.ego-ctrls select{padding:4px 7px;border-radius:7px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:12.5px}
+.stat-badge{margin-left:auto;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--ok-bg);color:var(--ok)}
+
+.stage-wrap{position:relative;flex:1;min-height:64vh;background:var(--canvas);overflow:hidden;display:flex;flex-direction:column}
+.stage-title{position:absolute;top:10px;left:12px;z-index:8;background:var(--card);border:1px solid var(--bd);padding:6px 11px;border-radius:9px;font-size:13px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.08);max-width:calc(100% - 140px)}
+.legend{position:absolute;bottom:10px;left:12px;z-index:8;display:flex;gap:10px;flex-wrap:wrap;background:var(--card);border:1px solid var(--bd);padding:5px 10px;border-radius:8px;font-size:11.5px;color:var(--mut);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.leg-i{display:inline-flex;align-items:center;gap:4px}
+.leg-ln{width:16px;height:2.5px;display:inline-block;border-radius:2px}
+
+.zoom-bar{position:absolute;top:10px;right:12px;z-index:8;display:flex;flex-direction:column;gap:5px}
+.zbtn{padding:6px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:12.5px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.zbtn:hover{border-color:var(--pri);color:var(--pri)}
+
+svg#treeSvg{width:100%;height:100%;flex:1;min-height:64vh;cursor:grab;touch-action:none}
+svg#treeSvg:active{cursor:grabbing}
+.edge-path{fill:none;stroke-linecap:round}
+.edge-father{stroke:#2b63a3;stroke-width:2;opacity:.82}
+.edge-mother{stroke:#b8526a;stroke-width:1.9;opacity:.82}
+.edge-ancestor{stroke:#708090;stroke-width:1.6;stroke-dasharray:4,3;opacity:.75}
+.edge-spouse{stroke:#c7871a;stroke-width:1.8;stroke-dasharray:5,3;opacity:.85}
+.node-g{cursor:pointer}
+.node-rect{rx:10;ry:10;stroke-width:1.6;filter:drop-shadow(0 2px 4px rgba(0,0,0,.12))}
+.node-g:hover .node-rect{stroke-width:2.6}
+.node-name{font-size:13.5px;font-weight:800;fill:var(--tx)}
+.node-meta{font-size:11px;fill:var(--mut)}
+
+.drawer{display:none;position:fixed;right:14px;bottom:14px;width:360px;max-width:calc(100vw - 28px);max-height:72vh;overflow-y:auto;background:var(--card);border:1px solid var(--bd);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.24);padding:14px 16px;z-index:40}
+.drawer.open{display:block}
+.dr-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.dr-close{border:none;background:var(--bg);color:var(--tx);width:28px;height:28px;border-radius:8px;cursor:pointer;font-size:15px;font-weight:700}
+.dr-acts{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
+.dr-btn{text-decoration:none;border:none;padding:6px 10px;border-radius:8px;font-size:12.5px;font-weight:700;cursor:pointer;background:var(--pri-bg);color:var(--pri);display:inline-flex;align-items:center;gap:4px}
+.dr-btn.pri{background:var(--pri);color:#fff}
+.dr-btn.gold{background:var(--gold-bg);color:var(--gold)}
+.dr-rel{padding:5px 0;border-bottom:1px solid var(--bd);font-size:12.5px}
+.dr-rel:last-child{border-bottom:none}
+.vbadge{display:inline-block;text-decoration:none;font-size:11px;padding:1px 6px;border-radius:999px;background:var(--bg);border:1px solid var(--bd);color:var(--pri);margin-left:4px}
+
+.footer{padding:8px 16px;font-size:12px;color:var(--mut);background:var(--card);border-top:1px solid var(--bd);line-height:1.5}
+.footer a{color:var(--pri);text-decoration:none}
+
+@media (max-width:640px){
+  .topbar,.controls{padding:8px 12px}
+  .stat-badge{margin-left:0}
+  .stage-title{font-size:12px;max-width:calc(100% - 105px)}
+  .legend{font-size:10.5px;gap:7px}
+}
+</style>
+<link rel="stylesheet" href="/app/app-shell.css?v=20261214u9">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/">
+    <img src="/favicon.svg" alt="Bibleome">
+    <span>Bibleome</span>
+    <small>Biblical Family Tree</small>
+  </a>
+  <nav class="navlinks">
+    <a href="/">← Bible Study (OIA)</a>
+    <a href="/map/">🗺️ Biblical Map</a>
+    <a href="/timeline/">⏳ Timeline</a>
+    <a href="/theology/">🧩 Theology & KG</a>
+    <a href="https://zh.bibleome.com/tree/">繁體中文</a>
+  </nav>
+</header>
+
+<section class="controls">
+  <div class="ctrl-row">
+    <span id="presetRow" style="display:inline-flex;gap:6px;flex-wrap:wrap"></span>
+    <span id="statBadge" class="stat-badge">Laying out family tree...</span>
+  </div>
+  <div class="ctrl-row">
+    <div class="search-wrap">
+      <input id="searchInput" class="search-input" type="search" autocomplete="off" placeholder="Search biblical person (e.g. David, Abraham, Ruth, Moses)">
+      <div id="searchDrop" class="search-drop"></div>
+    </div>
+    <div id="egoCtrls" class="ego-ctrls">
+      <label>↑ Up
+        <select id="upSel"><option value="1">1 gens</option><option value="2" selected>2 gens</option><option value="3">3 gens</option><option value="4">4 gens</option></select>
+      </label>
+      <label>↓ Down
+        <select id="dnSel"><option value="1">1 gens</option><option value="2" selected>2 gens</option><option value="3">3 gens</option><option value="4">4 gens</option></select>
+      </label>
+      <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer">
+        <input id="sibChk" type="checkbox"> Include siblings
+      </label>
+    </div>
+  </div>
+</section>
+
+<main class="stage-wrap">
+  <div id="stageTitle" class="stage-title">Laying out family tree...</div>
+  <div class="zoom-bar">
+    <button class="zbtn" id="zIn" title="Zoom In">+</button>
+    <button class="zbtn" id="zOut" title="Zoom Out">&minus;</button>
+    <button class="zbtn" id="zFit">⟲ Fit View</button>
+    <button class="zbtn" id="zCenter">🎯 Center Focus</button>
+  </div>
+  <svg id="treeSvg"></svg>
+  <div class="legend">
+    <span class="leg-i"><span class="leg-ln" style="background:#2b63a3"></span>Father → Child</span>
+    <span class="leg-i"><span class="leg-ln" style="background:#b8526a"></span>Mother → Child</span>
+    <span class="leg-i"><span class="leg-ln" style="border-top:2px dashed #c7871a;height:0"></span>Spouse</span>
+    <span class="leg-i"><span class="leg-ln" style="background:#b87814;height:10px;width:10px;border-radius:3px"></span>Focus</span>
+  </div>
+</main>
+
+<aside id="drawer" class="drawer"></aside>
+<footer class="footer"><b>📜 Open Data Attribution (Pure CC BY 4.0)</b>: 2,094 disambiguated individuals and 4,765 kinship/marriage edges adapted from <a href="https://www.stepbible.org" target="_blank" rel="noopener">STEPBible.org TIPNR</a> (Tyndale House, Cambridge, CC BY 4.0); DAG layout &amp; rendering powered by D3.js + Dagre (MIT).</footer>
+
+<script src="/tree/vendor/d3.min.js"></script>
+<script src="/tree/vendor/dagre.min.js"></script>
+<script>
+const CFG = {"html_lang": "en", "api_lang": "en", "title": "Interactive Biblical Family Tree — Bibleome (2,094 People · 72 Generations · CC BY 4.0)", "brand_sub": "Biblical Family Tree", "back_study": "← Bible Study (OIA)", "to_map": "🗺️ Biblical Map", "to_theology": "🧩 Theology & KG", "other_href": "https://zh.bibleome.com/tree/", "other_label": "繁體中文", "search_ph": "Search biblical person (e.g. David, Abraham, Ruth, Moses)", "up_lbl": "↑ Up", "dn_lbl": "↓ Down", "gen_unit": "gens", "sib_lbl": "Include siblings", "loading": "Laying out family tree...", "leg_father": "Father → Child", "leg_mother": "Mother → Child", "leg_spouse": "Spouse", "leg_focus": "Focus", "leg_spine": "Main Lineage", "btn_fit": "Fit View", "btn_center": "Center Focus", "act_focus": "🎯 Center Family Tree Here", "act_map": "🗺️ Map Sites", "act_kg": "🕸️ Entity KG", "act_study": "📖 First Scripture", "dr_rels": "Verified Kinship & Marriage Edges in View", "dr_mentions": "Mentions", "dr_verses": "verses", "dr_ot": "OT", "dr_nt": "NT", "stat_fmt": "{n} people · {e} kinship/marriage edges", "presets": [["patriarchs", "⛺ Patriarchs & 12 Tribes"], ["messiah", "👑 Messianic Lineage (Adam → Jesus, 72 Gens)"], ["davidic", "🏛️ Davidic Royal House"], ["levites", "🕊️ Levitical Line"]], "attr_html": "<b>📜 Open Data Attribution (Pure CC BY 4.0)</b>: 2,094 disambiguated individuals and 4,765 kinship/marriage edges adapted from <a href=\"https://www.stepbible.org\" target=\"_blank\" rel=\"noopener\">STEPBible.org TIPNR</a> (Tyndale House, Cambridge, CC BY 4.0); DAG layout &amp; rendering powered by D3.js + Dagre (MIT)."};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+(function(){
+  const t = localStorage.getItem('bib_theme') || 'auto';
+  if(t === 'light') document.documentElement.classList.add('light');
+})();
+
+const NODE_W = 158, NODE_H = 56;
+const svg = d3.select('#treeSvg');
+const rootG = svg.append('g').attr('class', 'root-g');
+
+// Arrow markers for parent->child edges
+const defs = svg.append('defs');
+[['arr-f','#2b63a3'],['arr-m','#b8526a'],['arr-a','#708090']].forEach(([id, col]) => {
+  defs.append('marker')
+    .attr('id', id).attr('viewBox', '0 0 10 10').attr('refX', 8).attr('refY', 5)
+    .attr('markerWidth', 6).attr('markerHeight', 6).attr('orient', 'auto-start-reverse')
+    .append('path').attr('d', 'M 0 1 L 10 5 L 0 9 z').attr('fill', col);
+});
+
+const zoom = d3.zoom().scaleExtent([0.12, 2.5]).on('zoom', ev => rootG.attr('transform', ev.transform));
+svg.call(zoom);
+
+let state = { mode: 'lineage', preset: 'patriarchs', root: '', up: 2, down: 2, siblings: false };
+let lastData = null;
+let nodePos = new Map();
+
+// Build lineage preset buttons
+const presetRow = document.getElementById('presetRow');
+CFG.presets.forEach(([key, label]) => {
+  const b = document.createElement('button');
+  b.className = 'pill gold';
+  b.dataset.preset = key;
+  b.textContent = label;
+  b.onclick = () => {
+    state.mode = 'lineage';
+    state.preset = key;
+    state.root = '';
+    syncControls();
+    loadTree();
+  };
+  presetRow.appendChild(b);
+});
+
+document.getElementById('upSel').onchange = e => { state.up = Number(e.target.value); loadTree(); };
+document.getElementById('dnSel').onchange = e => { state.down = Number(e.target.value); loadTree(); };
+document.getElementById('sibChk').onchange = e => { state.siblings = e.target.checked; loadTree(); };
+
+document.getElementById('zIn').onclick = () => svg.transition().duration(250).call(zoom.scaleBy, 1.3);
+document.getElementById('zOut').onclick = () => svg.transition().duration(250).call(zoom.scaleBy, 0.77);
+document.getElementById('zFit').onclick = () => fitToScreen(true);
+document.getElementById('zCenter').onclick = () => centerOnFocus(true);
+
+// Live autocomplete search for any of the 2,094+ people
+const searchInput = document.getElementById('searchInput');
+const searchDrop = document.getElementById('searchDrop');
+let sTimer = null;
+searchInput.oninput = () => {
+  clearTimeout(sTimer);
+  const q = searchInput.value.trim();
+  if(!q){ searchDrop.classList.remove('open'); return; }
+  sTimer = setTimeout(async () => {
+    try{
+      const r = await fetch(`/api/kg/search?q=${encodeURIComponent(q)}&kind=person&lang=${encodeURIComponent(CFG.api_lang)}&limit=10`);
+      const d = await r.json();
+      if(!d.items || !d.items.length){ searchDrop.classList.remove('open'); return; }
+      searchDrop.innerHTML = d.items.map(it =>
+        `<div class="s-item" data-nid="${esc(it.node_id)}"><b>${esc(it.name)}</b> <span style="font-size:11.5px;color:var(--mut)">(${it.mention_count} ${CFG.dr_verses})</span><div class="s-sub">${esc(it.brief || '')}</div></div>`
+      ).join('');
+      searchDrop.classList.add('open');
+      searchDrop.querySelectorAll('.s-item').forEach(el => {
+        el.onclick = () => {
+          searchDrop.classList.remove('open');
+          searchInput.value = '';
+          focusPerson(el.dataset.nid);
+        };
+      });
+    }catch(_){}
+  }, 220);
+};
+document.addEventListener('click', ev => {
+  if(!ev.target.closest('.search-wrap')) searchDrop.classList.remove('open');
+});
+
+function focusPerson(nodeId){
+  state.mode = 'ego';
+  state.root = nodeId;
+  state.preset = '';
+  closeDrawer();
+  syncControls();
+  loadTree();
+}
+
+function syncControls(){
+  document.querySelectorAll('#presetRow .pill').forEach(b => {
+    b.classList.toggle('on', state.mode === 'lineage' && state.preset === b.dataset.preset);
+  });
+  document.getElementById('egoCtrls').classList.toggle('show', state.mode === 'ego');
+  document.getElementById('upSel').value = String(state.up);
+  document.getElementById('dnSel').value = String(state.down);
+  document.getElementById('sibChk').checked = Boolean(state.siblings);
+}
+
+function closeDrawer(){ document.getElementById('drawer').classList.remove('open'); }
+
+function openDrawer(nd){
+  const dr = document.getElementById('drawer');
+  const edges = (lastData && lastData.edges || []).filter(e => e.from === nd.node_id || e.to === nd.node_id);
+  const nodeById = new Map((lastData && lastData.nodes || []).map(x => [x.node_id, x]));
+  const relHtml = edges.slice(0, 18).map(e => {
+    const otherId = e.from === nd.node_id ? e.to : e.from;
+    const other = nodeById.get(otherId);
+    const otherName = other ? other.name : otherId;
+    const dirLabel = e.from === nd.node_id ? e.rel_label : (e.rel_type === 'SPOUSE_OF' ? e.rel_label : '← ' + e.rel_label);
+    const ev = (e.evidence || []).slice(0, 2).map(v => `<a class="vbadge" href="/${v.study_hash}">${esc(v.ref)}</a>`).join('');
+    return `<div class="dr-rel"><span style="color:var(--mut)">${esc(dirLabel)}</span> <b style="cursor:pointer;color:var(--pri)" data-jump="${esc(otherId)}">${esc(otherName)}</b>${ev}</div>`;
+  }).join('');
+
+  const enSub = (CFG.api_lang !== 'en' && nd.name_en && nd.name_en !== nd.name) ? `<span style="font-size:13px;color:var(--mut);font-weight:500;margin-left:5px">${esc(nd.name_en)}</span>` : '';
+  dr.innerHTML = `
+    <div class="dr-hd">
+      <div>
+        <h3 style="margin:0;font-size:17px">${esc(nd.name)}${enSub}</h3>
+        <div style="font-size:12px;color:var(--mut);margin-top:3px">${CFG.dr_mentions}: <b>${nd.mention_count}</b> ${CFG.dr_verses} (${CFG.dr_ot} ${nd.ot_mentions} / ${CFG.dr_nt} ${nd.nt_mentions})${nd.u_strong ? ' · ' + esc(nd.u_strong) : ''}</div>
+      </div>
+      <button class="dr-close" id="drCloseBtn">✕</button>
+    </div>
+    ${nd.brief ? `<p style="font-size:13px;margin:8px 0 6px;line-height:1.45">${esc(nd.brief)}</p>` : ''}
+    <div class="dr-acts">
+      <button class="dr-btn pri" id="drFocusBtn">${CFG.act_focus}</button>
+      ${nd.first_ref ? `<a class="dr-btn" href="/${nd.first_ref.study_hash}">${CFG.act_study}: ${esc(nd.first_ref.ref)}</a>` : ''}
+      <a class="dr-btn gold" href="/map/?person=${encodeURIComponent(nd.node_id)}">${CFG.act_map}</a>
+      <a class="dr-btn" href="/theology/?tab=kg&entity=${encodeURIComponent(nd.node_id)}">${CFG.act_kg}</a>
+    </div>
+    ${relHtml ? `<div style="margin-top:8px"><b style="font-size:12.5px">${CFG.dr_rels} (${edges.length})</b><div style="margin-top:4px">${relHtml}</div></div>` : ''}
+    <div id="drMeshEvents" style="margin-top:10px"></div>
+  `;
+  dr.classList.add('open');
+  loadTreePersonMesh(nd.node_id);
+  document.getElementById('drCloseBtn').onclick = closeDrawer;
+  document.getElementById('drFocusBtn').onclick = () => focusPerson(nd.node_id);
+  dr.querySelectorAll('[data-jump]').forEach(el => {
+    el.onclick = () => {
+      const target = nodeById.get(el.dataset.jump);
+      if(target) openDrawer(target);
+    };
+  });
+}
+
+
+async function loadTreePersonMesh(nodeId){
+  const el = document.getElementById('drMeshEvents');
+  if(!el || !nodeId) return;
+  try{
+    const res = await fetch(`/api/mesh/person/${encodeURIComponent(nodeId)}?lang=${encodeURIComponent(CFG.api_lang)}&limit=18`);
+    if(!res.ok) return;
+    const d = await res.json();
+    const list = d.events || [];
+    if(!list.length) return;
+    const rows = list.map(ev => {
+      const plc = (ev.places||[]).slice(0,2).map(pl => `<a style="color:var(--gold);text-decoration:none;font-size:11.5px" href="/map/?place=${encodeURIComponent(pl.node_id)}">📍 ${esc(pl.name)}</a>`).join(' ');
+      const tlL = ev.timeline_event_id ? `<a style="color:var(--pri);text-decoration:none;font-size:11.5px;font-weight:700" href="/timeline/?event=${encodeURIComponent(ev.timeline_event_id)}">⏳ ${esc(ev.year_label)}</a>` : `<span style="font-size:11.5px;color:var(--mut)">${esc(ev.year_label)}</span>`;
+      return `<div class="dr-rel" style="padding:6px 0;border-bottom:1px dashed var(--bd)">
+        <div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap">
+          <a style="font-weight:700;color:var(--pri);text-decoration:none" href="/#/group/${encodeURIComponent(ev.osis)}/${ev.chapter}">📖 ${esc(ev.ref_label)} · ${esc(ev.title)}</a>
+          ${tlL}
+        </div>
+        <div style="font-size:12px;color:var(--mut);margin-top:2px">${esc(ev.summary)}</div>
+        ${plc ? `<div style="margin-top:2px">${plc}</div>` : ''}
+      </div>`;
+    }).join('');
+    el.innerHTML = `<b style="font-size:12.5px">📜 Chronological Life Events (4-Way Mesh) (${list.length})</b><div style="margin-top:4px">${rows}</div>`;
+  }catch(_){}
+}
+
+function renderDAG(data){
+  lastData = data;
+  rootG.selectAll('*').remove();
+  nodePos.clear();
+
+  const nodes = data.nodes || [];
+  const edges = data.edges || [];
+  const parentEdges = edges.filter(e => e.rel_type !== 'SPOUSE_OF');
+  const spouseEdges = edges.filter(e => e.rel_type === 'SPOUSE_OF');
+
+  // Identify nodes that participate in at least one parent-child edge
+  const inHierarchy = new Set();
+  parentEdges.forEach(e => { inHierarchy.add(e.from); inHierarchy.add(e.to); });
+
+  const g = new dagre.graphlib.Graph();
+  g.setGraph({ rankdir: 'TB', nodesep: 28, ranksep: 64, marginx: 36, marginy: 36 });
+  g.setDefaultEdgeLabel(() => ({}));
+
+  // Add hierarchy nodes + solo focus node to Dagre
+  const floatingSpouses = [];
+  const spousePartner = new Map();
+  spouseEdges.forEach(e => {
+    if(!spousePartner.has(e.from)) spousePartner.set(e.from, e.to);
+    if(!spousePartner.has(e.to)) spousePartner.set(e.to, e.from);
+  });
+
+  nodes.forEach(nd => {
+    if(inHierarchy.has(nd.node_id) || nd.is_focus || !spousePartner.has(nd.node_id)){
+      g.setNode(nd.node_id, { width: NODE_W, height: NODE_H });
+    } else {
+      floatingSpouses.push(nd);
+    }
+  });
+  parentEdges.forEach(e => {
+    if(g.hasNode(e.from) && g.hasNode(e.to)){
+      g.setEdge(e.from, e.to);
+    }
+  });
+
+  dagre.layout(g);
+
+  // Record Dagre positions
+  g.nodes().forEach(nid => {
+    const p = g.node(nid);
+    if(p) nodePos.set(nid, { x: p.x, y: p.y });
+  });
+
+  // Place childless spouses neatly beside their partner, then run guaranteed row de-overlap pass!
+  const partnerOffsetCount = new Map();
+  floatingSpouses.forEach(nd => {
+    const partnerId = spousePartner.get(nd.node_id);
+    const pPos = nodePos.get(partnerId);
+    if(pPos){
+      const k = (partnerOffsetCount.get(partnerId) || 0) + 1;
+      partnerOffsetCount.set(partnerId, k);
+      nodePos.set(nd.node_id, { x: pPos.x + k * (NODE_W + 24), y: pPos.y });
+    } else {
+      nodePos.set(nd.node_id, { x: 0, y: 0 });
+    }
+  });
+
+  // Guaranteed zero-overlap pass: group nodes by horizontal rank row and enforce >= NODE_W + 24 spacing
+  const rows = [];
+  Array.from(nodePos.entries()).forEach(([nid, pos]) => {
+    let row = rows.find(r => Math.abs(r.y - pos.y) < NODE_H + 6);
+    if(!row){ row = { y: pos.y, items: [] }; rows.push(row); }
+    row.items.push({ nid, pos });
+  });
+  const minGap = NODE_W + 24;
+  rows.forEach(row => {
+    row.items.sort((a, b) => a.pos.x - b.pos.x);
+    for(let i = 1; i < row.items.length; i++){
+      const prev = row.items[i - 1].pos;
+      const cur = row.items[i].pos;
+      if(cur.x - prev.x < minGap){
+        cur.x = prev.x + minGap;
+      }
+    }
+  });
+
+  // 1. Draw parent->child curved Bezier edges
+  const edgeG = rootG.append('g').attr('class', 'edges');
+  parentEdges.forEach(e => {
+    const a = nodePos.get(e.from), b = nodePos.get(e.to);
+    if(!a || !b) return;
+    const x1 = a.x, y1 = a.y + NODE_H / 2;
+    const x2 = b.x, y2 = b.y - NODE_H / 2;
+    const midY = (y1 + y2) / 2;
+    const cls = e.rel_type === 'MOTHER_OF' ? 'edge-mother' : (e.rel_type === 'ANCESTOR_OF' ? 'edge-ancestor' : 'edge-father');
+    const arr = e.rel_type === 'MOTHER_OF' ? 'url(#arr-m)' : (e.rel_type === 'ANCESTOR_OF' ? 'url(#arr-a)' : 'url(#arr-f)');
+    edgeG.append('path')
+      .attr('class', 'edge-path ' + cls)
+      .attr('d', `M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}`)
+      .attr('marker-end', arr);
+  });
+
+  // 2. Draw spouse horizontal dashed curves
+  spouseEdges.forEach(e => {
+    const a = nodePos.get(e.from), b = nodePos.get(e.to);
+    if(!a || !b) return;
+    const left = a.x <= b.x ? a : b;
+    const right = a.x <= b.x ? b : a;
+    const x1 = left.x + NODE_W / 2, y1 = left.y;
+    const x2 = right.x - NODE_W / 2, y2 = right.y;
+    const bend = Math.abs(y1 - y2) < 8 ? -16 : 0;
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2 + bend;
+    edgeG.append('path')
+      .attr('class', 'edge-path edge-spouse')
+      .attr('d', `M ${x1} ${y1} Q ${mx} ${my}, ${x2} ${y2}`);
+  });
+
+  // 3. Draw crisp SVG person cards
+  const nodeG = rootG.append('g').attr('class', 'nodes');
+  nodes.forEach(nd => {
+    const pos = nodePos.get(nd.node_id);
+    if(!pos) return;
+    const grp = nodeG.append('g')
+      .attr('class', 'node-g')
+      .attr('transform', `translate(${pos.x - NODE_W / 2}, ${pos.y - NODE_H / 2})`)
+      .on('click', ev => { ev.stopPropagation(); openDrawer(nd); });
+
+    const fillCol = nd.is_focus ? 'var(--gold-bg)' : (nd.gender === 'female' ? 'var(--fem-bg)' : 'var(--card)');
+    const strokeCol = nd.is_focus ? 'var(--gold)' : (nd.is_spine ? 'var(--pri)' : (nd.gender === 'female' ? 'var(--fem)' : 'var(--bd)'));
+    const barCol = nd.is_focus ? 'var(--gold)' : (nd.gender === 'female' ? 'var(--fem)' : '#2b63a3');
+
+    grp.append('rect')
+      .attr('class', 'node-rect')
+      .attr('width', NODE_W).attr('height', NODE_H)
+      .attr('fill', fillCol).attr('stroke', strokeCol);
+
+    // Left gender/focus accent bar
+    grp.append('rect')
+      .attr('x', 0).attr('y', 0).attr('width', 5).attr('height', NODE_H)
+      .attr('rx', 3).attr('fill', barCol);
+
+    const dispName = nd.name.length > 13 ? nd.name.slice(0, 12) + '…' : nd.name;
+    grp.append('text').attr('class', 'node-name').attr('x', 13).attr('y', 23).text(dispName);
+
+    const cross = (nd.ot_mentions > 0 && nd.nt_mentions > 0) ? (' · OT+NT') : '';
+    const subTxt = `${nd.mention_count} ${CFG.dr_verses}${cross}`;
+    grp.append('text').attr('class', 'node-meta').attr('x', 13).attr('y', 42).text(subTxt);
+  });
+
+  svg.on('click', () => closeDrawer());
+  setTimeout(() => {
+    if(state.preset === 'messiah') centerOnFocus(false);
+    else fitToScreen(false);
+  }, 40);
+}
+
+function fitToScreen(animate){
+  const el = document.getElementById('treeSvg');
+  const w = el.clientWidth || 800, h = el.clientHeight || 560;
+  const bb = rootG.node().getBBox();
+  if(!bb.width || !bb.height) return;
+  const pad = 44;
+  const scale = Math.min(1.15, Math.max(0.18, Math.min((w - pad) / bb.width, (h - pad) / bb.height)));
+  const tx = (w - bb.width * scale) / 2 - bb.x * scale;
+  const ty = (h - bb.height * scale) / 2 - bb.y * scale;
+  const tr = d3.zoomIdentity.translate(tx, ty).scale(scale);
+  if(animate) svg.transition().duration(350).call(zoom.transform, tr);
+  else svg.call(zoom.transform, tr);
+}
+
+function centerOnFocus(animate){
+  if(!lastData || !lastData.focus_id || !nodePos.has(lastData.focus_id)){ fitToScreen(animate); return; }
+  const el = document.getElementById('treeSvg');
+  const w = el.clientWidth || 800, h = el.clientHeight || 560;
+  const p = nodePos.get(lastData.focus_id);
+  const scale = 0.92;
+  const tr = d3.zoomIdentity.translate(w / 2 - p.x * scale, h / 2 - p.y * scale).scale(scale);
+  if(animate) svg.transition().duration(350).call(zoom.transform, tr);
+  else svg.call(zoom.transform, tr);
+}
+
+async function loadTree(){
+  const badge = document.getElementById('statBadge');
+  const titleEl = document.getElementById('stageTitle');
+  badge.textContent = CFG.loading;
+  const qs = new URLSearchParams({ lang: CFG.api_lang, mode: state.mode });
+  if(state.mode === 'lineage'){
+    qs.set('preset', state.preset || 'patriarchs');
+  } else {
+    qs.set('root', state.root || 'David');
+    qs.set('up', String(state.up));
+    qs.set('down', String(state.down));
+    qs.set('include_siblings', state.siblings ? 'true' : 'false');
+  }
+  try{
+    const resp = await fetch('/api/kg/tree?' + qs.toString());
+    if(!resp.ok) throw new Error('HTTP ' + resp.status);
+    const data = await resp.json();
+    titleEl.textContent = data.title;
+    badge.textContent = CFG.stat_fmt.replace('{n}', data.node_count).replace('{e}', data.edge_count);
+    renderDAG(data);
+
+    const u = new URL(location.href);
+    ['mode','preset','root','up','down'].forEach(k => u.searchParams.delete(k));
+    if(state.mode === 'lineage'){
+      u.searchParams.set('preset', state.preset);
+    } else {
+      u.searchParams.set('root', data.focus_id || state.root);
+      u.searchParams.set('up', String(state.up));
+      u.searchParams.set('down', String(state.down));
+    }
+    history.replaceState(null, '', u);
+  }catch(err){
+    badge.textContent = 'Error: ' + err.message;
+  }
+}
+
+(function init(){
+  const sp = new URLSearchParams(location.search);
+  const rootParam = sp.get('root');
+  const presetParam = sp.get('preset');
+  if(rootParam){
+    state.mode = 'ego';
+    state.root = rootParam;
+    state.preset = '';
+    state.up = Math.min(4, Math.max(0, Number(sp.get('up') || 2)));
+    state.down = Math.min(4, Math.max(0, Number(sp.get('down') || 2)));
+  } else {
+    state.mode = 'lineage';
+    state.preset = presetParam || 'patriarchs';
+  }
+  syncControls();
+  loadTree();
+})();
+</script>
+<script src="/app/auth-sync.js?v=20261208d"></script>
+<script src="/app/app-shell.js?v=20261214u9"></script>
+</body>
+</html>

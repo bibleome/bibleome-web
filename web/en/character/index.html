@@ -1,0 +1,181 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Biblical Character Lifecycle Arc &amp; Homonym Disambiguation — Bibleome</title><meta name="description" content="Trace biblical characters across Early/Mid/Late canonical stages with alias unification, homonym disambiguation, and relationship links.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><script>(function(){var t=localStorage.getItem("bib_theme")||"auto";
+var d=t==="dark"||(t==="auto"&&!matchMedia("(prefers-color-scheme: light)").matches);
+if(!d)document.documentElement.classList.add("light");})();</script>
+<style>
+:root{
+  --bg:#0b1018; --bg2:#121a26; --card:#16202f; --line:#25344a;
+  --ink:#e9eef7; --muted:#8b9ab3; --accent:#5b8cff; --accent2:#2fd6a6;
+  --warn:#f2a33c; --bad:#ef5b6b; --ai:#8a7fd6; --head:#cbd6ea; --r:12px;
+}
+html.light{
+  --bg:#f6f8fc; --bg2:#eaeff7; --card:#ffffff; --line:#d5dde9;
+  --ink:#141c28; --muted:#4d5a70; --accent:#2f5fd0; --accent2:#0b8462;
+  --warn:#a86400; --bad:#c9334a; --ai:#5d4fc0; --head:#101826;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,"Noto Sans CJK TC","Noto Sans TC",sans-serif;
+  line-height:1.65;font-size:15.5px}
+.wrap{max-width:1080px;margin:0 auto;padding:22px 18px 92px}
+.topbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px}
+.topbar a{color:var(--accent);text-decoration:none;font-size:.92rem}
+.topbar a:hover{text-decoration:underline}
+.top-links{display:flex;gap:14px;align-items:center}
+.lang-pill{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:3px 12px;font-size:.84rem}
+h1{font-size:1.7rem;margin:8px 0 4px;color:var(--head)}
+h2{font-size:1.15rem;color:var(--head);border-left:4px solid var(--accent);padding-left:11px;margin:26px 0 12px}
+.sub{color:var(--muted);font-size:.93rem;margin:4px 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:15px 17px;margin:12px 0}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:4px 12px;font-size:.82rem;
+  background:var(--bg2);border:1px solid var(--line);color:var(--ink);cursor:pointer;text-decoration:none;font-family:inherit}
+.pill:hover,.pill.active{border-color:var(--accent);background:var(--accent);color:#fff}
+.badge{display:inline-block;border-radius:6px;padding:1px 8px;font-size:.75rem;font-weight:600;
+  background:var(--bg2);border:1px solid var(--line);color:var(--accent2)}
+.badge.warn{color:var(--warn);border-color:rgba(242,163,60,.45);background:rgba(242,163,60,.12)}
+.badge.ai{color:var(--ai);border-color:rgba(138,127,214,.45);background:rgba(138,127,214,.12)}
+.grid-books{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:8px;margin-top:10px}
+.bk-btn{display:flex;flex-direction:column;gap:2px;text-align:left;padding:9px 11px;border-radius:10px;
+  background:var(--card);border:1px solid var(--line);color:var(--ink);cursor:pointer;font-family:inherit}
+.bk-btn:hover,.bk-btn.on{border-color:var(--accent);background:var(--bg2)}
+.bk-btn b{font-size:.92rem;color:var(--head)}
+.bk-btn small{font-size:.74rem;color:var(--muted)}
+.bookends{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:700px){.bookends{grid-template-columns:1fr}}
+.prop-strip{display:flex;align-items:flex-end;gap:4px;overflow-x:auto;padding:14px 4px 6px;min-height:132px}
+.prop-col{display:flex;flex-direction:column;align-items:center;min-width:28px;cursor:pointer;text-decoration:none;color:var(--muted);font-size:.72rem}
+.prop-bar{width:20px;border-radius:5px 5px 0 0;background:var(--accent);transition:opacity .15s}
+.prop-col.spike .prop-bar{background:var(--warn)}
+.prop-col:hover .prop-bar{opacity:.8}
+.ch-box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0}
+.p-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.p-row:first-of-type{border-top:0}
+.p-row a{color:var(--accent);text-decoration:none;font-weight:700}
+.p-row a:hover{text-decoration:underline}
+.search-bar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.search-inp{flex:1 1 240px;background:var(--bg2);border:1px solid var(--line);color:var(--ink);
+  border-radius:999px;padding:9px 16px;font-size:.93rem;font-family:inherit;outline:none}
+.search-inp:focus{border-color:var(--accent)}
+.char-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:12px 0}
+.char-card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;text-align:left;color:var(--ink);font-family:inherit}
+.char-card:hover{border-color:var(--accent);background:var(--bg2)}
+.stage-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.stage-box{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:11px 13px}
+.stop-link{display:inline-block;margin:3px 4px 3px 0;padding:3px 9px;border-radius:7px;background:var(--card);
+  border:1px solid var(--line);color:var(--accent);text-decoration:none;font-size:.82rem}
+.stop-link:hover{border-color:var(--accent)}
+.warn-box{border-left:4px solid var(--warn);background:rgba(242,163,60,.09);border-radius:0 10px 10px 0;padding:11px 14px;margin:10px 0}
+.fab{position:fixed;right:14px;bottom:14px;display:flex;gap:8px;z-index:9}
+.fab a,.fab button{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:.85rem;text-decoration:none;color:var(--ink);cursor:pointer;font-family:inherit}
+</style><link rel="stylesheet" href="/app/app-shell.css?v=20261214u9">
+</head><body id="top"><div class="wrap">
+<div class="topbar">
+  <a href="/">← Back to Bibleome</a>
+  <div class="top-links">
+    <a href="/book/">Book Survey</a>
+    <a href="/tree/">Family Tree</a>
+    <a href="/docs/">Docs</a>
+    <a class="lang-pill" href="https://zh.bibleome.com/character/">繁體中文</a>
+  </div>
+</div>
+<h1>👤 Biblical Character Lifecycle Arc &amp; Homonym Disambiguation</h1>
+<p class="sub">Explore every biblical figure&#x27;s canonical lifecycle (Early / Mid / Late), unified aliases, relationship graph, and proactive homonym disambiguation.</p>
+
+<form class="search-bar" id="searchForm">
+  <input id="qInp" class="search-inp" type="search" placeholder="Search biblical character name or alias (e.g., Moses, Peter, Jacob, Judas, Zechariah)..." autocomplete="off">
+  <button type="submit" class="pill active">Search</button>
+</form>
+<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px" id="homChips"></div>
+<div id="charArc"></div>
+<div class="char-grid" id="charGrid"></div>
+
+<div class="fab"><button id="themeBtn" type="button"></button><a href="#top">↑ Top</a></div>
+<script>
+(function(){
+  var UI = {"ph": "Search biblical character name or alias (e.g., Moses, Peter, Jacob, Judas, Zechariah)...", "btn": "Search", "hom_lbl": "High-Collision Homonyms:", "mentions": "mentions", "books": "books", "aliases": "Aliases / Renamings", "first": "First Appearance", "hom_warn": "⚠️ Homonym Disambiguation Alert (Do NOT conflate these distinct individuals):", "rels": "Key Relationships & Co-Actors", "by_book": "Appearances Across Books", "arc": "Chronological Lifecycle Arc (Click Chapter to Study)", "stages": {"early": "🌱 Early Stage", "mid": "🔥 Mid Stage", "late": "🏁 Late Stage", "core": "📍 Core Appearances"}, "theme": {"auto": "🌗 Auto", "dark": "🌙 Dark", "light": "☀️ Light"}};
+  var isZh = false;
+  var btn=document.getElementById('themeBtn'), cur=localStorage.getItem('bib_theme')||'auto';
+  function isL(t){return t==='light'||(t==='auto'&&matchMedia('(prefers-color-scheme: light)').matches);}
+  function applyT(t){document.documentElement.classList.toggle('light',isL(t));btn.textContent=UI.theme[t];}
+  applyT(cur); btn.onclick=function(){cur=cur==='auto'?'dark':(cur==='dark'?'light':'auto');localStorage.setItem('bib_theme',cur);applyT(cur);};
+  function esc(s){return String(s||'').replace(/[&<>"']/g,function(m){return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m];});}
+
+  var qInp=document.getElementById('qInp'), grid=document.getElementById('charGrid'), arc=document.getElementById('charArc'), chips=document.getElementById('homChips');
+
+  async function doSearch(q){
+    var r=await fetch('/api/characters/search?q='+encodeURIComponent(q||'')+'&limit=36');
+    var d=await r.json();
+    if(!chips.innerHTML && d.homonym_chips){
+      chips.innerHTML='<span style="font-size:.82rem;color:var(--muted)">'+esc(UI.hom_lbl)+'</span>'
+        +d.homonym_chips.map(function(h){
+          var term=isZh?h.zh:h.en.split('/')[0].trim();
+          return '<button type="button" class="pill" data-q="'+esc(term)+'">'+esc(isZh?h.zh:h.en)+'</button>';
+        }).join('');
+      Array.prototype.forEach.call(chips.querySelectorAll('.pill'), function(el){
+        el.onclick=function(){ qInp.value=el.getAttribute('data-q'); doSearch(qInp.value); };
+      });
+    }
+    grid.innerHTML=(d.characters||[]).map(function(c){
+      return '<button class="char-card" data-id="'+esc(c.node_id)+'">'
+        +'<div style="display:flex;justify-content:space-between;gap:6px"><b>'+esc(c.name)+'</b><span class="badge">'+c.mentions+' '+UI.mentions+'</span></div>'
+        +'<div style="font-size:.8rem;color:var(--muted);margin-top:3px">'+esc(c.first_ref)+(c.books?' · '+c.books+' '+UI.books:'')+'</div>'
+        +(c.brief?'<div style="font-size:.83rem;color:var(--muted);margin-top:5px">'+esc(c.brief.slice(0,90))+'</div>':'')
+        +'</button>';
+    }).join('');
+    Array.prototype.forEach.call(grid.querySelectorAll('.char-card'), function(el){
+      el.onclick=function(){ loadArc(el.getAttribute('data-id')); };
+    });
+  }
+
+  async function loadArc(nid){
+    arc.innerHTML='<div class="card">Loading...</div>';
+    var r=await fetch('/api/character/'+encodeURIComponent(nid)+'/arc');
+    var d=await r.json();
+    try { history.replaceState(null,'','?id='+encodeURIComponent(d.node_id)); } catch(_){}
+    var aliases=[d.aliases_zh, d.aliases_en].filter(Boolean).join(' / ');
+    var homHtml=(d.homonyms&&d.homonyms.length)?('<div class="warn-box"><b>'+esc(UI.hom_warn)+'</b><div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">'
+      +d.homonyms.map(function(h){
+        return '<button type="button" class="pill" data-id="'+esc(h.node_id)+'">'+esc(h.name)+' ('+h.mentions+')</button>';
+      }).join('')+'</div></div>'):'';
+    var relHtml=(d.relations&&d.relations.length)?('<h2>'+esc(UI.rels)+'</h2><div class="card" style="display:flex;gap:6px;flex-wrap:wrap">'
+      +d.relations.map(function(x){
+        var cls=x.kind==='person'?'pill':'badge';
+        return '<span class="'+cls+'" '+(x.kind==='person'?'data-id="'+esc(x.node_id)+'"':'')+'>'+esc(x.rel_type)+': '+esc(x.name)+'</span>';
+      }).join('')+'</div>'):'';
+    var bkHtml=(d.by_book&&d.by_book.length)?('<h2>'+esc(UI.by_book)+'</h2><div class="card" style="display:flex;gap:6px;flex-wrap:wrap">'
+      +d.by_book.map(function(b){
+        return '<a class="pill" href="/book/?b='+b.book_no+'">'+esc(b.book_name)+' ×'+b.mentions+'</a>';
+      }).join('')+'</div>'):'';
+    var byStage={early:[],mid:[],late:[],core:[]};
+    (d.timeline||[]).forEach(function(st){ (byStage[st.stage]||byStage.core).push(st); });
+    var stKeys=['early','mid','late','core'].filter(function(k){return byStage[k].length>0;});
+    var stHtml=stKeys.map(function(k){
+      return '<div class="stage-box"><div style="font-weight:700;margin-bottom:6px">'+esc(UI.stages[k])+' ('+byStage[k].length+')</div>'
+        +byStage[k].map(function(st){
+          return '<a class="stop-link" href="/#/study/'+st.book_no+'/'+st.chapter+'">'+esc(st.book_name)+' '+st.chapter+':'+st.v_start+(st.mentions>1?' ×'+st.mentions:'')+'</a>';
+        }).join('')+'</div>';
+    }).join('');
+
+    arc.innerHTML='<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">'
+      +'<h2 style="margin:0;border:0;padding:0;font-size:1.35rem">'+esc(d.name)+' <small style="color:var(--muted);font-weight:400">'+esc(isZh?d.name_en:d.name_zh)+'</small></h2>'
+      +'<div style="display:flex;gap:6px;flex-wrap:wrap"><span class="badge">'+d.mentions+' '+UI.mentions+'</span><span class="badge ai">'+d.books+' '+UI.books+'</span>'+(d.era?'<span class="badge">'+esc(d.era)+'</span>':'')+'</div></div>'
+      +(d.brief?'<p style="margin:8px 0 4px">'+esc(d.brief)+'</p>':'')
+      +(aliases?'<div style="font-size:.84rem;color:var(--muted);margin-top:4px"><b>'+esc(UI.aliases)+'：</b>'+esc(aliases)+'</div>':'')
+      +(d.first_ref?'<div style="font-size:.84rem;color:var(--muted);margin-top:2px"><b>'+esc(UI.first)+'：</b>'+esc(d.first_ref)+'</div>':'')
+      +'</div>'+homHtml+relHtml+bkHtml
+      +(stHtml?'<h2>'+esc(UI.arc)+'</h2><div class="stage-grid">'+stHtml+'</div>':'');
+    Array.prototype.forEach.call(arc.querySelectorAll('[data-id]'), function(el){
+      el.onclick=function(){ loadArc(el.getAttribute('data-id')); window.scrollTo({top:0,behavior:'smooth'}); };
+    });
+  }
+
+  document.getElementById('searchForm').onsubmit=function(e){ e.preventDefault(); doSearch(qInp.value); };
+  var initId=new URLSearchParams(location.search).get('id');
+  doSearch('').then(function(){ if(initId) loadArc(initId); });
+})();
+</script></div>
+<script src="/app/auth-sync.js?v=20261208d"></script>
+<script src="/app/app-shell.js?v=20261214u9"></script>
+</body></html>

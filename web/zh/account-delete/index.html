@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>刪除帳號與所有個人資料 — Bibleome</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/logo.png">
+<link rel="alternate" hreflang="en" href="https://bibleome.com/account-delete/">
+<link rel="alternate" hreflang="zh-Hant" href="https://zh.bibleome.com/account-delete/">
+<script>(function(){var t=localStorage.getItem("bib_theme")||"auto";var d=t==="dark"||(t==="auto"&&!matchMedia("(prefers-color-scheme: light)").matches);if(!d)document.documentElement.classList.add("light");})();</script>
+<style>
+:root{--bg:#0f1218;--card:#171c26;--ink:#eef1f6;--muted:#9aa4b2;--line:#283142;--accent:#7aa2f7;--danger:#f7768e}
+html.light{--bg:#f8f7f4;--card:#ffffff;--ink:#1b2230;--muted:#5a6578;--line:#e3e0d8;--accent:#2b59c3;--danger:#c92a42}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang HK",sans-serif;background:var(--bg);color:var(--ink);line-height:1.75;padding:env(safe-area-inset-top) 16px calc(32px + env(safe-area-inset-bottom))}
+.wrap{max-width:780px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0 14px;border-bottom:1px solid var(--line);margin-bottom:22px}
+.brand{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:18px;color:var(--ink);text-decoration:none}
+.brand img{width:28px;height:28px;border-radius:7px}
+nav{display:flex;flex-wrap:wrap;gap:10px;font-size:13px}
+nav a{color:var(--muted);text-decoration:none;padding:4px 9px;border-radius:999px;border:1px solid var(--line)}
+nav a.on,nav a:hover{color:var(--ink);border-color:var(--accent)}
+main{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px 22px}
+h1{margin:0 0 6px;font-size:24px;line-height:1.3}
+.meta{color:var(--muted);font-size:13px;margin:0 0 20px}
+h2{margin:24px 0 8px;font-size:17px;color:var(--accent)}
+ul,ol{padding-left:20px;margin:8px 0 14px}
+li{margin-bottom:6px}
+.box{background:rgba(122,162,247,.08);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;padding:12px 14px;margin:14px 0}
+.box.danger{background:rgba(247,118,142,.08);border-left-color:var(--danger)}
+a{color:var(--accent)}
+.btn{display:inline-block;padding:10px 16px;border-radius:10px;background:var(--accent);color:#fff;text-decoration:none;font-weight:600;border:none;cursor:pointer;font-size:14px}
+.btn.danger{background:var(--danger)}
+footer{margin-top:24px;text-align:center;color:var(--muted);font-size:13px}
+</style>
+<link rel="stylesheet" href="/app/app-shell.css?v=20261214u9">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="/"><img src="/logo.png" alt="Bibleome">Bibleome</a>
+    <nav><a href="/privacy/" class="">隱私權政策</a><a href="/terms/" class="">服務條款</a><a href="/support/" class="">支援中心</a><a href="/account-delete/" class="on">刪除帳號</a><a href="https://bibleome.com/account-delete/">English</a></nav>
+  </header>
+  <main>
+    <h1>刪除帳號與所有個人資料</h1>
+    <p class="meta">符合 Google Play 與 Apple App Store 帳號刪除規範 · 最後更新: 2026-12-08</p>
+    
+<div class="box danger"><strong>立即永久刪除：</strong>刪除帳號後，系統會即時從資料庫徹底移除你的帳號、Google／Apple 登入綁定、登入工作階段（Token）、所有雲端筆記、收藏與閱讀進度，此操作無法復原。</div>
+<h2>方式一：於 Bibleome App 或網頁內一鍵刪除（即時生效）</h2>
+<ol>
+  <li>開啟 Bibleome App 或前往 <a href="/">zh.bibleome.com</a> 並登入你的帳號。</li>
+  <li>點擊底部導覽列或右上方的「<strong>我的 / 帳號</strong>」。</li>
+  <li>向下捲動至「危險區域」，點擊「<strong>永久刪除帳號與所有資料</strong>」並完成確認。</li>
+  <li>系統會立即呼叫 <code>DELETE /api/user/account</code> 徹底清除所有伺服器端個人資料並自動登出。</li>
+</ol>
+<h2>方式二：透過電郵申請刪除</h2>
+<p>若你暫時無法登入裝置，請使用原本註冊的電郵地址發信至 <a href="mailto:support@bibleome.com">support@bibleome.com</a>，主旨註明「<strong>申請刪除 Bibleome 帳號</strong>」，我們會在驗證身分後 7 個工作天內徹底刪除所有相關資料並回信確認。</p>
+<h2>會刪除哪些資料？</h2>
+<ul>
+  <li>帳號基本資料（<code>users</code>：電郵、顯示名稱、偏好語言）</li>
+  <li>第三方登入綁定（<code>user_identities</code>：Google / Apple ID 連結）</li>
+  <li>全部登入憑證與刷新權杖（<code>user_sessions</code>）</li>
+  <li>全部個人查經筆記（<code>user_notes</code>）及收藏與進度（<code>user_bookmarks</code>）</li>
+</ul>
+<p>我們不會在帳號刪除後保留上述任何個人資料副本。</p>
+
+  </main>
+  <footer>
+    <a href="/">返回 Bibleome</a> · <a href="mailto:support@bibleome.com">support@bibleome.com</a>
+  </footer>
+</div>
+<script src="/app/auth-sync.js?v=20261208d"></script>
+<script src="/app/app-shell.js?v=20261214u9"></script>
+</body>
+</html>

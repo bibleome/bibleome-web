@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>正典相反與張力經文對照（表面矛盾 × 四傳統視角）| Bibleome</title>
+<link rel="icon" href="/favicon.svg">
+<style>
+:root{--bg:#f8f9fb;--card:#ffffff;--ink:#1b2430;--muted:#5a6577;--line:#e2e7ef;--pri:#1f5fa8;--pri-soft:rgba(31,95,168,.10);--crimson:#b42318;--crimson-soft:rgba(180,35,24,.10);--amber:#9a5d08;--amber-soft:rgba(180,116,18,.13);--violet:#6941c6;--violet-soft:rgba(105,65,198,.11);--teal:#0e7490;--teal-soft:rgba(14,116,144,.11)}
+@media (prefers-color-scheme:dark){:root{--bg:#0f141b;--card:#171e28;--ink:#e7edf5;--muted:#9aa7b8;--line:#273244;--pri:#63a4ff;--pri-soft:rgba(99,164,255,.14);--crimson:#f97066;--crimson-soft:rgba(249,112,102,.15);--amber:#f0b356;--amber-soft:rgba(240,179,86,.15);--violet:#b692f6;--violet-soft:rgba(182,146,246,.16);--teal:#67e8f9;--teal-soft:rgba(103,232,249,.14)}}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang HK",sans-serif;background:var(--bg);color:var(--ink);line-height:1.65}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:14px 20px;position:sticky;top:0;z-index:20}
+.wrap{max-width:1140px;margin:0 auto;padding:0 16px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:850;font-size:17px;text-decoration:none;color:var(--ink)}
+.nav{display:flex;gap:12px;flex-wrap:wrap;font-size:13.5px}
+.nav a{color:var(--pri);text-decoration:none;font-weight:650}
+.hero{padding:26px 0 14px}
+.hero h1{margin:0 0 10px;font-size:28px;font-weight:850}
+.hero p{margin:0;color:var(--muted);max-width:920px;font-size:14.8px}
+.kpi-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin:18px 0 10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:12px 14px}
+.kpi .num{font-size:22px;font-weight:850;color:var(--crimson)}
+.kpi .lbl{font-size:12px;color:var(--muted);margin-top:2px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:16px 0 10px}
+input[type=search]{flex:1;min-width:220px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:14px}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 12px}
+.fbtn{padding:7px 13px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-size:13px;font-weight:700;cursor:pointer}
+.fbtn.active{background:var(--pri);color:#fff;border-color:var(--pri)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(350px,1fr));gap:14px;margin:12px 0 32px}
+.ocard{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--crimson);border-radius:12px;padding:16px 17px;display:flex;flex-direction:column;gap:8px}
+.ocard[data-type="dialectical_polarity"]{border-left-color:var(--violet)}
+.ocard[data-type="covenantal_reframing"]{border-left-color:var(--amber)}
+.ocard[data-type="perspective_divergence"]{border-left-color:var(--teal)}
+.otop{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;padding:2px 9px;border-radius:999px;font-weight:750}
+.p-apparent_contradiction{background:var(--crimson-soft);color:var(--crimson)}
+.p-dialectical_polarity{background:var(--violet-soft);color:var(--violet)}
+.p-covenantal_reframing{background:var(--amber-soft);color:var(--amber)}
+.p-perspective_divergence{background:var(--teal-soft);color:var(--teal)}
+.stars{font-size:12px;font-weight:800;color:var(--amber)}
+.ocard h3{margin:2px 0;font-size:16.8px;line-height:1.45}
+.pair-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.ref-btn{text-decoration:none;font-size:12.5px;font-weight:750;padding:4px 10px;border-radius:8px;background:var(--pri-soft);color:var(--pri);border:1px solid rgba(31,95,168,.22)}
+.ref-btn:hover{background:var(--pri);color:#fff}
+.vs-badge{font-weight:900;font-size:11.5px;color:var(--crimson);padding:1px 6px;border-radius:6px;background:var(--crimson-soft)}
+.subtitles{font-size:12.2px;color:var(--muted)}
+.clash-box{padding:9px 11px;border-radius:9px;background:var(--crimson-soft);font-size:13.6px;line-height:1.58}
+.ctx-box{padding:8px 11px;border-radius:9px;background:var(--bg);font-size:13.2px;line-height:1.55;color:var(--muted)}
+details{margin-top:2px}
+summary{cursor:pointer;font-size:12.8px;font-weight:750;color:var(--pri)}
+.trad-box{margin-top:7px;padding:9px 11px;border-radius:9px;background:var(--bg);border-left:3px solid var(--pri);font-size:13.2px;line-height:1.58}
+.callout{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--pri);border-radius:12px;padding:15px 18px;margin:18px 0;font-size:13.6px;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:18px 0 30px;color:var(--muted);font-size:12.5px;margin-top:24px}
+</style>
+<link rel="stylesheet" href="/app/app-shell.css?v=20261214u9">
+</head>
+<body>
+<header>
+  <div class="wrap topbar">
+    <a class="brand" href="/">📖 Bibleome · 正典相反與張力對照</a>
+    <nav class="nav">
+      <a href="/">首頁查經</a>
+      <a href="/answer/">循證問答</a><a href="/motifs/">🧵 正典母題（182）</a>
+      <a href="/meaning/">💡 跨詞深層呼應</a>
+      <a href="/scholar/">🧪 現代七科對碰</a>
+      <a href="/docs/">📚 文件中心</a>
+      <a href="https://bibleome.com/opposite/">English</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>⚖️ 正典相反與張力經文對照</h1>
+    <p>不迴避棘手難題，亦不靠粗暴護教強行抹平。Bibleome 以 <b>「高主題相關 × 立場／極性相反」</b> 演算法掃描自家 OIA 語意層與 182 條正典母題，再經嚴格盲審淘汰單純相似對，專門呈現<b>表面神學矛盾、正典兩極張力、盟約制度翻轉與跨文體視角對撞</b>——誠實直指衝突點、列出文體與處境差異，並客觀並列猶太、天主教、東正教與新教四傳統的詮釋路徑。</p>
+    <div class="kpi-bar">
+      <div class="kpi"><div class="num" id="k-ver">—</div><div class="lbl">已核實相反／張力經文對</div></div>
+      <div class="kpi"><div class="num" id="k-ac" style="color:var(--crimson)">—</div><div class="lbl">❓ 表面神學矛盾</div></div>
+      <div class="kpi"><div class="num" id="k-dp" style="color:var(--violet)">—</div><div class="lbl">⚖️ 正典兩極張力</div></div>
+      <div class="kpi"><div class="num" id="k-cr" style="color:var(--amber)">—</div><div class="lbl">🔄 盟約與制度翻轉</div></div>
+    </div>
+  </section>
+
+  <section class="controls">
+    <input id="q" type="search" placeholder="篩選本頁書卷、主題或衝突點（如：祭司、烈怒、約、約伯、希伯來書、行為、潔淨）…">
+    <button class="fbtn sc-btn active" data-sc="3">全部（≥3★）</button>
+    <button class="fbtn sc-btn" data-sc="4">★★★★☆ ≥4/5 尖銳</button>
+  </section>
+
+  <section class="tabs">
+    <button class="fbtn tt-btn active" data-tt="">全部分類</button>
+    <button class="fbtn tt-btn" data-tt="apparent_contradiction">❓ 表面神學矛盾</button>
+    <button class="fbtn tt-btn" data-tt="dialectical_polarity">⚖️ 正典兩極張力</button>
+    <button class="fbtn tt-btn" data-tt="covenantal_reframing">🔄 盟約與制度翻轉</button>
+    <button class="fbtn tt-btn" data-tt="perspective_divergence">🔀 敘事／處境視角張力</button>
+  </section>
+
+  <div id="count-line" style="font-size:13px;color:var(--muted);margin-bottom:8px"></div>
+  <section id="grid" class="grid"></section>
+
+  <section class="callout">方法誠信與增量說明：標示「表面神學矛盾」並不武斷定性聖經出錯，列出「處境差異」亦不強行抹平真實詮釋張力；每張卡片均直視文本摩擦並恪守四傳統中立。目前資料由首批 <b>1,600+ 段 v10 OIA</b>（橫跨全 66 卷）與 182 條母題零 GPU 掘出，將隨全聖經 OIA 批次推進持續擴展。</section>
+</main>
+
+<footer class="wrap">
+  由 Bibleome 正典意思聯網驅動 · 公開唯讀 API：/api/opposites · 恪守猶太／天主教／東正教／新教四傳統神學中立
+</footer>
+
+<script>
+const LANG = 'zh-HK';
+const IS_EN = LANG === 'en';
+let CUR_TT = '';
+let CUR_SC = 3;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const ttIcon = t => ({apparent_contradiction:'❓', dialectical_polarity:'⚖️', covenantal_reframing:'🔄', perspective_divergence:'🔀'}[t] || '⚖️');
+
+async function loadOpposites(){
+  const q = (document.getElementById('q').value || '').trim();
+  const url = `/api/opposites?lang=${encodeURIComponent(LANG)}&tension_type=${encodeURIComponent(CUR_TT)}&min_score=${CUR_SC}&q=${encodeURIComponent(q)}&limit=200`;
+  const r = await fetch(url);
+  const d = await r.json();
+  const st = d.stats || {};
+  const bt = st.by_type || {};
+  document.getElementById('k-ver').textContent = st.verified_count ?? 0;
+  document.getElementById('k-ac').textContent = bt.apparent_contradiction ?? 0;
+  document.getElementById('k-dp').textContent = bt.dialectical_polarity ?? 0;
+  document.getElementById('k-cr').textContent = bt.covenantal_reframing ?? 0;
+
+  const items = d.items || [];
+  document.getElementById('count-line').textContent = IS_EN
+    ? `Showing ${items.length} verified tension/opposite pairs (Blind Critic rejected ${st.rejected_count||0}/${st.total_audited||0} merely similar pairs) · Click either verse to open its OIA study page`
+    : `顯示 ${items.length} 對已核實相反／張力經文對（盲審已嚴格淘汰 ${st.rejected_count||0}/${st.total_audited||0} 對單純相似對）· 點擊任意經文直接跳轉該段 OIA 查經頁`;
+
+  const grid = document.getElementById('grid');
+  if(!items.length){
+    grid.innerHTML = `<p style="color:var(--muted)">${IS_EN ? 'No matching tension pairs.' : '找不到相符的相反／張力經文對。'}</p>`;
+    return;
+  }
+  grid.innerHTML = items.map(x => {
+    const stars = '★'.repeat(Math.min(5, x.critic_score || 3));
+    const urlA = `/#/study/${x.book_a}/${x.ch_a}?v=${x.vs_a}`;
+    const urlB = `/#/study/${x.book_b}/${x.ch_b}?v=${x.vs_b}`;
+    return `<article class="ocard" data-type="${esc(x.tension_type)}">
+      <div class="otop">
+        <span class="pill p-${esc(x.tension_type)}">${ttIcon(x.tension_type)} ${esc(x.tension_label)}</span>
+        <span class="stars">${stars} (${x.critic_score}/5)</span>
+      </div>
+      <h3>${esc(x.headline)}</h3>
+      <div class="pair-row">
+        <a class="ref-btn" href="${urlA}">📖 ${esc(x.ref_a)}</a>
+        <span class="vs-badge">VS</span>
+        <a class="ref-btn" href="${urlB}">📖 ${esc(x.ref_b)}</a>
+      </div>
+      <div class="subtitles">${esc(x.title_a)}  ⚡  ${esc(x.title_b)}</div>
+      <div class="clash-box"><b>${IS_EN ? 'Surface Clash / Tension:' : '⚡ 衝突／張力焦點：'}</b> ${esc(x.clash)}</div>
+      <div class="ctx-box"><b>${IS_EN ? 'Textual & Context Difference:' : '🧭 文體與處境差異：'}</b> ${esc(x.context_diff)}</div>
+      <details>
+        <summary>${IS_EN ? 'Four-Tradition Perspectives (Jewish / Catholic / Orthodox / Protestant) ↘' : '展開四傳統詮釋視角（猶太／天主教／東正教／新教）↘'}</summary>
+        <div class="trad-box">${esc(x.four_traditions)}</div>
+      </details>
+    </article>`;
+  }).join('');
+}
+
+document.querySelectorAll('.tt-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.tt-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    CUR_TT = btn.dataset.tt || '';
+    loadOpposites();
+  };
+});
+document.querySelectorAll('.sc-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.sc-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    CUR_SC = Number(btn.dataset.sc || 3);
+    loadOpposites();
+  };
+});
+document.getElementById('q').addEventListener('input', () => loadOpposites());
+loadOpposites();
+</script>
+<script src="/app/app-shell.js?v=20261214u9"></script>
+</body>
+</html>

@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+<script>
+(function(){
+  var qLang = new URLSearchParams(location.search).get("lang");
+  var isEn = qLang ? qLang.toLowerCase().startsWith("en")
+    : (/(^|\.)bibleome\.com$/.test(location.hostname) && !/^zh\./.test(location.hostname));
+  document.documentElement.lang = qLang || (isEn ? "en" : "zh-Hant-HK");
+  var t = localStorage.getItem("bib_theme") || "auto";
+  var d = t === "dark" || (t === "auto" && !matchMedia("(prefers-color-scheme: light)").matches);
+  if (!d) document.documentElement.classList.add("light");
+})();
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5">
+<title>查經影片庫 · OIA Study Videos — Bibleome</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{
+  --bg:#f7f5f0; --card:#ffffff; --bg2:#f1ede4; --tx:#1d2433; --mut:#5c667a; --bd:#dfd9cc;
+  --pri:#1f5fa8; --pri-bg:#eaf2fc; --gold:#b87814; --gold-bg:#fdf4e3;
+  --ok:#1b7a4a; --ok-bg:#e8f6ee;
+}
+:root:not(.light){
+  --bg:#0f141e; --card:#171f2e; --bg2:#1e283b; --tx:#e8edf5; --mut:#9aa7bd; --bd:#29354a;
+  --pri:#6aa6ff; --pri-bg:#1a2b45; --gold:#f0b94f; --gold-bg:#332814;
+  --ok:#4cd38c; --ok-bg:#143024;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang HK",sans-serif;background:var(--bg);color:var(--tx)}
+.topbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:30}
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--tx);font-weight:800;font-size:17px}
+.brand small{font-weight:700;color:var(--pri);font-size:12px;background:var(--pri-bg);padding:2px 9px;border-radius:999px}
+.navlinks{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:13px}
+.navlinks a,.navlinks button{text-decoration:none;color:var(--tx);padding:5px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);font-weight:600;cursor:pointer;font-size:13px}
+.navlinks a:hover,.navlinks button:hover{border-color:var(--pri);color:var(--pri)}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 16px 60px}
+.hero{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px 20px;margin-bottom:16px}
+.hero h1{margin:0 0 6px;font-size:clamp(20px,3vw,26px);font-weight:850}
+.hero p{margin:0;color:var(--mut);font-size:14px;line-height:1.6}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:14px 0 12px}
+.search-box{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.search-box input,.search-box select{padding:8px 12px;border-radius:9px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:13.5px}
+.search-box input{min-width:210px}
+.pills{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.pill{padding:5px 11px;border-radius:999px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:12.5px;font-weight:600;cursor:pointer}
+.pill.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.statline{font-size:13px;color:var(--mut);margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .15s}
+.card:hover{border-color:var(--pri)}
+.media{background:#000;position:relative;aspect-ratio:16/9}
+.media video,.media iframe{width:100%;height:100%;display:block;border:0;object-fit:contain;background:#000}
+.body{padding:14px 15px;display:flex;flex-direction:column;gap:8px;flex:1}
+.badges{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.badge{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px}
+.b-ref{background:var(--pri-bg);color:var(--pri)}
+.b-dur{background:var(--gold-bg);color:var(--gold)}
+.b-src{background:var(--ok-bg);color:var(--ok)}
+.card h3{margin:0;font-size:16px;line-height:1.38}
+.meta{font-size:12.5px;color:var(--mut)}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:8px;border-top:1px solid var(--bd)}
+.oia-btn{text-decoration:none;background:var(--pri);color:#fff;padding:7px 12px;border-radius:9px;font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:5px}
+.oia-btn:hover{opacity:.9}
+.pager{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:24px}
+.pg-btn{padding:7px 13px;border-radius:9px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:13.5px;font-weight:700;cursor:pointer}
+.pg-btn:hover:not(:disabled){border-color:var(--pri);color:var(--pri)}
+.pg-btn.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.pg-btn:disabled{opacity:.45;cursor:not-allowed}
+.empty{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:34px 20px;text-align:center;color:var(--mut)}
+</style>
+<link rel="stylesheet" href="/app/app-shell.css?v=20261214u9"></head>
+<body>
+<div class="topbar">
+  <a class="brand" href="/">Bibleome <small id="brandTag">查經影片庫</small></a>
+  <div class="navlinks">
+    <a href="/" id="navRead">📖 讀經</a>
+    <a href="/groups/" id="navGroups">📚 群組 OIA</a>
+    <a href="/hashtags/" id="navTags"># 標籤</a>
+    <a id="langSwitch" href="#">🌐</a>
+    <button id="themeBtn" onclick="toggleTheme()">🌓</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="hero">
+    <h1 id="heroH1">🎬 歸納式查經影片庫（OIA）</h1>
+    <p id="heroP">每條影片均由已驗證嘅 Bibleome OIA 內容自動生成：和合本經文直讀 → 觀察 O → 解釋 I → 核心洞見 → 開放應用 A，僅供線上串流收看。點擊每條影片下方即可直達對應段落嘅完整 OIA 查經頁。</p>
+  </div>
+
+  <div class="controls">
+    <div class="search-box">
+      <input id="qInput" type="search" placeholder="搜尋書卷或標題…">
+      <button class="pg-btn" onclick="applySearch()" id="searchBtn">搜尋</button>
+      <select id="sizeSel" onchange="changePageSize(this.value)">
+        <option value="6" id="opt6">每頁 6 條</option>
+        <option value="12" id="opt12">每頁 12 條</option>
+        <option value="24" id="opt24">每頁 24 條</option>
+      </select>
+    </div>
+    <div class="statline" id="statLine" style="margin:0">載入中…</div>
+  </div>
+
+  <div class="pills" id="bookPills"></div>
+  <div class="grid" id="vidGrid"></div>
+  <div class="pager" id="pager"></div>
+</div>
+
+<script>
+const IS_EN = document.documentElement.lang.toLowerCase().startsWith("en");
+const S = IS_EN ? {
+  brandTag: "Study Videos",
+  navRead: "📖 Read",
+  navGroups: "📚 Group OIA",
+  navTags: "# Hashtags",
+  langLabel: "中文版影片",
+  langHref: "https://zh.bibleome.com/video/",
+  heroH1: "🎬 Inductive Bible Study Videos (OIA)",
+  heroP: "Each video is generated deterministically from verified Bibleome OIA study notes (Scripture Reading → Observation → Interpretation → Insight → Application) for online streaming. Click any card below to jump straight to its full OIA study page.",
+  searchPh: "Search book or title…",
+  searchBtn: "Search",
+  perPage: n => `${n} / page`,
+  allBooks: "All Books",
+  openOia: "📖 Open OIA Study →",
+  prev: "← Prev",
+  next: "Next →",
+  empty: "No generated English study videos match this filter yet.",
+  stat: (tot, p, tp) => `${tot} video${tot===1?"":"s"} · Page ${p} / ${tp}`,
+  srcLocal: "Online Stream",
+  srcYt: "YouTube",
+} : {
+  brandTag: "查經影片庫",
+  navRead: "📖 讀經",
+  navGroups: "📚 群組 OIA",
+  navTags: "# 處境標籤",
+  langLabel: "English Videos",
+  langHref: "https://bibleome.com/video/",
+  heroH1: "🎬 歸納式查經影片庫（OIA）",
+  heroP: "每條影片均由已驗證嘅 Bibleome OIA 內容自動生成：和合本經文直讀 → 觀察 O → 解釋 I → 核心洞見 → 開放應用 A，僅供線上串流收看。點擊每條影片下方即可直達對應段落嘅完整 OIA 查經頁。",
+  searchPh: "搜尋書卷或標題…",
+  searchBtn: "搜尋",
+  perPage: n => `每頁 ${n} 條`,
+  allBooks: "全部書卷",
+  openOia: "📖 打開 OIA 查經頁 →",
+  prev: "← 上一頁",
+  next: "下一頁 →",
+  empty: "暫時未有符合條件嘅查經影片。",
+  stat: (tot, p, tp) => `共 ${tot} 條查經影片 · 第 ${p} / ${tp} 頁`,
+  srcLocal: "線上串流",
+  srcYt: "YouTube",
+};
+
+document.getElementById("brandTag").textContent = S.brandTag;
+document.getElementById("navRead").textContent = S.navRead;
+document.getElementById("navGroups").textContent = S.navGroups;
+document.getElementById("navTags").textContent = S.navTags;
+document.getElementById("langSwitch").textContent = "🌐 " + S.langLabel;
+document.getElementById("langSwitch").href = S.langHref;
+document.getElementById("heroH1").textContent = S.heroH1;
+document.getElementById("heroP").textContent = S.heroP;
+document.getElementById("qInput").placeholder = S.searchPh;
+document.getElementById("searchBtn").textContent = S.searchBtn;
+document.getElementById("opt6").textContent = S.perPage(6);
+document.getElementById("opt12").textContent = S.perPage(12);
+document.getElementById("opt24").textContent = S.perPage(24);
+
+function toggleTheme(){
+  const isLight = document.documentElement.classList.toggle("light");
+  localStorage.setItem("bib_theme", isLight ? "light" : "dark");
+}
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function fmtDur(s){
+  if (!s) return "";
+  const m = Math.floor(s / 60), r = Math.round(s % 60);
+  return `${m}:${String(r).padStart(2, "0")}`;
+}
+
+const urlP = new URLSearchParams(location.search);
+const rawPs = parseInt(urlP.get("page_size") || "6", 10);
+const rawPg = parseInt(urlP.get("page") || "1", 10);
+const rawBk = parseInt(urlP.get("book") || "0", 10);
+const STATE = {
+  page: Number.isFinite(rawPg) && rawPg >= 1 ? rawPg : 1,
+  pageSize: [6, 12, 24].includes(rawPs) ? rawPs : 6,
+  book: Number.isFinite(rawBk) && rawBk > 0 ? rawBk : 0,
+  q: (urlP.get("q") || "").trim(),
+};
+document.getElementById("sizeSel").value = String(STATE.pageSize);
+document.getElementById("qInput").value = STATE.q;
+document.getElementById("qInput").addEventListener("keydown", e => { if (e.key === "Enter") applySearch(); });
+
+function syncUrl(){
+  const p = new URLSearchParams();
+  if (STATE.page > 1) p.set("page", String(STATE.page));
+  if (STATE.pageSize !== 6) p.set("page_size", String(STATE.pageSize));
+  if (STATE.book > 0) p.set("book", String(STATE.book));
+  if (STATE.q) p.set("q", STATE.q);
+  const qs = p.toString();
+  history.replaceState(null, "", location.pathname + (qs ? "?" + qs : ""));
+}
+
+function applySearch(){
+  STATE.q = document.getElementById("qInput").value.trim();
+  STATE.page = 1;
+  window.addEventListener("pageshow", e => { if (e.persisted) loadVideos(); });
+loadVideos();
+}
+function changePageSize(v){
+  const n = parseInt(v, 10);
+  STATE.pageSize = [6, 12, 24].includes(n) ? n : 6;
+  STATE.page = 1;
+  loadVideos();
+}
+function selectBook(bno){
+  STATE.book = bno;
+  STATE.page = 1;
+  loadVideos();
+}
+function goPage(p){
+  STATE.page = p;
+  loadVideos();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+async function loadVideos(){
+  syncUrl();
+  const qs = new URLSearchParams({
+    page: String(STATE.page),
+    page_size: String(STATE.pageSize),
+    lang: IS_EN ? "en" : "zh",
+  });
+  if (STATE.book > 0) qs.set("book", String(STATE.book));
+  if (STATE.q) qs.set("q", STATE.q);
+  qs.set("_ts", String(Date.now()));
+  const res = await fetch("/api/videos?" + qs.toString(), { cache: "no-store" });
+  if (!res.ok) {
+    document.getElementById("statLine").textContent = "HTTP " + res.status;
+    return;
+  }
+  const data = await res.json();
+  STATE.page = data.page;
+
+  document.getElementById("statLine").textContent = S.stat(data.total, data.page, data.total_pages);
+
+  const pills = document.getElementById("bookPills");
+  const allBtn = `<button class="pill ${STATE.book===0?"on":""}" onclick="selectBook(0)">${esc(S.allBooks)} (${(data.books||[]).reduce((a,b)=>a+b.count,0)})</button>`;
+  pills.innerHTML = allBtn + (data.books || []).map(b =>
+    `<button class="pill ${STATE.book===b.book_no?"on":""}" onclick="selectBook(${b.book_no})">${esc(IS_EN ? b.name_en : b.name_zh)} (${b.count})</button>`
+  ).join("");
+
+  const grid = document.getElementById("vidGrid");
+  if (!data.items || !data.items.length) {
+    grid.innerHTML = `<div class="empty" style="grid-column:1/-1">${esc(S.empty)}</div>`;
+  } else {
+    grid.innerHTML = data.items.map(it => {
+      const ref = IS_EN ? it.ref_en : it.ref_zh;
+      const dur = fmtDur(it.duration_s);
+      const voiceShort = (it.voice || "").replace("yue-HK-Chirp3-HD-", "").replace("en-US-Chirp3-HD-", "").replace("zh-HK-", "");
+      const mediaHtml = it.mp4_url
+        ? `<video controls playsinline preload="metadata" controlsList="nodownload noremoteplayback" disablePictureInPicture oncontextmenu="return false" src="${esc(it.mp4_url)}"></video>`
+        : `<iframe src="https://www.youtube.com/embed/${esc(it.youtube_id)}" allowfullscreen loading="lazy"></iframe>`;
+      const metaParts = [
+        voiceShort ? `🎙️ ${voiceShort}` : "",
+        it.updated_at || "",
+      ].filter(Boolean).join(" · ");
+      return `<article class="card">
+        <div class="media" oncontextmenu="return false">${mediaHtml}</div>
+        <div class="body">
+          <div class="badges">
+            <span class="badge b-ref">${esc(ref)}</span>
+            ${dur ? `<span class="badge b-dur">⏱ ${esc(dur)}</span>` : ""}
+            <span class="badge b-src">${esc(it.mp4_url ? S.srcLocal : S.srcYt)}</span>
+          </div>
+          <h3>${esc(it.title)}</h3>
+          <div class="meta">${esc(metaParts)}</div>
+          <div class="foot">
+            <a class="oia-btn" href="${esc(it.oia_url)}">${esc(S.openOia)}</a>
+          </div>
+        </div>
+      </article>`;
+    }).join("");
+
+    const vids = Array.from(grid.querySelectorAll("video"));
+    vids.forEach(v => v.addEventListener("play", () => {
+      vids.forEach(o => { if (o !== v) o.pause(); });
+    }));
+  }
+
+  const pager = document.getElementById("pager");
+  if (data.total_pages <= 1) {
+    pager.innerHTML = "";
+  } else {
+    let html = `<button class="pg-btn" ${data.page<=1?"disabled":""} onclick="goPage(${data.page-1})">${esc(S.prev)}</button>`;
+    for (let p = 1; p <= data.total_pages; p++) {
+      if (p === 1 || p === data.total_pages || Math.abs(p - data.page) <= 2) {
+        html += `<button class="pg-btn ${p===data.page?"on":""}" onclick="goPage(${p})">${p}</button>`;
+      } else if (Math.abs(p - data.page) === 3) {
+        html += `<span style="color:var(--mut);padding:0 4px">…</span>`;
+      }
+    }
+    html += `<button class="pg-btn" ${data.page>=data.total_pages?"disabled":""} onclick="goPage(${data.page+1})">${esc(S.next)}</button>`;
+    pager.innerHTML = html;
+  }
+}
+
+loadVideos();
+</script>
+<script src="/app/auth-sync.js?v=20261208d" defer></script><script src="/app/app-shell.js?v=20261214u9" defer></script></body>
+</html>

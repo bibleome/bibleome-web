@@ -1,0 +1,351 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>User Guide — Bibleome</title>
+<meta name="description" content="How every Bibleome feature works, where to click, and when to use it—every example is a live clickable link you can try immediately.">
+<script>(function(){var t=localStorage.getItem("bib_theme")||"auto";
+var d=t==="dark"||(t==="auto"&&!matchMedia("(prefers-color-scheme: light)").matches);
+if(!d)document.documentElement.classList.add("light");})();</script>
+<style>
+:root{
+  --bg:#0b1018; --bg2:#121a26; --card:#16202f; --line:#25344a;
+  --ink:#e9eef7; --muted:#8b9ab3; --accent:#5b8cff; --accent2:#2fd6a6;
+  --warn:#f2a33c; --bad:#ef5b6b; --ai:#8a7fd6; --r:12px;
+  --gk:#ffd9a8; --sig-c:#7df0cd; --sig-d:#ffc06b; --head:#cbd6ea;
+}
+html.light{
+  --bg:#f6f8fc; --bg2:#eaeff7; --card:#ffffff; --line:#d5dde9;
+  --ink:#141c28; --muted:#4d5a70; --accent:#2f5fd0; --accent2:#0b8462;
+  --warn:#a86400; --bad:#c9334a; --ai:#5d4fc0;
+  --head:#101826; --gk:#6b4310; --sig-c:#05684c; --sig-d:#6d4200;
+}
+html.light .tag.new{background:#d5f7ed}
+html.light .tag.zh{background:#dfe9ff}
+html.light .tag.lock{background:#ffeccd}
+html.light .tag.ai{background:#e6e1ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Inter","Noto Sans",sans-serif;
+  line-height:1.78;font-size:16px}
+.wrap{max-width:820px;margin:0 auto;padding:24px 18px 90px}
+h1{font-size:1.75rem;margin:18px 0 4px}
+h2{font-size:1.25rem;color:var(--head);border-left:4px solid var(--accent);
+   padding-left:12px;margin:46px 0 14px}
+h3{font-size:1.05rem;color:var(--head);margin:28px 0 6px}
+h4{font-size:.98rem;color:var(--head);margin:18px 0 4px}
+p{margin:10px 0}
+a{color:var(--accent)}
+.sub{color:var(--muted);font-size:.95rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+      padding:16px 18px;margin:14px 0}
+ul,ol{padding-left:22px;margin:8px 0}
+li{margin:6px 0}
+hr{border:0;border-top:1px solid var(--line);margin:38px 0}
+.try{display:inline-block;background:var(--bg2);border:1px solid var(--accent);
+  border-radius:999px;padding:5px 14px;margin:5px 6px 5px 0;font-size:.9rem;
+  text-decoration:none;color:var(--accent);font-weight:650}
+.try:hover{background:var(--accent);color:var(--bg)}
+.try .w{opacity:.78;font-weight:400}
+.trys{margin:10px 0 4px}
+.ui{display:inline-block;background:var(--bg2);border:1px solid var(--line);
+  border-radius:7px;padding:0 7px;font-size:.9rem;white-space:nowrap}
+.tag{display:inline-block;border-radius:6px;padding:1px 9px;font-size:.78rem;
+     margin-right:6px;vertical-align:1px}
+.tag.new{background:#123b2e;color:var(--sig-c)}
+.tag.zh{background:#1a2740;color:#9fc0ff}
+.tag.lock{background:#3b2d12;color:var(--sig-d)}
+.tag.ai{background:#2a2450;color:#c3b8ff}
+.q{color:var(--accent2);font-weight:700}
+.limits{border-left:3px solid var(--warn);background:var(--bg2);
+        border-radius:0 8px 8px 0;padding:10px 14px;margin:12px 0;font-size:.93rem}
+.limits b{color:var(--warn)}
+.honest{border-left:3px solid var(--accent2);background:var(--bg2);
+        border-radius:0 8px 8px 0;padding:10px 14px;margin:12px 0;font-size:.93rem}
+.toc{columns:2;column-gap:28px;font-size:.92rem}
+.toc a{display:block;padding:2px 0;text-decoration:none}
+.toc a:hover{text-decoration:underline}
+@media(max-width:600px){.toc{columns:1}}
+.siglist{list-style:none;padding-left:0}
+.siglist li{border-bottom:1px solid var(--line);padding:9px 0}
+.siglist li:last-child{border-bottom:none}
+.siglist .nm{font-weight:700}
+.fab{position:fixed;right:14px;bottom:76px;display:flex;gap:8px;z-index:9}
+@media(min-width:1024px){.fab{bottom:14px}}
+.fab a,.fab button{background:var(--card);border:1px solid var(--line);
+  border-radius:999px;padding:8px 14px;font-size:.85rem;text-decoration:none;
+  color:var(--ink);cursor:pointer;font-family:inherit;line-height:1.3}
+.fab button:hover,.fab a:hover{border-color:var(--accent)}
+</style><link rel="stylesheet" href="/app/app-shell.css?v=20261215d">
+</head><body><div class="wrap">
+
+<p class="sub"><a href="/">← Back to Bibleome</a></p>
+<h1>User Guide</h1>
+<p class="sub">What question each feature answers, where to click, and when to use it. Every example below is a <b>live link</b>—click to try it immediately.</p>
+
+<div class="card">
+<p><b>How is this page different from <a href="/method/">Methodology</a>?</b></p>
+<ul>
+<li><b>This page (User Guide)</b> — What features exist, how to use them, and where to click. Written for everyday readers with zero technical background.</li>
+<li><b><a href="/method/">Methodology</a></b> — How every number is calculated, where AI is used, and our known limits. Read that page if you want to audit or challenge our math.</li>
+</ul>
+<p class="sub">Bibleome in one sentence: <b>Humans read a few verses at a time; software "reads" all 31,002 verses at once</b>—making whole-Bible patterns visible at a glance.</p>
+</div>
+
+<h2 id="toc">Contents</h2>
+<div class="toc">
+<a href="#start">◦ 30-Second Quick Start</a>
+<a href="#omni">◦ One Unified Search Box</a>
+<a href="#study">◦ Study Mode (Main Workspace)</a>
+<a href="#signals">◦ Signal Lamps: Reading All 9 Lamps</a>
+<a href="#verse">◦ Verse Card (Tap Any Verse Number)</a>
+<a href="#samezh">◦ One Translation, Multiple Original Words</a>
+<a href="#oia">◦ OIA Study Notes (Leader / Student)</a>
+<a href="#ai">◦ What AI Says (AI Exegesis)</a>
+<a href="#search">◦ Search: Three Tracks at Once</a>
+<a href="#orig">◦ Original-Word Reverse Lookup</a>
+<a href="#bookmap">◦ Cross-Book Rendering Map (ZH)</a>
+<a href="#topic">◦ Topics: Whole-Bible View</a>
+<a href="#starmap">◦ Semantic Star Map</a>
+<a href="#brief">◦ Sermon Check &amp; Prep</a>
+<a href="#trans">◦ Switching Across 13 Translations</a>
+<a href="#settings">◦ Settings · Languages · Reporting</a>
+<a href="#recipes">◦ Five Scenarios: I Want To…</a>
+<a href="#honest">◦ Honest List: What Isn't Ready Yet</a>
+</div>
+
+<h2 id="start">30-Second Quick Start</h2>
+<ol>
+<li><b>Open <a href="/">bibleome.com</a></b> — Start from the unified search bar, 66-book picker, or the 31,002-verse Semantic Nebula star map.</li>
+<li><b>Type anything into the top search box</b> — Type "Rom 8" to jump to Romans 8, "joy" to search verses, or "What is wisdom?" for an evidence-based Q&amp;A dossier. One box handles everything.</li>
+<li><b>Tap the colored tags beside a passage</b> — Those are <a href="#signals">Signal Lamps</a> showing hidden features worth pausing over. Clicking any lamp opens a side panel with the underlying evidence.</li>
+</ol>
+<div class="trys">
+<a class="try" href="/#/study/45/8">Try now: Romans 8 <span class="w">(densest chapter of signal lamps)</span></a>
+</div>
+<div class="honest"><b>No login required, completely free.</b> Features marked <span class="tag lock">Login Required</span> are clearly labeled up front so you never hit a surprise paywall or dead end.</div>
+
+<h2 id="omni">One Unified Search Box</h2>
+<p>The top omnibox automatically recognizes what you are looking for:</p>
+<ul>
+<li><b>Passage Reference</b>: <span class="ui">Rom 8</span>, <span class="ui">Matt 3:15</span>, <span class="ui">John 21</span> → jumps straight to that chapter or verse</li>
+<li><b>Book Name</b>: <span class="ui">Romans</span>, <span class="ui">Psalms</span> → opens chapter 1 of that book</li>
+<li><b>Keyword</b>: <span class="ui">joy</span> → returns three search tracks at once: <b>[Literal]</b> exact wording, <b>[Semantic]</b> similar meaning in different words, and <b>[Original]</b> same Hebrew/Greek root rendered differently</li>
+<li><b>Topic / Question / Situation</b>: <span class="ui">Holy Spirit</span>, <span class="ui">What is wisdom?</span>, <span class="ui">misunderstood</span> → opens <a href="#topic">Topics</a> or the <a href="/answer/">Evidence Q&amp;A Engine</a></li>
+<li><b>Strong's Number</b>: <span class="ui">H1350</span>, <span class="ui">G5485</span> → opens the <a href="#orig">Original Word</a> page directly</li>
+<li><b>Direct Greek or Hebrew</b>: <span class="ui">χάρις</span> → same as above</li>
+</ul>
+<p class="sub">Live suggestions appear as you type—use arrow keys and Enter to jump straight in.</p>
+
+<h2 id="study">Study Mode (Main Workspace)</h2>
+<p class="q">Answers: What is this chapter doing, and where should I slow down and look closer?</p>
+<p>The URL pattern is <span class="ui">/#/study/book/chapter</span>, though you can simply use the search box or book picker. Inside Study Mode you will see:</p>
+<ul>
+<li><b>Book / Chapter / Verse pickers</b> — Switch translations, books, chapters, and jump to any verse; the picker bar stays pinned cleanly as you scroll</li>
+<li><b>Paragraph-based layout</b> — Grouped by semantic flow and ancient manuscript paragraph markers rather than arbitrary verse numbers. Click <span class="ui">📑 Paragraph view</span> at the top to switch back to a traditional chapter view</li>
+<li><b>Thin vertical color bar beside each verse</b> — Green → Yellow → Orange → Red indicates <b>Translation Loss</b> (how far the translation diverges semantically from the original). Tap the bar for details</li>
+<li><b>Colored badges above each passage</b> — <a href="#signals">Signal Lamps</a></li>
+<li><b>Action buttons below each passage</b> — <span class="ui">📋 Study notes (OIA)</span>, <span class="ui">🤖 What AI says</span>, and <span class="ui">🎬 Video</span></li>
+<li><b>Need a reminder of what the colors mean?</b> — Tap <span class="ui">❓ Legend</span> near the top of the chapter</li>
+</ul>
+<div class="trys">
+<a class="try" href="/#/study/45/8">Romans 8 <span class="w">OT echoes, translation splits, heavily cited</span></a>
+<a class="try" href="/#/study/40/4">Matthew 4 <span class="w">Jesus quoting Deuteronomy—highest confirmed echoes</span></a>
+<a class="try" href="/#/study/19/23">Psalm 23 <span class="w">97th percentile translation divergence</span></a>
+</div>
+
+<h2 id="signals">Signal Lamps: Reading All 9 Lamps</h2>
+<p class="q">Answers: What hidden connections or textual subtleties sit inside this passage?</p>
+<p>Signal lamps are not quality grades—they are <b>prompts</b> telling you something specific is worth inspecting. Click any lamp to open the full breakdown in the side panel.</p>
+<p><b>Solid vs. dashed borders matter:</b></p>
+<ul>
+<li><b>Solid border</b> = backed by external evidence (historical scholarly cross-references, manuscript markers, or deterministic math)</li>
+<li><b>Dashed border</b> = algorithmic or AI <b>candidate</b>, not yet human-verified—treat it as "worth checking", not settled fact</li>
+</ul>
+<ul class="siglist">
+<li><span class="nm">🔗 Old Testament Echo</span> — Where this passage quotes or alludes to the Old Testament. "Confirmed by cross-ref" matches historical scholarship; "AI / algorithmic candidate" is unconfirmed.<br><span class="sub">Example: Matthew 4, where Jesus answers every temptation from Deuteronomy.</span></li>
+<li><span class="nm">📊 Frequently Cited</span> — The reverse direction: how many other places in Scripture point back here. High counts reveal major canonical hubs.</li>
+<li><span class="nm">🌡️ High Translation Loss</span> — Semantic distance between translation and original ranks high across the Bible (shown as a percentile). <b>Not a verdict of "bad translation"</b>—it means reading only one translation may miss nuance worth checking in the original.</li>
+<li><span class="nm">🔀 Translation Split</span> — Major translations diverge sharply here, indicating genuine interpretive or textual difficulty in the original. Click to compare side by side.</li>
+<li><span class="nm">🔄 Chiastic Structure (Chiasm)</span> — Potential A-B-C-B'-A' literary symmetry. <b>Always marked as a candidate</b> (60 candidates across the Bible)—inspect and decide for yourself.</li>
+<li><span class="nm">🏷️ Theme</span> — High concentration of a major canonical theme in this passage.</li>
+<li><span class="nm">👥 Person / Number Shift</span> — Original language switches between singular "you" and plural "you all" (often invisible in English or Chinese), frequently marking an audience shift.</li>
+<li><span class="nm">⚖️ Original Ambiguity</span> — A word or clause admits multiple valid readings in the original. Backed either by actual translator divergence or algorithmic detection.</li>
+<li><span class="nm">⚠️ Manuscript Variant</span> — Ancient manuscripts themselves differ here, meaning the wording is debated <b>before</b> translation even begins.</li>
+</ul>
+<p class="sub">See the exact formulas behind every lamp → <a href="/method/#signals">Methodology · Signal Lamps</a></p>
+
+<h2 id="verse">Verse Card (Tap Any Verse Number)</h2>
+<p class="q">Answers: What should I know about this specific verse?</p>
+<p><b>Tap any verse number or verse text</b> to open the Verse Card, containing:</p>
+<ul>
+<li>Parallel renderings across translations (English / Chinese / Original side by side)</li>
+<li><b>Word-by-word original text</b>: Hebrew/Greek surface form + transliteration + Strong's number + lexical gloss</li>
+<li><b>Translation loss</b> score and Bible-wide percentile</li>
+<li><b>◐ Context Gap</b>: how much this verse's meaning shifts when read alone vs. in paragraph context—high scores flag verses especially prone to being read out of context</li>
+<li><b>🔗 Interpretation Anchors</b>, <b>Scholarly Cross-References (TSK)</b>, and <b>Semantically Related Verses</b></li>
+</ul>
+<div class="trys"><a class="try" href="/#/study/45/8?v=28">Try: Romans 8:28 <span class="w">one of the most frequently quoted verses out of context</span></a></div>
+
+<h2 id="samezh">One Translation, Multiple Original Words</h2>
+<p class="q">Answers: Do these two occurrences of "love" come from the same original word?</p>
+<p>Underlined terms inside a passage indicate that the same translated word actually maps to <b>more than one distinct Hebrew or Greek word</b> underneath. Tap the word to inspect each occurrence and its original lemma.</p>
+<div class="trys"><a class="try" href="/#/study/43/21">John 21 <span class="w">Jesus asks Peter "Do you love me?"—two Greek verbs</span></a></div>
+<div class="limits"><b>Important discipline</b>: The tool reports the objective fact that different original words were used—it does <b>not</b> declare whether they carry a theological distinction. Scholars have debated <i>agapaō</i> vs. <i>phileō</i> for centuries; weighing that nuance remains your work.</div>
+
+<h2 id="oia">OIA Study Notes (Leader / Student)</h2>
+<p class="q">Answers: I'm leading a small group or preparing a study—do you have structured material?</p>
+<p>Click <span class="ui">📋 Study notes (OIA)</span> beneath any passage for structured inductive materials:</p>
+<ul>
+<li><b>O · Observation</b> — Passage text, canonical links, <b>📐 Segmentation cues</b> (why the break falls here), repeated words, 7W facts (who/where/when/what/why), and translation splits</li>
+<li><b>I · Interpretation</b> — Inquiry questions (grouped into observation, cross-reference, theological, and tension types) plus Interpretation Anchors</li>
+<li><b>A · Application</b> — Genre-tailored open reflection questions plus clean blank space for your own response</li>
+</ul>
+<p>Top controls: <span class="ui">👩‍🏫 Leader</span> (with evidence), <span class="ui">📝 Student</span> (clean blanks), and <span class="ui">🖨️ Print</span> (print-ready handout).</p>
+<div class="trys"><a class="try" href="/#/study/45/8">Romans 8 → tap 📋 Study notes on any passage</a></div>
+
+<h2 id="ai">What AI Says <span class="tag ai">LLM</span></h2>
+<p class="q">Answers: What are the candidate readings and competing theological tensions in this passage?</p>
+<p>Found under each passage as <span class="ui">🤖 What AI says</span>—deliberately placed <b>after</b> OIA notes and in a secondary style because our principle is <b>observe the text yourself first, then consult AI candidates</b>.</p>
+<ul>
+<li>Generated passages are <b>free for everyone</b> to read immediately</li>
+<li>Every AI section is tagged 🤖 and <b>verified citation-by-citation against the database</b>—any mismatch rejects the entire output rather than risking invented scripture</li>
+<li>Spot an issue? Click <span class="ui">⚑ Report</span>; three reader reports automatically take a passage down for review</li>
+</ul>
+<div class="trys"><a class="try" href="/#/study/45/8">Romans 8:1-11 <span class="w">generated—tap 🤖 to inspect</span></a></div>
+<div class="limits"><b>Honest note</b>: Generating deep multi-stage OIA exegesis across all 5,883 passages takes substantial compute, so batch coverage is rolling out progressively across the canon (already live across 1,660+ passages and growing daily).</div>
+
+<h2 id="search">Search: Three Tracks at Once</h2>
+<p class="q">Answers: Where does Scripture speak about this—even when it uses different words?</p>
+<p>Enter any word in the search bar or open <span class="ui">/#/q?q=…&amp;tab=search</span>. Three tracks load in sequence:</p>
+<ol>
+<li><b>[Literal]</b> — Exact word match across translations. Instant.</li>
+<li><b>[Semantic]</b> — Similar meaning expressed in different words (e.g., searching "joy" also surfaces "gladness" and "rejoice") via multilingual vector similarity.</li>
+<li><b>[Original]</b> — Same Hebrew or Greek root rendered with a different word in your translation—verses a literal search can <b>never</b> catch.</li>
+</ol>
+<div class="trys">
+<a class="try" href="/#/q?q=joy&amp;tab=search">Search "joy"</a>
+<a class="try" href="/#/q?q=grace&amp;tab=search">Search "grace" <span class="w">great showcase of original-word lookup</span></a>
+</div>
+
+<h2 id="orig">Original-Word Reverse Lookup <span class="tag zh">Full CUV Mode on ZH Site</span></h2>
+<p class="q">Answers: Which Hebrew or Greek word sits behind a translated term, and where else does it appear?</p>
+<p>You can look up any Strong's ID directly (such as <span class="ui">H1350</span> or <span class="ui">G5485</span>) or tap any word inside a Verse Card to see every verse where that original lemma appears across the Bible.</p>
+<div class="trys">
+<a class="try" href="/#/orig?strong=G5485">G5485 χάρις (grace)</a>
+<a class="try" href="/#/orig?strong=H2617">H2617 חֶסֶד (steadfast love / hesed)</a>
+</div>
+
+<h2 id="bookmap">Cross-Book Rendering Map <span class="tag new">New</span><span class="tag zh">ZH Site Feature</span></h2>
+<p class="q">Answers: How is the same original word rendered differently across biblical books?</p>
+<p>On the Traditional Chinese site (<code>zh.bibleome.com</code>), each original-word page includes a <b>Cross-Book Rendering Map</b> charting how the 1919 Chinese Union Version chooses different Chinese words across books (for example, <i>goel</i> H1350 rendered as "avenger of blood" in Numbers, "redeem" in Leviticus, and "Redeemer" in Isaiah).</p>
+<div class="trys">
+<a class="try" href="/#/orig?strong=H1350">גָּאַל goel (H1350)</a>
+<a class="try" href="/#/orig?strong=H2388">חָזַק chazaq (H2388)</a>
+</div>
+<div class="limits"><b>Naming discipline</b>: Different wording across books reflects genre and translator judgment—<b>not</b> "translation error" or "inconsistency". Determining whether a theological nuance is intended remains the reader's exegetical judgment.</div>
+
+<h2 id="topic">Topics: Whole-Bible View</h2>
+<p class="q">Answers: Where in the entire Bible is this theme, claim, or situation addressed most?</p>
+<p>Type a theme, doctrinal proposition, or personal situation to compare against all 31,002 verses and generate three views:</p>
+<ul>
+<li><b>66-Book Heatmap</b> — Each tile represents a book, scored by <b>enrichment multiple</b> (how concentrated the topic is relative to the book's size) so long books like Psalms don't automatically dominate. Click any book to filter verses.</li>
+<li><b>Canonical Revelation Curve</b> — Bars show volume; the line shows concentration across canonical order—revealing where a theme emerges and peaks.</li>
+<li><b>Relevant Verses</b> — Click any verse to open its full chapter in Study Mode.</li>
+</ul>
+<div class="trys">
+<a class="try" href="/#/topic?q=Holy%20Spirit">Holy Spirit <span class="w">signature book: Joel</span></a>
+<a class="try" href="/#/topic?q=justification%20by%20faith">Justification by faith <span class="w">Romans / Hebrews / Galatians</span></a>
+<a class="try" href="/#/topic?q=can%20believers%20lose%20salvation">Can believers lose salvation <span class="w">works on doctrinal claims</span></a>
+<a class="try" href="/#/topic?q=misunderstood">Feeling misunderstood <span class="w">works on life situations: Proverbs / Lamentations / Job</span></a>
+</div>
+<div class="honest"><b>Honest abstention.</b> If your query does not genuinely match Scripture (falling below our calibrated threshold), the system honestly says "not found" instead of fabricating tenuous verse matches.</div>
+
+<h2 id="starmap">Semantic Star Map</h2>
+<p>Open the <b>31,002-Verse Semantic Nebula</b> from the home page—each star is one verse, and verses with similar meaning cluster naturally into constellations. Tap any star to peek at the verse.</p>
+<p class="sub">The star map always renders on a dark canvas even in light theme—stars need a night sky to be visible.</p>
+<div class="trys"><a class="try" href="/">Open Home &amp; Nebula</a></div>
+
+<h2 id="brief">Sermon Check &amp; Prep</h2>
+<p class="q">Answers: How much of my sermon or article is genuinely supported by Scripture?</p>
+<p>Go to <a href="/#/brief">Prep</a> → <span class="ui">Check Sermon</span>, paste your draft (separating paragraphs with blank lines), and compare each paragraph against all 31,002 verses for semantic scriptural support. Click any supporting verse to inspect it in context.</p>
+<p><b>No login and no LLM required</b>—pure retrieval, instant results.</p>
+<div class="trys"><a class="try" href="/#/brief">Open Sermon Check</a></div>
+<div class="limits">The <span class="ui">Study Brief</span> <span class="tag lock">Login Required</span> tab on the same page calls an LLM and is gated until public registration opens. The page states this clearly up front.</div>
+
+<h2 id="trans">Switching Across 13 Translations</h2>
+<p>Use the translation selector at the top of Study Mode to switch among:</p>
+<ul>
+<li><b>English</b>: WEB, KJV, ASV, YLT, Darby, BBE, Webster</li>
+<li><b>Chinese</b>: CUV Traditional (1919), CUV Simplified, Classical Wenli CUV</li>
+<li><b>Original Texts</b>: Greek NT (SBLGNT), Hebrew OT (WLC), Greek Septuagint (LXX)</li>
+</ul>
+<p class="sub">Old Testament books have no Greek NT text and New Testament books have no Hebrew OT text—unavailable options are clearly labeled.</p>
+
+<h2 id="settings">Settings · Languages · Reporting</h2>
+<h4>Settings <span class="ui">⚙️</span></h4>
+<ul>
+<li><b>Theme</b>: Follow system / Dark / Light</li>
+<li><b>Reset onboarding hints</b>: Re-enable intro cards if you previously dismissed them</li>
+<li>Settings stay <b>strictly on your device</b> (<code>localStorage</code>) and are never uploaded</li>
+</ul>
+<h4>English &amp; Chinese Sites</h4>
+<p><a href="https://bibleome.com">bibleome.com</a> serves English and <a href="https://zh.bibleome.com">zh.bibleome.com</a> serves Traditional Chinese—same underlying app, switched cleanly by domain.</p>
+<p class="limits"><b>Chinese CUV Reverse Lookup</b> and the <b>CUV Cross-Book Rendering Map</b> live on the Chinese site because they analyze 1919 Chinese Union Version word choices.</p>
+<h4>Reporting Issues</h4>
+<p>See a paragraph break in the wrong spot? Tap <span class="ui">Where should it split?</span> Spot an issue in AI output? Tap <span class="ui">⚑ Report</span>. Your reports directly improve the data.</p>
+<div class="trys"><a class="try" href="/#/settings">Open Settings</a></div>
+
+<h2 id="recipes">Five Scenarios: I Want To…</h2>
+
+<h4>① Lead a small-group Bible study (Romans 8 next week)</h4>
+<ol>
+<li>Open <a href="/#/study/45/8">Romans 8</a> and scan the signal lamps—passages with OT echoes or translation splits are prime discussion stops</li>
+<li>Tap <span class="ui">📋 Study notes (OIA)</span> → <span class="ui">📝 Student</span> → <span class="ui">🖨️ Print</span> to hand out to your group</li>
+<li>Keep <span class="ui">👩‍🏫 Leader</span> for yourself (with evidence and interpretation anchors)</li>
+</ol>
+
+<h4>② Find the original Hebrew/Greek word behind a verse</h4>
+<ol>
+<li>Tap the verse number to open the <a href="#verse">Verse Card</a> for word-by-word Hebrew/Greek and Strong's IDs</li>
+<li>Click any Strong's ID to inspect every other occurrence of that root across the entire Bible</li>
+</ol>
+
+<h4>③ Test whether a theological claim is backed by Scripture</h4>
+<ol>
+<li>Enter the claim into <a href="/answer/">Evidence Q&amp;A</a> or <a href="/#/topic?q=can%20believers%20lose%20salvation">Topics</a></li>
+<li>Check the 66-book heatmap to see which books genuinely concentrate on that issue—plus the opposing tension passages</li>
+<li>For a full sermon draft, paste it into <a href="/#/brief">Sermon Check</a> paragraph by paragraph</li>
+</ol>
+
+<h4>④ Read Scripture when feeling discouraged or walking a hard road</h4>
+<p>Type your situation directly into the search bar or Topics (for example, <a href="/#/topic?q=misunderstood">misunderstood</a> or <span class="ui">anxiety</span>). The companion track surfaces <b>fellow travelers</b> in Psalms, Job, and Lamentations along with the authors' real-life context.</p>
+<div class="honest">If an input contains signals of suicide or self-harm, the system stops verse matching and immediately displays crisis helpline resources. <b>Bibleome is not counseling and not a spiritual authority</b>—software never replaces the Holy Spirit, prayer, or your local church community.</div>
+
+<h4>⑤ Understand why a verse is quoted so widely</h4>
+<p>Open the chapter and tap <span class="ui">📊 Frequently cited</span> to view an arc diagram of every book pointing back to this passage alongside individual cross-reference evidence.</p>
+
+<h2 id="honest">Honest List: What Isn't Ready Yet</h2>
+<ul>
+<li><b>Deep OIA AI coverage is still rolling out</b> — Progressive daily batch generation across all 5,883 passages (1,660+ live now); ungenerated passages are clearly marked.</li>
+<li><b>Study videos are rolling out progressively</b> — Produced per verified OIA passage rather than mass-generated unchecked.</li>
+<li><b>Study Brief LLM tab</b> — Gated behind login while public registration remains closed.</li>
+<li><b>Chiasm candidates (60 total)</b> — All algorithmic candidates; none yet signed off by human literary scholars.</li>
+<li><b>Automatic segmentation isn't infallible</b> — 4.7% boundary crossing rate against Masoretic markers; use "Where should it split?" whenever a break feels off.</li>
+<li><b>Semantic search rate limit</b> — 40 requests per 5 minutes per IP to keep vector compute free and sustainable.</li>
+<li><b>Vector coverage is 31,002 verses</b> — A handful of textual-variant verses outside the standard verse table are omitted from vector search (literal search and chapter reading are unaffected).</li>
+</ul>
+<div class="honest">We update this list as reality changes. <b>We would rather tell you plainly what is still in progress than let you click and feel misled.</b></div>
+
+<hr>
+<p class="sub">Want to inspect the formulas, AI safeguards, and methodological limits? → <a href="/method/">Methodology</a><br>
+Spot an error or disagree with our design? Let us know—critique is this project's free quality assurance.</p>
+
+</div>
+<div class="fab">
+  <a href="/">← Bibleome</a>
+  <a href="/method/">Methodology</a>
+  <button onclick="scrollTo({top:0,behavior:'smooth'})">↑ Top</button>
+</div>
+<script src="/app/auth-sync.js?v=20261208d"></script>
+<script src="/app/app-shell.js?v=20261215d"></script>
+</body></html>

@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bibleome 影像視覺風格測試 — 大衛在隱基底山洞（撒上 24）</title>
+<meta name="description" content="黑白素描（炭筆／銅版蝕刻／POV 雙手／炭筆多人激辯）、POV 2.0、路數 A（手繪水彩版畫）與路數 B（反荷里活古近東平民寫實）聖經影像風格實測對比——撒母耳記上 24 章大衛在隱基底山洞。">
+<script>(function(){var t=localStorage.getItem("bib_theme")||"dark";
+var d=t==="dark"||(t==="auto"&&!matchMedia("(prefers-color-scheme: light)").matches);
+if(!d)document.documentElement.classList.add("light");})();</script>
+<link rel="stylesheet" href="/app/app-shell.css?v=20261215d">
+<style>
+:root{
+  --bg:#0b1018; --bg2:#121a26; --card:#151f2f; --line:#24334a;
+  --ink:#edf2fa; --muted:#95a4bc; --accent:#6495ff; --accent2:#2fd6a6; --gold:#f0b94f;
+}
+html.light{
+  --bg:#f6f4ee; --bg2:#ece8de; --card:#ffffff; --line:#ded8ca;
+  --ink:#192230; --muted:#566275; --accent:#2d55b8; --accent2:#147a5e; --gold:#b06d12;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Noto Sans CJK HK","Noto Sans TC",sans-serif;line-height:1.68;font-size:15.5px}
+.wrap{max-width:1160px;margin:0 auto;padding:20px 16px 96px}
+.topbar-mini{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.back-lnk{color:var(--accent);text-decoration:none;font-size:14px;font-weight:700}
+.back-lnk:hover{text-decoration:underline}
+.theme-btn{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:6px 13px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 22px 18px;margin-bottom:18px}
+.kicker{font-size:12px;font-weight:800;letter-spacing:.6px;color:var(--gold);text-transform:uppercase;margin-bottom:6px}
+.hero h1{margin:0 0 8px;font-size:clamp(22px,4vw,32px);font-weight:850;line-height:1.25}
+.hero p{margin:0;color:var(--muted);font-size:14.5px;max-width:780px}
+.verse-box{margin-top:12px;padding:10px 14px;border-left:3px solid var(--accent2);background:var(--bg2);border-radius:0 10px 10px 0;font-size:13.8px;color:var(--ink)}
+.verse-box b{color:var(--accent2)}
+
+.mode-bar{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 18px}
+.mbtn{background:var(--card);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:8px 15px;font-size:13.5px;font-weight:750;cursor:pointer;font-family:inherit;transition:all .14s}
+.mbtn:hover{border-color:var(--accent);color:var(--ink)}
+.mbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+
+.track{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:18px}
+.track-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.track-hd h2{margin:0 0 4px;font-size:20px;font-weight:850;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.badge{font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:999px;border:1px solid var(--bc);color:var(--bt);background:var(--bb)}
+.track-sub{margin:0;font-size:13.8px;color:var(--muted)}
+
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:860px){.grid3{grid-template-columns:1fr}}
+@media(max-width:720px){.grid2{grid-template-columns:1fr}}
+
+.shot{background:var(--bg2);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.shot-img-wrap{position:relative;aspect-ratio:16/9;background:#070b12;overflow:hidden;cursor:zoom-in}
+.shot-img-wrap img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s ease}
+.shot-img-wrap:hover img{transform:scale(1.02)}
+.shot-pill{position:absolute;left:10px;top:10px;background:rgba(9,13,22,.78);backdrop-filter:blur(6px);color:#f2f6ff;border:1px solid rgba(255,255,255,.18);font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px}
+.shot-cap{padding:11px 14px 13px;font-size:13.3px;color:var(--ink)}
+.shot-cap b{display:block;font-size:14.2px;margin-bottom:3px}
+.shot-cap span{color:var(--muted)}
+
+.eval-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+@media(max-width:720px){.eval-row{grid-template-columns:1fr}}
+.ebox{background:var(--bg2);border:1px solid var(--line);border-radius:11px;padding:10px 12px;font-size:13px}
+.ebox b{display:block;font-size:12px;color:var(--gold);margin-bottom:3px}
+
+/* Fullscreen Lightbox */
+#lb{position:fixed;inset:0;z-index:300;background:rgba(5,8,14,.92);backdrop-filter:blur(6px);display:none;flex-direction:column;align-items:center;justify-content:center;padding:16px}
+#lb.open{display:flex}
+#lb img{max-width:96vw;max-height:82vh;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+#lb-cap{margin-top:12px;color:#e8eef8;font-size:14.5px;text-align:center;max-width:760px}
+#lb-x{position:fixed;top:16px;right:18px;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:999px;width:40px;height:40px;font-size:18px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar-mini">
+    <a class="back-lnk" href="/#/study/9/24">← 跳去讀 撒母耳記上 24 章（含 OIA 查經）</a>
+    <button class="theme-btn" id="thBtn" type="button">🌗 深／淺色</button>
+  </div>
+
+  <section class="hero">
+    <div class="kicker">Bibleome Visual Lab · 影像美學風格對比樣張</div>
+    <h1>大衛在隱基底山洞：三條視覺路線實測</h1>
+    <p>同一段經文、同兩個關鍵鏡頭（<b>① 山洞深處割袍瞬間</b> ＋ <b>② 洞口跨峽谷舉布對峙</b>），並排實測三種「反刻板定型」視覺方案。點擊任何圖片可全螢幕放大細看光影與細節。</p>
+    <div class="verse-box">
+      <b>撒母耳記上 24:4–11</b>：「大衛就起來，悄悄地割下掃羅外袍的衣襟。隨後大衛心中自責，因為割下掃羅的衣襟……我父啊，看看你外袍的衣襟在我手中。我割下你的衣襟，沒有殺你。」
+    </div>
+  </section>
+
+  <div class="mode-bar" role="tablist">
+    <button class="mbtn on" data-view="sketch" type="button">🎬 黑白素描短片 Demo ＋ 手稿（新）</button>
+    <button class="mbtn" data-view="chars" type="button">🧬 19 位人物參數圖庫（P171）</button>
+    <button class="mbtn" data-view="pov2" type="button">🌟 POV 2.0 · 三招解決人面</button>
+    <button class="mbtn" data-view="tracks" type="button">原三路對比（A / B / POV）</button>
+    <button class="mbtn" data-view="compare" type="button">同一鏡頭 A vs B vs POV 並排</button>
+  </div>
+
+  <!-- VIEW P171: 19 Programmatic Character Parameters Gallery (v1 / v2 / v3 A/B/C) -->
+  <div id="viewChars" style="display:none">
+    <section class="track" style="border-color:var(--gold)">
+      <div class="track-hd">
+        <div>
+          <h2>🧬 Project 171 · 19 位聖經人物「v1 有入名 ／ v2 抽人名 ／ v3 去成語化」三版實測 <span class="badge" style="--bc:#f0b94f;--bt:#f6cf7c;--bb:rgba(240,185,79,.15)">🆕 57 張全保留不覆寫 · CP_G7 零成語／零劇情洩漏</span></h2>
+          <p class="track-sub">最右側 <b>🧬 v3 去成語化純幾何版</b> 通過 <code>CP_G7</code> 守衛：徹底抽走聖經成語（如「六肘零一虎口」「織布機軸」「駱駝毛衣」）及劇情動作（如參孫撐柱、約翰指河、撒該人群），改為純幾何體積、材質與考古頭盔規範。重點看 <b>歌利亞</b>（轉為真古近東圓頂帽盔＋粗木桿）、<b>參孫</b>（抽走石柱，純站姿長辮）、<b>施洗約翰</b>（抽走河岸指天說教姿勢）及 <b>彼得／保羅</b>（平民碼頭工與微駝學者）。</p>
+        </div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px" id="chFilterBar">
+        <button class="mbtn on" data-chmode="all" type="button">⚖️ 三版並排（v1 / v2 / v3）</button>
+        <button class="mbtn" data-chmode="v3" type="button">🧬 只看 v3 去成語化純幾何（19 張）</button>
+        <button class="mbtn" data-chmode="v2" type="button">🙈 只看 v2 抽人名（19 張）</button>
+        <button class="mbtn" data-chmode="v1" type="button">🏷️ 只看 v1 有入名（19 張）</button>
+      </div>
+      <div class="eval-row">
+        <div class="ebox"><b>歌利亞脫去希臘羅馬套路</b>v1/v2 仍帶古典戰士羽盔感；v3 寫明「無羽飾光滑古近東圓頂銅帽盔＋圓鱗甲＋粗直木桿」，徹底擺脫西方課本盔甲。</div>
+        <div class="ebox"><b>參孫與約翰完全劇情解耦</b>v3 抽走石柱與指河姿勢，人物造型不再綁死在《士師記 16》或《太 3》單一插畫構圖。</div>
+        <div class="ebox"><b>跨模型可移植證明</b>就算模型完全猜不到係聖經人物，純五維參數依然足夠分清全部 19 個角色。</div>
+      </div>
+    </section>
+    <section class="track" style="border-color:#f0b94f">
+      <div class="track-hd">
+        <div>
+          <h2>第 1 類 · 聖經明文描述外表（去成語化效果最顯著） <span class="badge" style="--bc:#f0b94f;--bt:#f6cf7c;--bb:rgba(240,185,79,.15)">11 位 · v1/v2/v3 對比</span></h2>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="shot" style="padding:12px">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+            <b style="font-size:15px">掃羅 <span style="font-weight:500;color:var(--muted);font-size:12.5px">(Saul · 1Sa 9:2, 1Sa 10:23, 1Sa 24:16-17)</span></b>
+            <span style="font-size:11.5px;color:var(--muted);font-family:monospace">tipnr:Saul@1Sa.9.2-Act</span>
+          </div>
+          <div class="grid3 ch-grid" style="gap:10px">
+            <figure class="shot ch-v1" style="margin:0">
+              <div class="shot-img-wrap" data-full="/movie/img/chars/saul.jpg?v=20261215i" data-cap="掃羅 (Saul) [v1 有入名] ｜ 參數：tall/broad_stocky · angular_decisive · upright_still/profile_left · monarchy_court/ankle_draped · 錨點：minimal_royal_crown, royal_robe_hem">
+                <img src="/movie/img/chars/saul.jpg?v=20261215i" alt="掃羅 v1 有入名" loading="lazy">
+                <span class="shot-pill">🏷️ v1 · 有入名</span>
+              </div>
+            </figure>
+            <figure class="shot ch-v2" style="margin:0;border-color:var(--accent2)">
+              <div class="shot-img-wrap" data-full="/movie/img/chars_blind/saul.jpg?v=20261216a" data-cap="掃羅 (Saul) [v2 抽人名 CP_G6] ｜ 參數：tall/broad_stocky · angular_decisive · upright_still/profile_left · monarchy_court/ankle_draped · 錨點：minimal_royal_crown, royal_robe_hem">
+                <img src="/movie/img/chars_blind/saul.jpg?v=20261216a" alt="掃羅 v2 抽人名" loading="lazy">
+                <span class="shot-pill" style="border-color:rgba(47,214,166,.55);color:#78f5cf">🙈 v2 · 抽人名</span>
+              </div>
+            </figure>
+            <figure class="shot ch-v3" style="margin:0;border-color:var(--gold)">
+              <div class="shot-img-wrap" data-full="/movie/img/chars_v3/saul.jpg?v=20261216b" data-cap="掃羅 (Saul) [v3 去成語化純幾何 CP_G7] ｜ 零人名・零聖經成語・零劇情動作 ｜ 參數：tall/broad_stocky · angular_decisive · upright_still/profile_left · monarchy_court/ankle_draped · 錨點：minimal_royal_crown, royal_robe_hem">
+                <img src="/movie/img/chars_v3/saul.jpg?v=20261216b" alt="掃羅 v3 去成語化純幾何" loading="lazy">
+                <span class="shot-pill" style="border-color:rgba(240,185,79,.65);color:#f6cf7c">🧬 v3 · 去成語化（新）</span>
+              </div>
+            </figure>
+          </div>
+          <div class="shot-cap" style="padding:9px 2px 2px">
+            <span>First king of Israel; imposing stature paired with tragic inner instability.</span>
+            <div style='display:flex;flex-wrap:wrap;gap:5px;margin-top:6px'><span class='badge' style='--bc:#f0b94f;--bt:#f6cf7c;--bb:rgba(240,185,79,.15)'>第 1 類</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>tall · broad_stocky</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>angular_decisive</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>monarchy_court</span><span class='badge' style='--bc:var(--line);--bt:var(--ink);--bb:var(--bg)'>⚓ minimal_royal_crown, royal_robe_hem</span></div>
+          </div>
+        </div>
+        <div class="shot" style="padding:12px">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+            <b style="font-size:15px">大衛 <span style="font-weight:500;color:var(--muted);font-size:12.5px">(David · 1Sa 16:12, 1Sa 17:40-42, 1Sa 24:4-8, 2Sa 12:16)</span></b>
+            <span style="font-size:11.5px;color:var(--muted);font-family:monospace">tipnr:David@Rut.4.17-Rev</span>
+          </div>
+          <div class="grid3 ch-grid" style="gap:10px">
+            <figure class="shot ch-v1" style="margin:0">
+              <div class="shot-img-wrap" data-full="/movie/img/chars/david.jpg?v=20261215i" data-cap="大衛 (David) [v1 有入名] ｜ 參數：average/lean_wiry · continuous_arc · crouching_watchful/profile_right · judges_warrior/mid_calf · 錨點：cut_robe_corner">
+                <img src="/movie/img/chars/david.jpg?v=20261215i" alt="大衛 v1 有入名" loading="lazy">
+                <span class="shot-pill">🏷️ v1 · 有入名</span>
+              </div>
+            </figure>
+            <figure class="shot ch-v2" style="margin:0;border-color:var(--accent2)">
+              <div class="shot-img-wrap" data-full="/movie/img/chars_blind/david.jpg?v=20261216a" data-cap="大衛 (David) [v2 抽人名 CP_G6] ｜ 參數：average/lean_wiry · continuous_arc · crouching_watchful/profile_right · judges_warrior/mid_calf · 錨點：cut_robe_corner">
+                <img src="/movie/img/chars_blind/david.jpg?v=20261216a" alt="大衛 v2 抽人名" loading="lazy">
+                <span class="shot-pill" style="border-color:rgba(47,214,166,.55);color:#78f5cf">🙈 v2 · 抽人名</span>
+              </div>
+            </figure>
+            <figure class="shot ch-v3" style="margin:0;border-color:var(--gold)">
+              <div class="shot-img-wrap" data-full="/movie/img/chars_v3/david.jpg?v=20261216b" data-cap="大衛 (David) [v3 去成語化純幾何 CP_G7] ｜ 零人名・零聖經成語・零劇情動作 ｜ 參數：average/lean_wiry · continuous_arc · crouching_watchful/profile_right · judges_warrior/mid_calf · 錨點：cut_robe_corner">
+                <img src="/movie/img/chars_v3/david.jpg?v=20261216b" alt="大衛 v3 去成語化純幾何" loading="lazy">
+                <span class="shot-pill" style="border-color:rgba(240,185,79,.65);color:#f6cf7c">🧬 v3 · 去成語化（新）</span>
+              </div>
+            </figure>
+          </div>
+          <div class="shot-cap" style="padding:9px 2px 2px">
+            <span>Shepherd-poet, fugitive refusing to strike the Lord&#x27;s anointed, and later covenant king.</span>
+            <div style='display:flex;flex-wrap:wrap;gap:5px;margin-top:6px'><span class='badge' style='--bc:#f0b94f;--bt:#f6cf7c;--bb:rgba(240,185,79,.15)'>第 1 類</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>average · lean_wiry</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>continuous_arc</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>judges_warrior</span><span class='badge' style='--bc:var(--line);--bt:var(--ink);--bb:var(--bg)'>⚓ cut_robe_corner</span></div>
+          </div>
+        </div>
+        <div class="shot" style="padding:12px">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+            <b style="font-size:15px">歌利亞 <span style="font-weight:500;color:var(--muted);font-size:12.5px">(Goliath · 1Sa 17:4-7)</span></b>
+            <span style="font-size:11.5px;color:var(--muted);font-family:monospace">tipnr:Goliath@1Sa.17.4-1Ch</span>
+          </div>
+          <div class="grid3 ch-grid" style="gap:10px">
+            <figure class="shot ch-v1" style="margin:0">
+              <div class="shot-img-wrap" data-full="/movie/img/chars/goliath.jpg?v=20261215i" data-cap="歌利亞 (Goliath) [v1 有入名] ｜ 參數：towering_giant/broad_stocky · geometric_weave · upright_still/three_quarter_away · judges_warrior/knee_tied · 錨點：weaver_beam_spear">
+                <img src="/movie/img/chars/goliath.jpg?v=20261215i" alt="歌利亞 v1 有入名" loading="lazy">
+                <span class="shot-pill">🏷️ v1 · 有入名</span>
+              </div>
+            </figure>
+            <figure class="shot ch-v2" style="margin:0;border-color:var(--accent2)">
+              <div class="shot-img-wrap" data-full="/movie/img/chars_blind/goliath.jpg?v=20261216a" data-cap="歌利亞 (Goliath) [v2 抽人名 CP_G6] ｜ 參數：towering_giant/broad_stocky · geometric_weave · upright_still/three_quarter_away · judges_warrior/knee_tied · 錨點：weaver_beam_spear">
+                <img src="/movie/img/chars_blind/goliath.jpg?v=20261216a" alt="歌利亞 v2 抽人名" loading="lazy">
+                <span class="shot-pill" style="border-color:rgba(47,214,166,.55);color:#78f5cf">🙈 v2 · 抽人名</span>
+              </div>
+            </figure>
+            <figure class="shot ch-v3" style="margin:0;border-color:var(--gold)">
+              <div class="shot-img-wrap" data-full="/movie/img/chars_v3/goliath.jpg?v=20261216b" data-cap="歌利亞 (Goliath) [v3 去成語化純幾何 CP_G7] ｜ 零人名・零聖經成語・零劇情動作 ｜ 參數：towering_giant/broad_stocky · geometric_weave · upright_still/three_quarter_away · judges_warrior/knee_tied · 錨點：weaver_beam_spear">
+                <img src="/movie/img/chars_v3/goliath.jpg?v=20261216b" alt="歌利亞 v3 去成語化純幾何" loading="lazy">
+                <span class="shot-pill" style="border-color:rgba(240,185,79,.65);color:#f6cf7c">🧬 v3 · 去成語化（新）</span>
+              </div>
+            </figure>
+          </div>
+          <div class="shot-cap" style="padding:9px 2px 2px">
+            <span>Philistine champion of overwhelming physical scale and bronze armaments.</span>
+            <div style='display:flex;flex-wrap:wrap;gap:5px;margin-top:6px'><span class='badge' style='--bc:#f0b94f;--bt:#f6cf7c;--bb:rgba(240,185,79,.15)'>第 1 類</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>towering_giant · broad_stocky</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>geometric_weave</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>judges_warrior</span><span class='badge' style='--bc:var(--line);--bt:var(--ink);--bb:var(--bg)'>⚓ weaver_beam_spear</span></div>
+          </div>
+        </div>
+        <div class="shot" style="padding:12px">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+            <b style="font-size:15px">以掃 <span style="font-weight:500;color:var(--muted);font-size:12.5px">(Esau · Gen 25:25-27, Gen 27:11)</span></b>
+            <span style="font-size:11.5px;color:var(--muted);font-family:monospace">tipnr:Esau@Gen.25.25-Heb</span>
+          </div>
+          <div class="grid3 ch-grid" style="gap:10px">
+            <figure class="shot ch-v1" style="margin:0">
+              <div class="shot-img-wrap" data-full="/movie/img/chars/esau.jpg?v=20261215i" data-cap="以掃 (Esau) [v1 有入名] ｜ 參數：tall/broad_stocky · bristled_unruly · forward_kinetic/profile_right · patriarchal_nomad/knee_tied · 錨點：hunting_bow">
+                <img src="/movie/img/chars/esau.jpg?v=20261215i" alt="以掃 v1 有入名" loading="lazy">
+                <span class="shot-pill">🏷️ v1 · 有入名</span>
+              </div>
+            </figure>
+            <figure class="shot ch-v2" style="margin:0;border-color:var(--accent2)">
+              <div class="shot-img-wrap" data-full="/movie/img/chars_blind/esau.jpg?v=20261216a" data-cap="以掃 (Esau) [v2 抽人名 CP_G6] ｜ 參數：tall/broad_stocky · bristled_unruly · forward_kinetic/profile_right · patriarchal_nomad/knee_tied · 錨點：hunting_bow">
+                <img src="/movie/img/chars_blind/esau.jpg?v=20261216a" alt="以掃 v2 抽人名" loading="lazy">
+                <span class="shot-pill" style="border-color:rgba(47,214,166,.55);color:#78f5cf">🙈 v2 · 抽人名</span>
+              </div>
+            </figure>
+            <figure class="shot ch-v3" style="margin:0;border-color:var(--gold)">
+              <div class="shot-img-wrap" data-full="/movie/img/chars_v3/esau.jpg?v=20261216b" data-cap="以掃 (Esau) [v3 去成語化純幾何 CP_G7] ｜ 零人名・零聖經成語・零劇情動作 ｜ 參數：tall/broad_stocky · bristled_unruly · forward_kinetic/profile_right · patriarchal_nomad/knee_tied · 錨點：hunting_bow">
+                <img src="/movie/img/chars_v3/esau.jpg?v=20261216b" alt="以掃 v3 去成語化純幾何" loading="lazy">
+                <span class="shot-pill" style="border-color:rgba(240,185,79,.65);color:#f6cf7c">🧬 v3 · 去成語化（新）</span>
+              </div>
+            </figure>
+          </div>
+          <div class="shot-cap" style="padding:9px 2px 2px">
+            <span>Outdoorsman hunter brother; untamed physicality contrasted cleanly against Jacob&#x27;s smooth lines.</span>
+            <div style='display:flex;flex-wrap:wrap;gap:5px;margin-top:6px'><span class='badge' style='--bc:#f0b94f;--bt:#f6cf7c;--bb:rgba(240,185,79,.15)'>第 1 類</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>tall · broad_stocky</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>bristled_unruly</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>patriarchal_nomad</span><span class='badge' style='--bc:var(--line);--bt:var(--ink);--bb:var(--bg)'>⚓ hunting_bow</span></div>
+          </div>
+        </div>
+        <div class="shot" style="padding:12px">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+            <b style="font-size:15px">雅各（以色列） <span style="font-weight:500;color:var(--muted);font-size:12.5px">(Jacob · Gen 25:27, Gen 27:11, Gen 32:31)</span></b>
+            <span style="font-size:11.5px;color:var(--muted);font-family:monospace">tipnr:Israel@Gen.25.26-Rev</span>
+          </div>
+          <div class="grid3 ch-grid" style="gap:10px">
+            <figure class="shot ch-v1" style="margin:0">
+              <div class="shot-img-wrap" data-full="/movie/img/chars/jacob.jpg?v=20261215i" data-cap="雅各（以色列） (Jacob) [v1 有入名] ｜ 參數：average/lean_wiry · continuous_arc · upright_still/profile_left · patriarchal_nomad/ankle_draped · 錨點：shepherd_staff">
+                <img src="/movie/img/chars/jacob.jpg?v=20261215i" alt="雅各（以色列） v1 有入名" loading="lazy">
+                <span class="shot-pill">🏷️ v1 · 有入名</span>
+              </div>
+            </figure>
+            <figure class="shot ch-v2" style="margin:0;border-color:var(--accent2)">
+              <div class="shot-img-wrap" data-full="/movie/img/chars_blind/jacob.jpg?v=20261216a" data-cap="雅各（以色列） (Jacob) [v2 抽人名 CP_G6] ｜ 參數：average/lean_wiry · continuous_arc · upright_still/profile_left · patriarchal_nomad/ankle_draped · 錨點：shepherd_staff">
+                <img src="/movie/img/chars_blind/jacob.jpg?v=20261216a" alt="雅各（以色列） v2 抽人名" loading="lazy">
+                <span class="shot-pill" style="border-color:rgba(47,214,166,.55);color:#78f5cf">🙈 v2 · 抽人名</span>
+              </div>
+            </figure>
+            <figure class="shot ch-v3" style="margin:0;border-color:var(--gold)">
+              <div class="shot-img-wrap" data-full="/movie/img/chars_v3/jacob.jpg?v=20261216b" data-cap="雅各（以色列） (Jacob) [v3 去成語化純幾何 CP_G7] ｜ 零人名・零聖經成語・零劇情動作 ｜ 參數：average/lean_wiry · continuous_arc · upright_still/profile_left · patriarchal_nomad/ankle_draped · 錨點：shepherd_staff">
+                <img src="/movie/img/chars_v3/jacob.jpg?v=20261216b" alt="雅各（以色列） v3 去成語化純幾何" loading="lazy">
+                <span class="shot-pill" style="border-color:rgba(240,185,79,.65);color:#f6cf7c">🧬 v3 · 去成語化（新）</span>
+              </div>
+            </figure>
+          </div>
+          <div class="shot-cap" style="padding:9px 2px 2px">
+            <span>Smooth-contoured patriarch whose continuous unbroken ink lines directly contrast Esau&#x27;s bristled contour.</span>
+            <div style='display:flex;flex-wrap:wrap;gap:5px;margin-top:6px'><span class='badge' style='--bc:#f0b94f;--bt:#f6cf7c;--bb:rgba(240,185,79,.15)'>第 1 類</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>average · lean_wiry</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>continuous_arc</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>patriarchal_nomad</span><span class='badge' style='--bc:var(--line);--bt:var(--ink);--bb:var(--bg)'>⚓ shepherd_staff</span></div>
+          </div>
+        </div>
+        <div class="shot" style="padding:12px">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+            <b style="font-size:15px">參孫 <span style="font-weight:500;color:var(--muted);font-size:12.5px">(Samson · Jdg 13:5, Jdg 16:13, Jdg 16:19)</span></b>
+            <span style="font-size:11.5px;color:var(--muted);font-family:monospace">tipnr:Samson@Jdg.13.24-Heb</span>
+          </div>
+          <div class="grid3 ch-grid" style="gap:10px">
+            <figure class="shot ch-v1" style="margin:0">
+              <div class="shot-img-wrap" data-full="/movie/img/chars/samson.jpg?v=20261215i" data-cap="參孫 (Samson) [v1 有入名] ｜ 參數：tall/broad_stocky · angular_decisive · upright_still/three_quarter_away · judges_warrior/mid_calf · 錨點：seven_nazirite_locks">
+                <img src="/movie/img/chars/samson.jpg?v=20261215i" alt="參孫 v1 有入名" loading="lazy">
+                <span class="shot-pill">🏷️ v1 · 有入名</span>
+              </div>
+            </figure>
+            <figure class="shot ch-v2" style="margin:0;border-color:var(--accent2)">
+              <div class="shot-img-wrap" data-full="/movie/img/chars_blind/samson.jpg?v=20261216a" data-cap="參孫 (Samson) [v2 抽人名 CP_G6] ｜ 參數：tall/broad_stocky · angular_decisive · upright_still/three_quarter_away · judges_warrior/mid_calf · 錨點：seven_nazirite_locks">
+                <img src="/movie/img/chars_blind/samson.jpg?v=20261216a" alt="參孫 v2 抽人名" loading="lazy">
+                <span class="shot-pill" style="border-color:rgba(47,214,166,.55);color:#78f5cf">🙈 v2 · 抽人名</span>
+              </div>
+            </figure>
+            <figure class="shot ch-v3" style="margin:0;border-color:var(--gold)">
+              <div class="shot-img-wrap" data-full="/movie/img/chars_v3/samson.jpg?v=20261216b" data-cap="參孫 (Samson) [v3 去成語化純幾何 CP_G7] ｜ 零人名・零聖經成語・零劇情動作 ｜ 參數：tall/broad_stocky · angular_decisive · upright_still/three_quarter_away · judges_warrior/mid_calf · 錨點：seven_nazirite_locks">
+                <img src="/movie/img/chars_v3/samson.jpg?v=20261216b" alt="參孫 v3 去成語化純幾何" loading="lazy">
+                <span class="shot-pill" style="border-color:rgba(240,185,79,.65);color:#f6cf7c">🧬 v3 · 去成語化（新）</span>
+              </div>
+            </figure>
+          </div>
+          <div class="shot-cap" style="padding:9px 2px 2px">
+            <span>Nazirite judge recognized by seven parallel braided hair locks rather than comic-book muscles.</span>
+            <div style='display:flex;flex-wrap:wrap;gap:5px;margin-top:6px'><span class='badge' style='--bc:#f0b94f;--bt:#f6cf7c;--bb:rgba(240,185,79,.15)'>第 1 類</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>tall · broad_stocky</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>angular_decisive</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>judges_warrior</span><span class='badge' style='--bc:var(--line);--bt:var(--ink);--bb:var(--bg)'>⚓ seven_nazirite_locks</span></div>
+          </div>
+        </div>
+        <div class="shot" style="padding:12px">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+            <b style="font-size:15px">摩西 <span style="font-weight:500;color:var(--muted);font-size:12.5px">(Moses · Exo 4:2, Exo 34:33-35, Deu 34:7)</span></b>
+            <span style="font-size:11.5px;color:var(--muted);font-family:monospace">tipnr:Moses@Exo.2.10-Rev</span>
+          </div>
+          <div class="grid3 ch-grid" style="gap:10px">
+            <figure class="shot ch-v1" style="margin:0">
+              <div class="shot-img-wrap" data-full="/movie/img/chars/moses.jpg?v=20261215i" data-cap="摩西 (Moses) [v1 有入名] ｜ 參數：average/weathered_elder · continuous_arc · upright_still/obscured_veil_or_arm · egypt_wilderness/ankle_draped · 錨點：face_veil_and_staff">
+                <img src="/movie/img/chars/moses.jpg?v=20261215i" alt="摩西 v1 有入名" loading="lazy">
+                <span class="shot-pill">🏷️ v1 · 有入名</span>
+              </div>
+            </figure>
+            <figure class="shot ch-v2" style="margin:0;border-color:var(--accent2)">
+              <div class="shot-img-wrap" data-full="/movie/img/chars_blind/moses.jpg?v=20261216a" data-cap="摩西 (Moses) [v2 抽人名 CP_G6] ｜ 參數：average/weathered_elder · continuous_arc · upright_still/obscured_veil_or_arm · egypt_wilderness/ankle_draped · 錨點：face_veil_and_staff">
+                <img src="/movie/img/chars_blind/moses.jpg?v=20261216a" alt="摩西 v2 抽人名" loading="lazy">
+                <span class="shot-pill" style="border-color:rgba(47,214,166,.55);color:#78f5cf">🙈 v2 · 抽人名</span>
+              </div>
+            </figure>
+            <figure class="shot ch-v3" style="margin:0;border-color:var(--gold)">
+              <div class="shot-img-wrap" data-full="/movie/img/chars_v3/moses.jpg?v=20261216b" data-cap="摩西 (Moses) [v3 去成語化純幾何 CP_G7] ｜ 零人名・零聖經成語・零劇情動作 ｜ 參數：average/weathered_elder · continuous_arc · upright_still/obscured_veil_or_arm · egypt_wilderness/ankle_draped · 錨點：face_veil_and_staff">
+                <img src="/movie/img/chars_v3/moses.jpg?v=20261216b" alt="摩西 v3 去成語化純幾何" loading="lazy">
+                <span class="shot-pill" style="border-color:rgba(240,185,79,.65);color:#f6cf7c">🧬 v3 · 去成語化（新）</span>
+              </div>
+            </figure>
+          </div>
+          <div class="shot-cap" style="padding:9px 2px 2px">
+            <span>Exodus prophet-mediator; veiled blank space replaces Hollywood light rays.</span>
+            <div style='display:flex;flex-wrap:wrap;gap:5px;margin-top:6px'><span class='badge' style='--bc:#f0b94f;--bt:#f6cf7c;--bb:rgba(240,185,79,.15)'>第 1 類</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>average · weathered_elder</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>continuous_arc</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>egypt_wilderness</span><span class='badge' style='--bc:var(--line);--bt:var(--ink);--bb:var(--bg)'>⚓ face_veil_and_staff</span></div>
+          </div>
+        </div>
+        <div class="shot" style="padding:12px">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+            <b style="font-size:15px">約瑟（雅各之子） <span style="font-weight:500;color:var(--muted);font-size:12.5px">(Joseph · Gen 37:3, Gen 37:23)</span></b>
+            <span style="font-size:11.5px;color:var(--muted);font-family:monospace">tipnr:Joseph@Gen.30.24-Rev</span>
+          </div>
+          <div class="grid3 ch-grid" style="gap:10px">
+            <figure class="shot ch-v1" style="margin:0">
+              <div class="shot-img-wrap" data-full="/movie/img/chars/joseph_patriarch.jpg?v=20261215i" data-cap="約瑟（雅各之子） (Joseph) [v1 有入名] ｜ 參數：average/slight · geometric_weave · upright_still/profile_right · patriarchal_nomad/ankle_draped · 錨點：ornate_woven_robe">
+                <img src="/movie/img/chars/joseph_patriarch.jpg?v=20261215i" alt="約瑟（雅各之子） v1 有入名" loading="lazy">
+                <span class="shot-pill">🏷️ v1 · 有入名</span>
+              </div>
+            </figure>
+            <figure class="shot ch-v2" style="margin:0;border-color:var(--accent2)">
+              <div class="shot-img-wrap" data-full="/movie/img/chars_blind/joseph_patriarch.jpg?v=20261216a" data-cap="約瑟（雅各之子） (Joseph) [v2 抽人名 CP_G6] ｜ 參數：average/slight · geometric_weave · upright_still/profile_right · patriarchal_nomad/ankle_draped · 錨點：ornate_woven_robe">
+                <img src="/movie/img/chars_blind/joseph_patriarch.jpg?v=20261216a" alt="約瑟（雅各之子） v2 抽人名" loading="lazy">
+                <span class="shot-pill" style="border-color:rgba(47,214,166,.55);color:#78f5cf">🙈 v2 · 抽人名</span>
+              </div>
+            </figure>
+            <figure class="shot ch-v3" style="margin:0;border-color:var(--gold)">
+              <div class="shot-img-wrap" data-full="/movie/img/chars_v3/joseph_patriarch.jpg?v=20261216b" data-cap="約瑟（雅各之子） (Joseph) [v3 去成語化純幾何 CP_G7] ｜ 零人名・零聖經成語・零劇情動作 ｜ 參數：average/slight · geometric_weave · upright_still/profile_right · patriarchal_nomad/ankle_draped · 錨點：ornate_woven_robe">
+                <img src="/movie/img/chars_v3/joseph_patriarch.jpg?v=20261216b" alt="約瑟（雅各之子） v3 去成語化純幾何" loading="lazy">
+                <span class="shot-pill" style="border-color:rgba(240,185,79,.65);color:#f6cf7c">🧬 v3 · 去成語化（新）</span>
+              </div>
+            </figure>
+          </div>
+          <div class="shot-cap" style="padding:9px 2px 2px">
+            <span>Beloved son distinguished in monochrome line art purely via geometric woven hem lines.</span>
+            <div style='display:flex;flex-wrap:wrap;gap:5px;margin-top:6px'><span class='badge' style='--bc:#f0b94f;--bt:#f6cf7c;--bb:rgba(240,185,79,.15)'>第 1 類</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>average · slight</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>geometric_weave</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>patriarchal_nomad</span><span class='badge' style='--bc:var(--line);--bt:var(--ink);--bb:var(--bg)'>⚓ ornate_woven_robe</span></div>
+          </div>
+        </div>
+        <div class="shot" style="padding:12px">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+            <b style="font-size:15px">撒該 <span style="font-weight:500;color:var(--muted);font-size:12.5px">(Zacchaeus · Luk 19:2-5)</span></b>
+            <span style="font-size:11.5px;color:var(--muted);font-family:monospace">tipnr:Zacchaeus@Luk.19.2-</span>
+          </div>
+          <div class="grid3 ch-grid" style="gap:10px">
+            <figure class="shot ch-v1" style="margin:0">
+              <div class="shot-img-wrap" data-full="/movie/img/chars/zacchaeus.jpg?v=20261215i" data-cap="撒該 (Zacchaeus) [v1 有入名] ｜ 參數：diminutive/slight · continuous_arc · crouching_watchful/profile_right · nt_roman_official/mid_calf · 錨點：sycamore_bough">
+                <img src="/movie/img/chars/zacchaeus.jpg?v=20261215i" alt="撒該 v1 有入名" loading="lazy">
+                <span class="shot-pill">🏷️ v1 · 有入名</span>
+              </div>
+            </figure>
+            <figure class="shot ch-v2" style="margin:0;border-color:var(--accent2)">
+              <div class="shot-img-wrap" data-full="/movie/img/chars_blind/zacchaeus.jpg?v=20261216a" data-cap="撒該 (Zacchaeus) [v2 抽人名 CP_G6] ｜ 參數：diminutive/slight · continuous_arc · crouching_watchful/profile_right · nt_roman_official/mid_calf · 錨點：sycamore_bough">
+                <img src="/movie/img/chars_blind/zacchaeus.jpg?v=20261216a" alt="撒該 v2 抽人名" loading="lazy">
+                <span class="shot-pill" style="border-color:rgba(47,214,166,.55);color:#78f5cf">🙈 v2 · 抽人名</span>
+              </div>
+            </figure>
+            <figure class="shot ch-v3" style="margin:0;border-color:var(--gold)">
+              <div class="shot-img-wrap" data-full="/movie/img/chars_v3/zacchaeus.jpg?v=20261216b" data-cap="撒該 (Zacchaeus) [v3 去成語化純幾何 CP_G7] ｜ 零人名・零聖經成語・零劇情動作 ｜ 參數：diminutive/slight · continuous_arc · crouching_watchful/profile_right · nt_roman_official/mid_calf · 錨點：sycamore_bough">
+                <img src="/movie/img/chars_v3/zacchaeus.jpg?v=20261216b" alt="撒該 v3 去成語化純幾何" loading="lazy">
+                <span class="shot-pill" style="border-color:rgba(240,185,79,.65);color:#f6cf7c">🧬 v3 · 去成語化（新）</span>
+              </div>
+            </figure>
+          </div>
+          <div class="shot-cap" style="padding:9px 2px 2px">
+            <span>Chief tax collector defined by height contrast against crowd shoulders and sycamore branch framing.</span>
+            <div style='display:flex;flex-wrap:wrap;gap:5px;margin-top:6px'><span class='badge' style='--bc:#f0b94f;--bt:#f6cf7c;--bb:rgba(240,185,79,.15)'>第 1 類</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>diminutive · slight</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>continuous_arc</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>nt_roman_official</span><span class='badge' style='--bc:var(--line);--bt:var(--ink);--bb:var(--bg)'>⚓ sycamore_bough</span></div>
+          </div>
+        </div>
+        <div class="shot" style="padding:12px">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+            <b style="font-size:15px">施洗約翰 <span style="font-weight:500;color:var(--muted);font-size:12.5px">(John the Baptist · Mat 3:4, Mar 1:6)</span></b>
+            <span style="font-size:11.5px;color:var(--muted);font-family:monospace">tipnr:John@Mat.3.1-Act</span>
+          </div>
+          <div class="grid3 ch-grid" style="gap:10px">
+            <figure class="shot ch-v1" style="margin:0">
+              <div class="shot-img-wrap" data-full="/movie/img/chars/john_baptist.jpg?v=20261215i" data-cap="施洗約翰 (John the Baptist) [v1 有入名] ｜ 參數：average/lean_wiry · bristled_unruly · upright_still/profile_left · prophet_ascetic/mid_calf · 錨點：leather_belt_and_camel_mantle">
+                <img src="/movie/img/chars/john_baptist.jpg?v=20261215i" alt="施洗約翰 v1 有入名" loading="lazy">
+                <span class="shot-pill">🏷️ v1 · 有入名</span>
+              </div>
+            </figure>
+            <figure class="shot ch-v2" style="margin:0;border-color:var(--accent2)">
+              <div class="shot-img-wrap" data-full="/movie/img/chars_blind/john_baptist.jpg?v=20261216a" data-cap="施洗約翰 (John the Baptist) [v2 抽人名 CP_G6] ｜ 參數：average/lean_wiry · bristled_unruly · upright_still/profile_left · prophet_ascetic/mid_calf · 錨點：leather_belt_and_camel_mantle">
+                <img src="/movie/img/chars_blind/john_baptist.jpg?v=20261216a" alt="施洗約翰 v2 抽人名" loading="lazy">
+                <span class="shot-pill" style="border-color:rgba(47,214,166,.55);color:#78f5cf">🙈 v2 · 抽人名</span>
+              </div>
+            </figure>
+            <figure class="shot ch-v3" style="margin:0;border-color:var(--gold)">
+              <div class="shot-img-wrap" data-full="/movie/img/chars_v3/john_baptist.jpg?v=20261216b" data-cap="施洗約翰 (John the Baptist) [v3 去成語化純幾何 CP_G7] ｜ 零人名・零聖經成語・零劇情動作 ｜ 參數：average/lean_wiry · bristled_unruly · upright_still/profile_left · prophet_ascetic/mid_calf · 錨點：leather_belt_and_camel_mantle">
+                <img src="/movie/img/chars_v3/john_baptist.jpg?v=20261216b" alt="施洗約翰 v3 去成語化純幾何" loading="lazy">
+                <span class="shot-pill" style="border-color:rgba(240,185,79,.65);color:#f6cf7c">🧬 v3 · 去成語化（新）</span>
+              </div>
+            </figure>
+          </div>
+          <div class="shot-cap" style="padding:9px 2px 2px">
+            <span>Wilderness prophet with coarse camel-hair outline and stark solid leather belt.</span>
+            <div style='display:flex;flex-wrap:wrap;gap:5px;margin-top:6px'><span class='badge' style='--bc:#f0b94f;--bt:#f6cf7c;--bb:rgba(240,185,79,.15)'>第 1 類</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>average · lean_wiry</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>bristled_unruly</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>prophet_ascetic</span><span class='badge' style='--bc:var(--line);--bt:var(--ink);--bb:var(--bg)'>⚓ leather_belt_and_camel_mantle</span></div>
+          </div>
+        </div>
+        <div class="shot" style="padding:12px">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+            <b style="font-size:15px">以利亞 <span style="font-weight:500;color:var(--muted);font-size:12.5px">(Elijah · 2Ki 1:8, 1Ki 19:13)</span></b>
+            <span style="font-size:11.5px;color:var(--muted);font-family:monospace">tipnr:Elijah@1Ki.17.1-Jas</span>
+          </div>
+          <div class="grid3 ch-grid" style="gap:10px">
+            <figure class="shot ch-v1" style="margin:0">
+              <div class="shot-img-wrap" data-full="/movie/img/chars/elijah.jpg?v=20261215i" data-cap="以利亞 (Elijah) [v1 有入名] ｜ 參數：tall/lean_wiry · angular_decisive · forward_kinetic/obscured_veil_or_arm · prophet_ascetic/mid_calf · 錨點：prophet_mantle">
+                <img src="/movie/img/chars/elijah.jpg?v=20261215i" alt="以利亞 v1 有入名" loading="lazy">
+                <span class="shot-pill">🏷️ v1 · 有入名</span>
+              </div>
+            </figure>
+            <figure class="shot ch-v2" style="margin:0;border-color:var(--accent2)">
+              <div class="shot-img-wrap" data-full="/movie/img/chars_blind/elijah.jpg?v=20261216a" data-cap="以利亞 (Elijah) [v2 抽人名 CP_G6] ｜ 參數：tall/lean_wiry · angular_decisive · forward_kinetic/obscured_veil_or_arm · prophet_ascetic/mid_calf · 錨點：prophet_mantle">
+                <img src="/movie/img/chars_blind/elijah.jpg?v=20261216a" alt="以利亞 v2 抽人名" loading="lazy">
+                <span class="shot-pill" style="border-color:rgba(47,214,166,.55);color:#78f5cf">🙈 v2 · 抽人名</span>
+              </div>
+            </figure>
+            <figure class="shot ch-v3" style="margin:0;border-color:var(--gold)">
+              <div class="shot-img-wrap" data-full="/movie/img/chars_v3/elijah.jpg?v=20261216b" data-cap="以利亞 (Elijah) [v3 去成語化純幾何 CP_G7] ｜ 零人名・零聖經成語・零劇情動作 ｜ 參數：tall/lean_wiry · angular_decisive · forward_kinetic/obscured_veil_or_arm · prophet_ascetic/mid_calf · 錨點：prophet_mantle">
+                <img src="/movie/img/chars_v3/elijah.jpg?v=20261216b" alt="以利亞 v3 去成語化純幾何" loading="lazy">
+                <span class="shot-pill" style="border-color:rgba(240,185,79,.65);color:#f6cf7c">🧬 v3 · 去成語化（新）</span>
+              </div>
+            </figure>
+          </div>
+          <div class="shot-cap" style="padding:9px 2px 2px">
+            <span>Prophet of fire and stillness; wind-swept hair mantle and angular prophetic stance.</span>
+            <div style='display:flex;flex-wrap:wrap;gap:5px;margin-top:6px'><span class='badge' style='--bc:#f0b94f;--bt:#f6cf7c;--bb:rgba(240,185,79,.15)'>第 1 類</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>tall · lean_wiry</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>angular_decisive</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>prophet_ascetic</span><span class='badge' style='--bc:var(--line);--bt:var(--ink);--bb:var(--bg)'>⚓ prophet_mantle</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="track" style="border-color:#2fd6a6">
+      <div class="track-hd">
+        <div>
+          <h2>第 2 類 · 無外表描述，靠性格×姿態×時代剪裁辨識 <span class="badge" style="--bc:#2fd6a6;--bt:#68ecc3;--bb:rgba(47,214,166,.15)">7 位 · v1/v2/v3 對比</span></h2>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="shot" style="padding:12px">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+            <b style="font-size:15px">彼得（西門） <span style="font-weight:500;color:var(--muted);font-size:12.5px">(Peter · Mat 4:18, Jhn 21:7, Act 3:4-6)</span></b>
+            <span style="font-size:11.5px;color:var(--muted);font-family:monospace">tipnr:Peter@Mat.4.18-2Pe</span>
+          </div>
+          <div class="grid3 ch-grid" style="gap:10px">
+            <figure class="shot ch-v1" style="margin:0">
+              <div class="shot-img-wrap" data-full="/movie/img/chars/peter.jpg?v=20261215i" data-cap="彼得（西門） (Peter) [v1 有入名] ｜ 參數：average/broad_stocky · angular_decisive · forward_kinetic/profile_right · nt_galilean_worker/knee_tied · 錨點：fishing_net_edge">
+                <img src="/movie/img/chars/peter.jpg?v=20261215i" alt="彼得（西門） v1 有入名" loading="lazy">
+                <span class="shot-pill">🏷️ v1 · 有入名</span>
+              </div>
+            </figure>
+            <figure class="shot ch-v2" style="margin:0;border-color:var(--accent2)">
+              <div class="shot-img-wrap" data-full="/movie/img/chars_blind/peter.jpg?v=20261216a" data-cap="彼得（西門） (Peter) [v2 抽人名 CP_G6] ｜ 參數：average/broad_stocky · angular_decisive · forward_kinetic/profile_right · nt_galilean_worker/knee_tied · 錨點：fishing_net_edge">
+                <img src="/movie/img/chars_blind/peter.jpg?v=20261216a" alt="彼得（西門） v2 抽人名" loading="lazy">
+                <span class="shot-pill" style="border-color:rgba(47,214,166,.55);color:#78f5cf">🙈 v2 · 抽人名</span>
+              </div>
+            </figure>
+            <figure class="shot ch-v3" style="margin:0;border-color:var(--gold)">
+              <div class="shot-img-wrap" data-full="/movie/img/chars_v3/peter.jpg?v=20261216b" data-cap="彼得（西門） (Peter) [v3 去成語化純幾何 CP_G7] ｜ 零人名・零聖經成語・零劇情動作 ｜ 參數：average/broad_stocky · angular_decisive · forward_kinetic/profile_right · nt_galilean_worker/knee_tied · 錨點：fishing_net_edge">
+                <img src="/movie/img/chars_v3/peter.jpg?v=20261216b" alt="彼得（西門） v3 去成語化純幾何" loading="lazy">
+                <span class="shot-pill" style="border-color:rgba(240,185,79,.65);color:#f6cf7c">🧬 v3 · 去成語化（新）</span>
+              </div>
+            </figure>
+          </div>
+          <div class="shot-cap" style="padding:9px 2px 2px">
+            <span>Impulsive, broad-shouldered Galilean fisherman; kinetic forward lean and working tunic tied at knee.</span>
+            <div style='display:flex;flex-wrap:wrap;gap:5px;margin-top:6px'><span class='badge' style='--bc:#2fd6a6;--bt:#68ecc3;--bb:rgba(47,214,166,.15)'>第 2 類</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>average · broad_stocky</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>angular_decisive</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>nt_galilean_worker</span><span class='badge' style='--bc:var(--line);--bt:var(--ink);--bb:var(--bg)'>⚓ fishing_net_edge</span></div>
+          </div>
+        </div>
+        <div class="shot" style="padding:12px">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+            <b style="font-size:15px">保羅 <span style="font-weight:500;color:var(--muted);font-size:12.5px">(Paul · 2Co 10:10, 2Co 11:23-27, Act 28:20)</span></b>
+            <span style="font-size:11.5px;color:var(--muted);font-family:monospace">tipnr:Paul@Act.7.58-2Pe</span>
+          </div>
+          <div class="grid3 ch-grid" style="gap:10px">
+            <figure class="shot ch-v1" style="margin:0">
+              <div class="shot-img-wrap" data-full="/movie/img/chars/paul.jpg?v=20261215i" data-cap="保羅 (Paul) [v1 有入名] ｜ 參數：short/lean_wiry · tremulous_broken · hunched_traveler/profile_left · nt_pharisee_scribe/ankle_draped · 錨點：rolled_epistle_scroll, prison_wrist_chain">
+                <img src="/movie/img/chars/paul.jpg?v=20261215i" alt="保羅 v1 有入名" loading="lazy">
+                <span class="shot-pill">🏷️ v1 · 有入名</span>
+              </div>
+            </figure>
+            <figure class="shot ch-v2" style="margin:0;border-color:var(--accent2)">
+              <div class="shot-img-wrap" data-full="/movie/img/chars_blind/paul.jpg?v=20261216a" data-cap="保羅 (Paul) [v2 抽人名 CP_G6] ｜ 參數：short/lean_wiry · tremulous_broken · hunched_traveler/profile_left · nt_pharisee_scribe/ankle_draped · 錨點：rolled_epistle_scroll, prison_wrist_chain">
+                <img src="/movie/img/chars_blind/paul.jpg?v=20261216a" alt="保羅 v2 抽人名" loading="lazy">
+                <span class="shot-pill" style="border-color:rgba(47,214,166,.55);color:#78f5cf">🙈 v2 · 抽人名</span>
+              </div>
+            </figure>
+            <figure class="shot ch-v3" style="margin:0;border-color:var(--gold)">
+              <div class="shot-img-wrap" data-full="/movie/img/chars_v3/paul.jpg?v=20261216b" data-cap="保羅 (Paul) [v3 去成語化純幾何 CP_G7] ｜ 零人名・零聖經成語・零劇情動作 ｜ 參數：short/lean_wiry · tremulous_broken · hunched_traveler/profile_left · nt_pharisee_scribe/ankle_draped · 錨點：rolled_epistle_scroll, prison_wrist_chain">
+                <img src="/movie/img/chars_v3/paul.jpg?v=20261216b" alt="保羅 v3 去成語化純幾何" loading="lazy">
+                <span class="shot-pill" style="border-color:rgba(240,185,79,.65);color:#f6cf7c">🧬 v3 · 去成語化（新）</span>
+              </div>
+            </figure>
+          </div>
+          <div class="shot-cap" style="padding:9px 2px 2px">
+            <span>Tireless scholar-apostle of weak bodily presence; lean stooped traveler silhouette with scroll or thin wrist chain.</span>
+            <div style='display:flex;flex-wrap:wrap;gap:5px;margin-top:6px'><span class='badge' style='--bc:#2fd6a6;--bt:#68ecc3;--bb:rgba(47,214,166,.15)'>第 2 類</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>short · lean_wiry</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>tremulous_broken</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>nt_pharisee_scribe</span><span class='badge' style='--bc:var(--line);--bt:var(--ink);--bb:var(--bg)'>⚓ rolled_epistle_scroll, prison_wrist_chain</span></div>
+          </div>
+        </div>
+        <div class="shot" style="padding:12px">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+            <b style="font-size:15px">馬大 <span style="font-weight:500;color:var(--muted);font-size:12.5px">(Martha · Luk 10:40, Jhn 11:20)</span></b>
+            <span style="font-size:11.5px;color:var(--muted);font-family:monospace">tipnr:Martha@Luk.10.38-Jhn</span>
+          </div>
+          <div class="grid3 ch-grid" style="gap:10px">
+            <figure class="shot ch-v1" style="margin:0">
+              <div class="shot-img-wrap" data-full="/movie/img/chars/martha.jpg?v=20261215i" data-cap="馬大 (Martha) [v1 有入名] ｜ 參數：average/lean_wiry · angular_decisive · forward_kinetic/profile_left · nt_galilean_worker/mid_calf · 錨點：serving_vessel">
+                <img src="/movie/img/chars/martha.jpg?v=20261215i" alt="馬大 v1 有入名" loading="lazy">
+                <span class="shot-pill">🏷️ v1 · 有入名</span>
+              </div>
+            </figure>
+            <figure class="shot ch-v2" style="margin:0;border-color:var(--accent2)">
+              <div class="shot-img-wrap" data-full="/movie/img/chars_blind/martha.jpg?v=20261216a" data-cap="馬大 (Martha) [v2 抽人名 CP_G6] ｜ 參數：average/lean_wiry · angular_decisive · forward_kinetic/profile_left · nt_galilean_worker/mid_calf · 錨點：serving_vessel">
+                <img src="/movie/img/chars_blind/martha.jpg?v=20261216a" alt="馬大 v2 抽人名" loading="lazy">
+                <span class="shot-pill" style="border-color:rgba(47,214,166,.55);color:#78f5cf">🙈 v2 · 抽人名</span>
+              </div>
+            </figure>
+            <figure class="shot ch-v3" style="margin:0;border-color:var(--gold)">
+              <div class="shot-img-wrap" data-full="/movie/img/chars_v3/martha.jpg?v=20261216b" data-cap="馬大 (Martha) [v3 去成語化純幾何 CP_G7] ｜ 零人名・零聖經成語・零劇情動作 ｜ 參數：average/lean_wiry · angular_decisive · forward_kinetic/profile_left · nt_galilean_worker/mid_calf · 錨點：serving_vessel">
+                <img src="/movie/img/chars_v3/martha.jpg?v=20261216b" alt="馬大 v3 去成語化純幾何" loading="lazy">
+                <span class="shot-pill" style="border-color:rgba(240,185,79,.65);color:#f6cf7c">🧬 v3 · 去成語化（新）</span>
+              </div>
+            </figure>
+          </div>
+          <div class="shot-cap" style="padding:9px 2px 2px">
+            <span>Distracted with much serving; restless forward-leaning angular silhouette contrasting Mary&#x27;s seated stillness.</span>
+            <div style='display:flex;flex-wrap:wrap;gap:5px;margin-top:6px'><span class='badge' style='--bc:#2fd6a6;--bt:#68ecc3;--bb:rgba(47,214,166,.15)'>第 2 類</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>average · lean_wiry</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>angular_decisive</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>nt_galilean_worker</span><span class='badge' style='--bc:var(--line);--bt:var(--ink);--bb:var(--bg)'>⚓ serving_vessel</span></div>
+          </div>
+        </div>
+        <div class="shot" style="padding:12px">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+            <b style="font-size:15px">伯大尼的馬利亞 <span style="font-weight:500;color:var(--muted);font-size:12.5px">(Mary of Bethany · Luk 10:39, Jhn 12:3)</span></b>
+            <span style="font-size:11.5px;color:var(--muted);font-family:monospace">tipnr:Mary@Luk.10.39-Jhn</span>
+          </div>
+          <div class="grid3 ch-grid" style="gap:10px">
+            <figure class="shot ch-v1" style="margin:0">
+              <div class="shot-img-wrap" data-full="/movie/img/chars/mary_bethany.jpg?v=20261215i" data-cap="伯大尼的馬利亞 (Mary of Bethany) [v1 有入名] ｜ 參數：short/slight · continuous_arc · seated_triangle/three_quarter_away · nt_galilean_worker/ankle_draped · 錨點：無">
+                <img src="/movie/img/chars/mary_bethany.jpg?v=20261215i" alt="伯大尼的馬利亞 v1 有入名" loading="lazy">
+                <span class="shot-pill">🏷️ v1 · 有入名</span>
+              </div>
+            </figure>
+            <figure class="shot ch-v2" style="margin:0;border-color:var(--accent2)">
+              <div class="shot-img-wrap" data-full="/movie/img/chars_blind/mary_bethany.jpg?v=20261216a" data-cap="伯大尼的馬利亞 (Mary of Bethany) [v2 抽人名 CP_G6] ｜ 參數：short/slight · continuous_arc · seated_triangle/three_quarter_away · nt_galilean_worker/ankle_draped · 錨點：無">
+                <img src="/movie/img/chars_blind/mary_bethany.jpg?v=20261216a" alt="伯大尼的馬利亞 v2 抽人名" loading="lazy">
+                <span class="shot-pill" style="border-color:rgba(47,214,166,.55);color:#78f5cf">🙈 v2 · 抽人名</span>
+              </div>
+            </figure>
+            <figure class="shot ch-v3" style="margin:0;border-color:var(--gold)">
+              <div class="shot-img-wrap" data-full="/movie/img/chars_v3/mary_bethany.jpg?v=20261216b" data-cap="伯大尼的馬利亞 (Mary of Bethany) [v3 去成語化純幾何 CP_G7] ｜ 零人名・零聖經成語・零劇情動作 ｜ 參數：short/slight · continuous_arc · seated_triangle/three_quarter_away · nt_galilean_worker/ankle_draped · 錨點：無">
+                <img src="/movie/img/chars_v3/mary_bethany.jpg?v=20261216b" alt="伯大尼的馬利亞 v3 去成語化純幾何" loading="lazy">
+                <span class="shot-pill" style="border-color:rgba(240,185,79,.65);color:#f6cf7c">🧬 v3 · 去成語化（新）</span>
+              </div>
+            </figure>
+          </div>
+          <div class="shot-cap" style="padding:9px 2px 2px">
+            <span>Seated contemplative listener at the Lord&#x27;s feet; quiet triangular floor silhouette.</span>
+            <div style='display:flex;flex-wrap:wrap;gap:5px;margin-top:6px'><span class='badge' style='--bc:#2fd6a6;--bt:#68ecc3;--bb:rgba(47,214,166,.15)'>第 2 類</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>short · slight</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>continuous_arc</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>nt_galilean_worker</span></div>
+          </div>
+        </div>
+        <div class="shot" style="padding:12px">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+            <b style="font-size:15px">路得 <span style="font-weight:500;color:var(--muted);font-size:12.5px">(Ruth · Rut 2:2-7)</span></b>
+            <span style="font-size:11.5px;color:var(--muted);font-family:monospace">tipnr:Ruth@Rut.1.4-Mat</span>
+          </div>
+          <div class="grid3 ch-grid" style="gap:10px">
+            <figure class="shot ch-v1" style="margin:0">
+              <div class="shot-img-wrap" data-full="/movie/img/chars/ruth.jpg?v=20261215i" data-cap="路得 (Ruth) [v1 有入名] ｜ 參數：average/slight · continuous_arc · bowed_penitent/bowed_down · judges_warrior/mid_calf · 錨點：barley_gleaning_sheaf">
+                <img src="/movie/img/chars/ruth.jpg?v=20261215i" alt="路得 v1 有入名" loading="lazy">
+                <span class="shot-pill">🏷️ v1 · 有入名</span>
+              </div>
+            </figure>
+            <figure class="shot ch-v2" style="margin:0;border-color:var(--accent2)">
+              <div class="shot-img-wrap" data-full="/movie/img/chars_blind/ruth.jpg?v=20261216a" data-cap="路得 (Ruth) [v2 抽人名 CP_G6] ｜ 參數：average/slight · continuous_arc · bowed_penitent/bowed_down · judges_warrior/mid_calf · 錨點：barley_gleaning_sheaf">
+                <img src="/movie/img/chars_blind/ruth.jpg?v=20261216a" alt="路得 v2 抽人名" loading="lazy">
+                <span class="shot-pill" style="border-color:rgba(47,214,166,.55);color:#78f5cf">🙈 v2 · 抽人名</span>
+              </div>
+            </figure>
+            <figure class="shot ch-v3" style="margin:0;border-color:var(--gold)">
+              <div class="shot-img-wrap" data-full="/movie/img/chars_v3/ruth.jpg?v=20261216b" data-cap="路得 (Ruth) [v3 去成語化純幾何 CP_G7] ｜ 零人名・零聖經成語・零劇情動作 ｜ 參數：average/slight · continuous_arc · bowed_penitent/bowed_down · judges_warrior/mid_calf · 錨點：barley_gleaning_sheaf">
+                <img src="/movie/img/chars_v3/ruth.jpg?v=20261216b" alt="路得 v3 去成語化純幾何" loading="lazy">
+                <span class="shot-pill" style="border-color:rgba(240,185,79,.65);color:#f6cf7c">🧬 v3 · 去成語化（新）</span>
+              </div>
+            </figure>
+          </div>
+          <div class="shot-cap" style="padding:9px 2px 2px">
+            <span>Humble Moabite gleaner; curved stooping posture over fallen barley stalks.</span>
+            <div style='display:flex;flex-wrap:wrap;gap:5px;margin-top:6px'><span class='badge' style='--bc:#2fd6a6;--bt:#68ecc3;--bb:rgba(47,214,166,.15)'>第 2 類</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>average · slight</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>continuous_arc</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>judges_warrior</span><span class='badge' style='--bc:var(--line);--bt:var(--ink);--bb:var(--bg)'>⚓ barley_gleaning_sheaf</span></div>
+          </div>
+        </div>
+        <div class="shot" style="padding:12px">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+            <b style="font-size:15px">耶利米 <span style="font-weight:500;color:var(--muted);font-size:12.5px">(Jeremiah · Jer 9:1, Jer 27:2, Jer 19:1)</span></b>
+            <span style="font-size:11.5px;color:var(--muted);font-family:monospace">tipnr:Jeremiah@2Ch.35.25-Mat</span>
+          </div>
+          <div class="grid3 ch-grid" style="gap:10px">
+            <figure class="shot ch-v1" style="margin:0">
+              <div class="shot-img-wrap" data-full="/movie/img/chars/jeremiah.jpg?v=20261215i" data-cap="耶利米 (Jeremiah) [v1 有入名] ｜ 參數：average/lean_wiry · tremulous_broken · hunched_traveler/obscured_veil_or_arm · prophet_ascetic/ankle_draped · 錨點：wooden_yoke">
+                <img src="/movie/img/chars/jeremiah.jpg?v=20261215i" alt="耶利米 v1 有入名" loading="lazy">
+                <span class="shot-pill">🏷️ v1 · 有入名</span>
+              </div>
+            </figure>
+            <figure class="shot ch-v2" style="margin:0;border-color:var(--accent2)">
+              <div class="shot-img-wrap" data-full="/movie/img/chars_blind/jeremiah.jpg?v=20261216a" data-cap="耶利米 (Jeremiah) [v2 抽人名 CP_G6] ｜ 參數：average/lean_wiry · tremulous_broken · hunched_traveler/obscured_veil_or_arm · prophet_ascetic/ankle_draped · 錨點：wooden_yoke">
+                <img src="/movie/img/chars_blind/jeremiah.jpg?v=20261216a" alt="耶利米 v2 抽人名" loading="lazy">
+                <span class="shot-pill" style="border-color:rgba(47,214,166,.55);color:#78f5cf">🙈 v2 · 抽人名</span>
+              </div>
+            </figure>
+            <figure class="shot ch-v3" style="margin:0;border-color:var(--gold)">
+              <div class="shot-img-wrap" data-full="/movie/img/chars_v3/jeremiah.jpg?v=20261216b" data-cap="耶利米 (Jeremiah) [v3 去成語化純幾何 CP_G7] ｜ 零人名・零聖經成語・零劇情動作 ｜ 參數：average/lean_wiry · tremulous_broken · hunched_traveler/obscured_veil_or_arm · prophet_ascetic/ankle_draped · 錨點：wooden_yoke">
+                <img src="/movie/img/chars_v3/jeremiah.jpg?v=20261216b" alt="耶利米 v3 去成語化純幾何" loading="lazy">
+                <span class="shot-pill" style="border-color:rgba(240,185,79,.65);color:#f6cf7c">🧬 v3 · 去成語化（新）</span>
+              </div>
+            </figure>
+          </div>
+          <div class="shot-cap" style="padding:9px 2px 2px">
+            <span>Weeping prophet bearing wooden yoke and solitary grief; broken tremulous contour lines.</span>
+            <div style='display:flex;flex-wrap:wrap;gap:5px;margin-top:6px'><span class='badge' style='--bc:#2fd6a6;--bt:#68ecc3;--bb:rgba(47,214,166,.15)'>第 2 類</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>average · lean_wiry</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>tremulous_broken</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>prophet_ascetic</span><span class='badge' style='--bc:var(--line);--bt:var(--ink);--bb:var(--bg)'>⚓ wooden_yoke</span></div>
+          </div>
+        </div>
+        <div class="shot" style="padding:12px">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+            <b style="font-size:15px">尼哥底母 <span style="font-weight:500;color:var(--muted);font-size:12.5px">(Nicodemus · Jhn 3:1-2, Jhn 19:39)</span></b>
+            <span style="font-size:11.5px;color:var(--muted);font-family:monospace">tipnr:Nicodemus@Jhn.3.1-</span>
+          </div>
+          <div class="grid3 ch-grid" style="gap:10px">
+            <figure class="shot ch-v1" style="margin:0">
+              <div class="shot-img-wrap" data-full="/movie/img/chars/nicodemus.jpg?v=20261215i" data-cap="尼哥底母 (Nicodemus) [v1 有入名] ｜ 參數：average/average · continuous_arc · upright_still/three_quarter_away · nt_pharisee_scribe/ankle_draped · 錨點：無">
+                <img src="/movie/img/chars/nicodemus.jpg?v=20261215i" alt="尼哥底母 v1 有入名" loading="lazy">
+                <span class="shot-pill">🏷️ v1 · 有入名</span>
+              </div>
+            </figure>
+            <figure class="shot ch-v2" style="margin:0;border-color:var(--accent2)">
+              <div class="shot-img-wrap" data-full="/movie/img/chars_blind/nicodemus.jpg?v=20261216a" data-cap="尼哥底母 (Nicodemus) [v2 抽人名 CP_G6] ｜ 參數：average/average · continuous_arc · upright_still/three_quarter_away · nt_pharisee_scribe/ankle_draped · 錨點：無">
+                <img src="/movie/img/chars_blind/nicodemus.jpg?v=20261216a" alt="尼哥底母 v2 抽人名" loading="lazy">
+                <span class="shot-pill" style="border-color:rgba(47,214,166,.55);color:#78f5cf">🙈 v2 · 抽人名</span>
+              </div>
+            </figure>
+            <figure class="shot ch-v3" style="margin:0;border-color:var(--gold)">
+              <div class="shot-img-wrap" data-full="/movie/img/chars_v3/nicodemus.jpg?v=20261216b" data-cap="尼哥底母 (Nicodemus) [v3 去成語化純幾何 CP_G7] ｜ 零人名・零聖經成語・零劇情動作 ｜ 參數：average/average · continuous_arc · upright_still/three_quarter_away · nt_pharisee_scribe/ankle_draped · 錨點：無">
+                <img src="/movie/img/chars_v3/nicodemus.jpg?v=20261216b" alt="尼哥底母 v3 去成語化純幾何" loading="lazy">
+                <span class="shot-pill" style="border-color:rgba(240,185,79,.65);color:#f6cf7c">🧬 v3 · 去成語化（新）</span>
+              </div>
+            </figure>
+          </div>
+          <div class="shot-cap" style="padding:9px 2px 2px">
+            <span>Night-visiting Pharisee and ruler; guarded layered scribal folds and cautious posture.</span>
+            <div style='display:flex;flex-wrap:wrap;gap:5px;margin-top:6px'><span class='badge' style='--bc:#2fd6a6;--bt:#68ecc3;--bb:rgba(47,214,166,.15)'>第 2 類</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>average · average</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>continuous_arc</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>nt_pharisee_scribe</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="track" style="border-color:#6495ff">
+      <div class="track-hd">
+        <div>
+          <h2>第 3 類 · 背景路人基準（零物件・無五官・襯托主角） <span class="badge" style="--bc:#6495ff;--bt:#9bbbff;--bb:rgba(100,141,255,.15)">1 位 · v1/v2/v3 對比</span></h2>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="shot" style="padding:12px">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+            <b style="font-size:15px">無名追兵／隨從（第3類基準） <span style="font-weight:500;color:var(--muted);font-size:12.5px">(Anonymous Guard / Bystander · 1Sa 24:2)</span></b>
+            <span style="font-size:11.5px;color:var(--muted);font-family:monospace">anonymous_baseline</span>
+          </div>
+          <div class="grid3 ch-grid" style="gap:10px">
+            <figure class="shot ch-v1" style="margin:0">
+              <div class="shot-img-wrap" data-full="/movie/img/chars/anon_guard_class3.jpg?v=20261215i" data-cap="無名追兵／隨從（第3類基準） (Anonymous Guard / Bystander) [v1 有入名] ｜ 參數：average/average · continuous_arc · upright_still/back_turned · judges_warrior/mid_calf · 錨點：無">
+                <img src="/movie/img/chars/anon_guard_class3.jpg?v=20261215i" alt="無名追兵／隨從（第3類基準） v1 有入名" loading="lazy">
+                <span class="shot-pill">🏷️ v1 · 有入名</span>
+              </div>
+            </figure>
+            <figure class="shot ch-v2" style="margin:0;border-color:var(--accent2)">
+              <div class="shot-img-wrap" data-full="/movie/img/chars_blind/anon_guard_class3.jpg?v=20261216a" data-cap="無名追兵／隨從（第3類基準） (Anonymous Guard / Bystander) [v2 抽人名 CP_G6] ｜ 參數：average/average · continuous_arc · upright_still/back_turned · judges_warrior/mid_calf · 錨點：無">
+                <img src="/movie/img/chars_blind/anon_guard_class3.jpg?v=20261216a" alt="無名追兵／隨從（第3類基準） v2 抽人名" loading="lazy">
+                <span class="shot-pill" style="border-color:rgba(47,214,166,.55);color:#78f5cf">🙈 v2 · 抽人名</span>
+              </div>
+            </figure>
+            <figure class="shot ch-v3" style="margin:0;border-color:var(--gold)">
+              <div class="shot-img-wrap" data-full="/movie/img/chars_v3/anon_guard_class3.jpg?v=20261216b" data-cap="無名追兵／隨從（第3類基準） (Anonymous Guard / Bystander) [v3 去成語化純幾何 CP_G7] ｜ 零人名・零聖經成語・零劇情動作 ｜ 參數：average/average · continuous_arc · upright_still/back_turned · judges_warrior/mid_calf · 錨點：無">
+                <img src="/movie/img/chars_v3/anon_guard_class3.jpg?v=20261216b" alt="無名追兵／隨從（第3類基準） v3 去成語化純幾何" loading="lazy">
+                <span class="shot-pill" style="border-color:rgba(240,185,79,.65);color:#f6cf7c">🧬 v3 · 去成語化（新）</span>
+              </div>
+            </figure>
+          </div>
+          <div class="shot-cap" style="padding:9px 2px 2px">
+            <span>Class 3 neutral baseline silhouette with zero personal props, zero face detail, plain unadorned tunic.</span>
+            <div style='display:flex;flex-wrap:wrap;gap:5px;margin-top:6px'><span class='badge' style='--bc:#6495ff;--bt:#9bbbff;--bb:rgba(100,141,255,.15)'>第 3 類</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>average · average</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>continuous_arc</span><span class='badge' style='--bc:var(--line);--bt:var(--muted);--bb:var(--bg)'>judges_warrior</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- VIEW -1 (DEFAULT): Museum-grade Monochrome Sketch Short Film Demo + Plates -->
+  <div id="viewSketch">
+    <section class="track" style="border-color:var(--accent2)">
+      <div class="track-hd">
+        <div>
+          <h2>🎨 4 種極簡素描風格候選（同鏡對比） <span class="badge" style="--bc:#2fd6a6;--bt:#68ecc3;--bb:rgba(47,214,166,.15)">🆕 撒上 24:8 同一構圖 · 點擊全螢幕放大挑選</span></h2>
+          <p class="track-sub">用完全相同的「隱基底峽谷舉襟對峙」構圖實測 4 種不同極簡素描路線，方便直接比較線條密度、留白呼吸感與宗教莊重氣質。選定哪一款，全本 66 卷即可鎖定該風格出圖。</p>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <figure class="shot">
+          <div class="shot-img-wrap" data-full="/movie/img/style1_minimal_line.jpg?v=20261215g" data-cap="風格 ① · 極簡單線留白（Minimalist Contour Ink）：米白棉紙佔 85%+ 留白，只用極少數純黑細鋼筆輪廓線交代人物與峽谷——最現代、最輕盈、視覺零負擔。">
+            <img src="/movie/img/style1_minimal_line.jpg?v=20261215g" alt="風格一：極簡單線留白" loading="eager">
+            <span class="shot-pill">風格 ① · 極簡單線留白</span>
+          </div>
+          <figcaption class="shot-cap">
+            <b>① 極簡單線留白（Fine Contour Line）</b>
+            <span>純細黑鋼筆輪廓＋大面積米白留白，零陰影零排線。詩意節制、最現代、長片字幕疊加最乾淨。</span>
+          </figcaption>
+        </figure>
+
+        <figure class="shot">
+          <div class="shot-img-wrap" data-full="/movie/img/style2_woodcut_bw.jpg?v=20261215g" data-cap="風格 ② · 硬黑白木刻版畫（Stark 2-Tone Woodcut）：嚴格純黑與象牙白兩階零灰調，刀刻幾何光束與剪影——戲劇張力最強、最具古典聖經版畫重量。">
+            <img src="/movie/img/style2_woodcut_bw.jpg?v=20261215g" alt="風格二：硬黑白木刻版畫" loading="eager">
+            <span class="shot-pill">風格 ② · 硬黑白木刻版畫</span>
+          </div>
+          <figcaption class="shot-cap">
+            <b>② 硬黑白木刻版畫（Stark Woodcut / Linocut）</b>
+            <span>零灰階純黑＋象牙白兩色，刀刻斜光束劈開峽谷。戲劇衝擊力最強，遠看小圖辨識度極高。</span>
+          </figcaption>
+        </figure>
+
+        <figure class="shot">
+          <div class="shot-img-wrap" data-full="/movie/img/style3_soft_graphite.jpg?v=20261215g" data-cap="風格 ③ · 留白淡鉛筆素描（Soft Graphite Study）：冷壓水彩紙紋上的輕柔銀灰鉛筆速寫，邊緣自然溶入大面積留白——安靜克制、最有博物館手稿溫度。">
+            <img src="/movie/img/style3_soft_graphite.jpg?v=20261215g" alt="風格三：留白淡鉛筆素描" loading="eager">
+            <span class="shot-pill">風格 ③ · 留白淡鉛筆素描</span>
+          </div>
+          <figcaption class="shot-cap">
+            <b>③ 留白淡鉛筆素描（Soft Graphite Whisper）</b>
+            <span>輕柔淡灰鉛筆手稿溶入粗糙紙紋留白，安靜不壓迫，兼具靈修靜默感與人物神韻。</span>
+          </figcaption>
+        </figure>
+
+        <figure class="shot">
+          <div class="shot-img-wrap" data-full="/movie/img/style4_zen_sumie.jpg?v=20261215g" data-cap="風格 ④ · 極簡一筆水墨禪風（Minimalist Zen Sumi-e）：幾筆枯筆飛白墨掃過峽谷，對岸掃羅只餘淡墨霧影，大量和紙虛空留白——靈性留韻最深、零西方宗教畫定型。">
+            <img src="/movie/img/style4_zen_sumie.jpg?v=20261215g" alt="風格四：極簡一筆水墨禪風" loading="eager">
+            <span class="shot-pill">風格 ④ · 極簡一筆水墨禪風</span>
+          </div>
+          <figcaption class="shot-cap">
+            <b>④ 極簡一筆水墨禪風（Zen Sumi-e Dry-Brush）</b>
+            <span>枯筆飛白幾筆成崖，遠山只留淡墨霧氣與大片虛空留白。靈性餘韻最長、極有東方詩意。</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="track" style="border-color:var(--gold)">
+      <div class="track-hd">
+        <div>
+          <h2>🎬 靜態黑白素描短片 Demo：《隱基底的黑暗一刻》 <span class="badge" style="--bc:#f0b94f;--bt:#f6cf7c;--bb:rgba(240,185,79,.15)">🆕 v6 風格①極簡單線・精簡讀白 ＋ v5–v1 對比</span></h2>
+          <p class="track-sub"><b>v6</b> 全面採用你選定的 <b>風格 ① 極簡單線留白</b>（6 張純細黑鋼筆輪廓×米白棉紙畫板），並將讀白精簡為<b>凝練第一身旁白</b>（不逐字朗讀聖經長段對白，100% 純人聲零配樂）；下方完整保留 v5 / v4 / v3 / v2 / v1 作對比。</p>
+        </div>
+      </div>
+
+      <div style="margin-bottom:14px">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+          <b style="color:var(--gold);font-size:15px">🆕 v6 · 風格 ① 極簡單線留白 × 精簡純人聲讀白（不逐字唸對白 · 零配樂）</b>
+          <span style="font-size:12.5px;color:var(--muted)">最新指定版本</span>
+        </div>
+        <div style="background:#f3efe4;border:2px solid var(--gold);border-radius:14px;overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,.45)">
+          <video controls preload="metadata" playsinline poster="/movie/img/line_film_poster.jpg?v=20261215h" style="width:100%;aspect-ratio:16/9;display:block;background:#f3efe4">
+            <source src="/movie/media/1sam24_sketch_pov_v6_line.mp4?v=20261215h" type="video/mp4">
+            你的瀏覽器不支援 HTML5 影片播放，請直接下載：<a href="/movie/media/1sam24_sketch_pov_v6_line.mp4">1sam24_sketch_pov_v6_line.mp4</a>
+          </video>
+        </div>
+      </div>
+
+      <details style="background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px">
+        <summary style="cursor:pointer;font-weight:750;font-size:14px;color:var(--ink)">🖌️ 展開對比 v5 極簡抽象水墨・純人聲版（112 秒 · 逐字覆述聖經對白）</summary>
+        <div style="margin-top:10px;background:#05070b;border:1px solid var(--line);border-radius:10px;overflow:hidden">
+          <video controls preload="metadata" playsinline poster="/movie/img/abstract_film_poster.jpg" style="width:100%;aspect-ratio:16/9;display:block;background:#05070b">
+            <source src="/movie/media/1sam24_sketch_pov_v5_minimal.mp4?v=20261215g" type="video/mp4">
+          </video>
+        </div>
+      </details>
+
+      <details style="background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px">
+        <summary style="cursor:pointer;font-weight:750;font-size:14px;color:var(--ink)">🎙️ 展開對比 v4 寫實素描＋聲景版（112 秒 · OIA 原聲「我」讀白＋滴水／割袍聲景）</summary>
+        <div style="margin-top:10px;background:#05070b;border:1px solid var(--line);border-radius:10px;overflow:hidden">
+          <video controls preload="metadata" playsinline poster="/movie/img/sketch_film_poster.jpg" style="width:100%;aspect-ratio:16/9;display:block;background:#05070b">
+            <source src="/movie/media/1sam24_sketch_pov_v4_oia_voice.mp4?v=20261215e" type="video/mp4">
+          </video>
+        </div>
+      </details>
+
+      <details style="background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px">
+        <summary style="cursor:pointer;font-weight:750;font-size:14px;color:var(--ink)">🗂️ 展開對比 v3 單聲檔案風 × 靜默字卡版（90 秒 · Chirp Charon「你」視角）</summary>
+        <div style="margin-top:10px;background:#05070b;border:1px solid var(--line);border-radius:10px;overflow:hidden">
+          <video controls preload="metadata" playsinline poster="/movie/img/sketch_film_poster.jpg" style="width:100%;aspect-ratio:16/9;display:block;background:#05070b">
+            <source src="/movie/media/1sam24_sketch_pov_v3_forensic.mp4?v=20261215d" type="video/mp4">
+          </video>
+        </div>
+      </details>
+
+      <details style="background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px">
+        <summary style="cursor:pointer;font-weight:750;font-size:14px;color:var(--ink)">🎭 展開對比 v2 SSML 語氣版（130 秒 · 四把廣東話人聲）</summary>
+        <div style="margin-top:10px;background:#05070b;border:1px solid var(--line);border-radius:10px;overflow:hidden">
+          <video controls preload="metadata" playsinline poster="/movie/img/sketch_film_poster.jpg" style="width:100%;aspect-ratio:16/9;display:block;background:#05070b">
+            <source src="/movie/media/1sam24_sketch_pov_v2_ssml.mp4?v=20261215c" type="video/mp4">
+          </video>
+        </div>
+      </details>
+
+      <details style="background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:6px">
+        <summary style="cursor:pointer;font-weight:750;font-size:14px;color:var(--ink)">📼 展開對比 v1 原口語版（113 秒 · 無 SSML 語調控制）</summary>
+        <div style="margin-top:10px;background:#05070b;border:1px solid var(--line);border-radius:10px;overflow:hidden">
+          <video controls preload="metadata" playsinline poster="/movie/img/sketch_film_poster.jpg" style="width:100%;aspect-ratio:16/9;display:block;background:#05070b">
+            <source src="/movie/media/1sam24_sketch_pov.mp4?v=20261215b" type="video/mp4">
+          </video>
+        </div>
+      </details>
+
+      <div class="eval-row">
+        <div class="ebox"><b>① 第一身未知未來手法</b>開首將你鎖死喺隱基底黑暗洞底（三千精兵搜山、仲未知還要逃亡幾年），結尾先拉開「三千年後詩篇仍在」嘅時間迷霧＋3.4 秒全靜默直問。</div>
+        <div class="ebox"><b>② 人物只說聖經對白（廣東話口語）</b>跟隨的人（撒上 24:4）、大衛（24:6, 8, 11–12）、掃羅（24:16–17, 20）零自創劇情台詞，轉為地道廣東話口語自然語速演繹並標註經節。</div>
+        <div class="ebox"><b>③ 靜態素描 × 純淨人聲聲景</b>全片定格炭筆／銅版畫板平滑淡入淡出，人聲保留純淨自然質感，配以隱基底洞風、低音大提琴長音與心跳脈動營造張力。</div>
+      </div>
+    </section>
+
+    <section class="track">
+      <div class="track-hd">
+        <div>
+          <h2>本片採用的博物館級黑白素描畫板（6 張全幅實畫 · 零留白人面）</h2>
+          <p class="track-sub">點擊任何素描畫板可全螢幕放大檢視筆觸與明暗細節（已重畫第 4 張群像，取消未完成留白人面）。</p>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <figure class="shot">
+          <div class="shot-img-wrap" data-full="/movie/img/s0_cave_darkness_unknown.jpg" data-cap="畫板 ① · 未知未來的洞穴黑暗（撒上 24:1–3）：第一身潛伏於隱基底石灰岩洞最深處，透過刺眼洞口望見遠方山脊搜索追捕的持矛追兵。">
+            <img src="/movie/img/s0_cave_darkness_unknown.jpg" alt="黑白素描畫板一：隱基底黑暗洞底" loading="eager">
+            <span class="shot-pill">畫板 ① · 未知未來洞底</span>
+          </div>
+          <figcaption class="shot-cap">
+            <b>① 隱基底深處・未知未來的此刻</b>
+            <span>全片開場第一身視角：洞外烈日下三千精兵的遠距剪影，洞內只見炭黑岩影與一束刺眼天光。</span>
+          </figcaption>
+        </figure>
+
+        <figure class="shot">
+          <div class="shot-img-wrap" data-full="/movie/img/s4_charcoal_cave_dialogue.jpg" data-cap="畫板 ② · 炭筆群像山洞激辯（撒上 24:4）：全幅炭筆實畫三名古近東同伴在隱基底洞內的激烈分歧——左旁老者搭臂勸說、中間握古青銅短刀急指洞口、右旁裹頭巾者舉掌攔阻，五官神情與洞穴明暗完整刻畫、零留白。">
+            <img src="/movie/img/s4_charcoal_cave_dialogue.jpg" alt="黑白素描畫板二：炭筆群像山洞多人激辯" loading="eager">
+            <span class="shot-pill">畫板 ② · 同伴激辯勸殺</span>
+          </div>
+          <figcaption class="shot-cap">
+            <b>② 炭筆群像・洞穴深處的低語分歧</b>
+            <span>全幅實畫唔留白：三名同伴年齡、衣著與神態各有層次，演繹「耶和華將仇敵交在你手裡，如今時候到了」的瞬間誘惑。</span>
+          </figcaption>
+        </figure>
+
+        <figure class="shot">
+          <div class="shot-img-wrap" data-full="/movie/img/s3_charcoal_pov_hands.jpg" data-cap="畫板 ③ · 炭筆第一身 POV 雙手（撒上 24:4–5）：灰調紙張上以炭筆與白粉筆刻畫左手粗布、右手青銅刀與左旁同伴指點的手，遠方洞口僅見掃羅逆光剪影。">
+            <img src="/movie/img/s3_charcoal_pov_hands.jpg" alt="黑白素描畫板三：炭筆第一身 POV 雙手" loading="eager">
+            <span class="shot-pill">畫板 ③ · POV 割袍瞬間</span>
+          </div>
+          <figcaption class="shot-cap">
+            <b>③ 第一身 POV・刀鋒與剛割下的衣襟</b>
+            <span>觀眾雙眼直接成為大衛：手握青銅短刀與剛割下的衣襟，洞口逆光下掃羅一無所知。</span>
+          </figcaption>
+        </figure>
+
+        <figure class="shot">
+          <div class="shot-img-wrap" data-full="/movie/img/s1_charcoal_cave_multi.jpg" data-cap="畫板 ④ · 炭筆明暗山洞收刀自責（撒上 24:5–7）：大衛跪於山洞深處手握短刀與割下的衣襟低頭自責，身後兩名同伴急指洞口強逆光下持矛的掃羅背影。">
+            <img src="/movie/img/s1_charcoal_cave_multi.jpg" alt="黑白素描畫板四：炭筆明暗山洞收刀自責" loading="eager">
+            <span class="shot-pill">畫板 ④ · 收刀自責攔阻</span>
+          </div>
+          <figcaption class="shot-cap">
+            <b>④ 炭筆明暗・萬不敢伸手害受膏者</b>
+            <span>粗炭筆擦抹出洞穴深影同洞口強光，大衛低頭握布收刀、攔住跟隨的人，目送掃羅步出洞口。</span>
+          </figcaption>
+        </figure>
+
+        <figure class="shot">
+          <div class="shot-img-wrap" data-full="/movie/img/s2_etching_canyon_confront.jpg" data-cap="畫板 ⑤ · 鋼筆銅版蝕刻峽谷對峙（撒上 24:8–15）：細密排線刻畫隱基底險峻岩壁與天光，大衛立於洞口舉起衣襟，對岸懸崖上掃羅與三名衛兵停步回望。">
+            <img src="/movie/img/s2_etching_canyon_confront.jpg" alt="黑白素描畫板五：鋼筆銅版峽谷對峙" loading="eager">
+            <span class="shot-pill">畫板 ⑤ · 跨峽谷舉襟對峙</span>
+          </div>
+          <figcaption class="shot-cap">
+            <b>⑤ 鋼筆銅版・隱基底峽谷高呼舉證</b>
+            <span>參考古斯塔夫・多雷聖經版畫排線質感：大衛在天光中舉起衣襟，對岸懸崖上掃羅回身駐足。</span>
+          </figcaption>
+        </figure>
+
+        <figure class="shot">
+          <div class="shot-img-wrap" data-full="/movie/img/s5_saul_weeping_ridge.jpg" data-cap="畫板 ⑥ · 掃羅山脊痛哭（撒上 24:16–20）：仰視對岸隱基底石灰岩崖邊，年邁的掃羅手扶額前放聲大哭，身後兩名衛兵持矛靜立無言。">
+            <img src="/movie/img/s5_saul_weeping_ridge.jpg" alt="黑白素描畫板六：對岸山脊掃羅痛哭" loading="eager">
+            <span class="shot-pill">畫板 ⑥ · 掃羅山脊痛哭</span>
+          </div>
+          <figcaption class="shot-cap">
+            <b>⑥ 對岸懸崖・仇敵的淚水</b>
+            <span>同一峽谷的仰視鏡位：掃羅聽見聲音後掩面痛哭，當面承認「你比我公義」。</span>
+          </figcaption>
+        </figure>
+      </div>
+
+      <div class="eval-row">
+        <div class="ebox"><b>反刻板與莊重感</b>極高——黑白素描自帶博物館與聖經手稿距離感，徹底避開彩色寫實的現代劇照感與 AI 膠感。</div>
+        <div class="ebox"><b>正面群戲零膠感</b>除咗 POV（③），正面多人激辯（④）以全幅炭筆實畫唔留白——靠古近東年齡層次與古典手稿筆觸，一樣完全無彩色寫實嘅荷里活／AI 膠感。</div>
+        <div class="ebox"><b>批量量產潛力</b>極強——全書卷 66 卷統一黑灰白＋米黃紙底，跨人物跨集數風格最穩，成本與一致性遠勝彩色寫實。</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- VIEW 0: POV 2.0 Three Cinematographic Solutions for Faces-in-Frame -->
+  <div id="viewPov2" style="display:none">
+    <section class="track" style="border-color:var(--accent2)">
+      <div class="track-hd">
+        <div>
+          <h2>POV 2.0 · 有人面場口的三招電影級解法 <span class="badge" style="--bc:#2fd6a6;--bt:#68ecc3;--bb:rgba(47,214,166,.15)">100% 延續 POV 35mm 質感・零卡通・零刻板正臉</span></h2>
+          <p class="track-sub">當鏡頭無可避免要面向其他角色（同伴湊前耳語、掃羅轉身對峙、多人激烈辯論），用三種真實電影攝影語法自然留白五官，同時保留極高戲劇張力與多人物辨識度。點擊任何圖片可全螢幕放大。</p>
+        </div>
+      </div>
+
+      <div class="grid3">
+        <figure class="shot">
+          <div class="shot-img-wrap" data-full="/movie/img/p1_shallow_dof_whisper.jpg" data-cap="招式一 · 極淺景深焦外虛化（Shallow DOF Bokeh）：前景大衛握刀與衣襟的手清晰銳利，對面兩名急促指點的同伴自然溶於 f/1.2 鏡頭焦外——看得清身形、衣色與手勢，卻零刻板人臉。">
+            <img src="/movie/img/p1_shallow_dof_whisper.jpg" alt="POV 2.0 招式一：極淺景深焦外虛化" loading="eager">
+            <span class="shot-pill">招式一 · 極淺景深焦外</span>
+          </div>
+          <figcaption class="shot-cap">
+            <b>① 前景對焦物件 × 背景人像焦外虛化</b>
+            <span>Terrence Malick / A24 手法：焦點鎖死喺你手上嘅青銅刀同紫紅衣襟，對面講嘢嘅同伴自然柔化喺景深之外——唔似打格仔，完全係真實電影光學留白。</span>
+          </figcaption>
+        </figure>
+
+        <figure class="shot">
+          <div class="shot-img-wrap" data-full="/movie/img/p2_chiaroscuro_saul_backlight.jpg" data-cap="招式二 · 林布蘭強逆光 × 頭巾陰影（Chiaroscuro Backlight）：掃羅與兩名衛兵在隱基底山脊轉身面向鏡頭，烈日逆光與頭巾自然將五官隱入深影，卻留下極強王權壓迫感與真實歷史重量。">
+            <img src="/movie/img/p2_chiaroscuro_saul_backlight.jpg" alt="POV 2.0 招式二：林布蘭逆光頭巾深影" loading="eager">
+            <span class="shot-pill">招式二 · 逆光頭巾深影</span>
+          </div>
+          <figcaption class="shot-cap">
+            <b>② 林布蘭強逆光 × 頭巾自然遮面</b>
+            <span>Caravaggio 明暗法：掃羅轉身直面你，紫紅王袍、長矛與衛兵一目了然，強逆光同頭巾令五官自然沒入陰影——氣場極重，零高清劇照刻板感。</span>
+          </figcaption>
+        </figure>
+
+        <figure class="shot">
+          <div class="shot-img-wrap" data-full="/movie/img/p3_bresson_hands_chin_dialogue.jpg" data-cap="招式三 · 布列松式「手・肩・下頷」多人對手戲（Bresson Framing）：構圖刻意卡在鼻樑以下（零眼睛、零完整正臉），單靠三種布料、抓肩的手、握劍指向洞口的手、舉掌示意克制的手與微張嘴唇，交代三個人截然不同的立場。">
+            <img src="/movie/img/p3_bresson_hands_chin_dialogue.jpg" alt="POV 2.0 招式三：布列松手肩下頷多人對手戲" loading="eager">
+            <span class="shot-pill">招式三 · 布列松手肩下頷</span>
+          </div>
+          <figcaption class="shot-cap">
+            <b>③ 布列松式「手・肩・下頷」多人對話</b>
+            <span>Robert Bresson 電影法則：鏡頭刻意唔拍眼睛，只拍按肩嘅手、握劍急指嘅手、舉掌阻攔嘅手同開合嘅嘴唇——一場三人激辯清清楚楚，完全零樣貌定型。</span>
+          </figcaption>
+        </figure>
+      </div>
+
+      <div class="eval-row">
+        <div class="ebox"><b>視覺統一性</b>同先前收貨嘅 POV-1 / POV-2 100% 係同一部 35mm 實拍電影，零割裂感。</div>
+        <div class="ebox"><b>多人物解決方案</b>面對面講嘢用 ① 焦外、王侯／對峙用 ② 逆光頭巾、群戲激辯用 ③ 手肩下頷＋衣色聲線。</div>
+        <div class="ebox"><b>AI 製作紅利</b>完全無需鎖定「跨鏡頭同一張高清臉」，角色換鏡零崩壞、長片量產成功率大升。</div>
+      </div>
+    </section>
+
+    <section class="track">
+      <div class="track-hd">
+        <div>
+          <h2>搭配原本已收貨的 POV 基礎兩鏡（單人主觀視線）</h2>
+          <p class="track-sub">同上面三招拼埋一齊，已經足夠剪出完整一集 60–90 秒《撒母耳記上 24 章》全片零定型正臉紀錄短片。</p>
+        </div>
+      </div>
+      <div class="grid2">
+        <figure class="shot">
+          <div class="shot-img-wrap" data-full="/movie/img/c1_pov_hands_hem.jpg" data-cap="POV 基礎鏡一：左手紫紅衣襟、右手青銅刀，洞口掃羅逆光背影。">
+            <img src="/movie/img/c1_pov_hands_hem.jpg" alt="POV-1" loading="lazy"><span class="shot-pill">POV 基礎 · 雙手與背影</span>
+          </div>
+          <figcaption class="shot-cap"><b>主觀視線・抉擇瞬間</b><span>無需露臉，觀眾即時進入主角雙眼。</span></figcaption>
+        </figure>
+        <figure class="shot">
+          <div class="shot-img-wrap" data-full="/movie/img/c2_pov_cave_mouth.jpg" data-cap="POV 基礎鏡二：洞口舉布望向峽谷山徑上回望的掃羅剪影。">
+            <img src="/movie/img/c2_pov_cave_mouth.jpg" alt="POV-2" loading="lazy"><span class="shot-pill">POV 基礎 · 洞口舉布</span>
+          </div>
+          <figcaption class="shot-cap"><b>主觀視線・跨峽谷呼喊</b><span>接落招式二「掃羅逆光轉身」，剪接節奏天衣無縫。</span></figcaption>
+        </figure>
+      </div>
+    </section>
+  </div>
+
+  <!-- VIEW 1: Grouped by Track -->
+  <div id="viewTracks" style="display:none">
+    <!-- Track A -->
+    <section class="track">
+      <div class="track-hd">
+        <div>
+          <h2>路數 A · 去寫實化手繪水彩／墨線動畫風 <span class="badge" style="--bc:#4c8dff;--bt:#8fc0ff;--bb:rgba(76,141,255,.14)">最啱 100+ 人物批量長跑</span></h2>
+          <p class="track-sub">參考《海洋之歌》與古典手稿水彩光影——保留眼神與戲劇張力，同時徹底抽走「寫實照片／歐美油畫定型感」。</p>
+        </div>
+      </div>
+      <div class="grid2">
+        <figure class="shot">
+          <div class="shot-img-wrap" data-full="/movie/img/a1_watercolor_cave.jpg" data-cap="路數 A · 鏡一：山洞深處——大衛手握剛割下的紫紅衣襟與青銅短刀，身後部下急迫指向洞口逆光的掃羅。">
+            <img src="/movie/img/a1_watercolor_cave.jpg" alt="路數 A 手繪水彩：大衛在隱基底山洞" loading="eager">
+            <span class="shot-pill">A-1 · 山洞割袍</span>
+          </div>
+          <figcaption class="shot-cap">
+            <b>山洞深處的良心張力</b>
+            <span>三人站位、眼神、動作一次交待清楚——一眼分清大衛、部下同洞口嘅掃羅，又無寫實人臉膠感。</span>
+          </figcaption>
+        </figure>
+        <figure class="shot">
+          <div class="shot-img-wrap" data-full="/movie/img/a2_watercolor_canyon.jpg" data-cap="路數 A · 鏡二：隱基底峽谷對峙——大衛低身舉起割下的衣襟，對岸掃羅與三名衛兵震驚停步。">
+            <img src="/movie/img/a2_watercolor_canyon.jpg" alt="路數 A 手繪水彩：隱基底峽谷對峙" loading="eager">
+            <span class="shot-pill">A-2 · 峽谷舉布</span>
+          </div>
+          <figcaption class="shot-cap">
+            <b>多人物遠景與空間感</b>
+            <span>岩層紋理與金色光束自帶典藏手稿氣質，適合跨書卷長篇敘事與小組查經動畫。</span>
+          </figcaption>
+        </figure>
+      </div>
+      <div class="eval-row">
+        <div class="ebox"><b>反刻板度</b>極高——觀眾將畫風當藝術詮釋而非證件相，跨文化零爭議。</div>
+        <div class="ebox"><b>認人與對手戲</b>極強——可清楚畫出 100+ 聖經人物嘅年齡、服飾與情緒。</div>
+        <div class="ebox"><b>規模化難度</b>低至中——風格統一最容易維持，唔會出現 AI 假臉恐怖谷。</div>
+      </div>
+    </section>
+
+    <!-- Track B -->
+    <section class="track">
+      <div class="track-hd">
+        <div>
+          <h2>路數 B · 反荷里活・古近東平民寫實電影感 <span class="badge" style="--bc:#f0b94f;--bt:#f6cf7c;--bb:rgba(240,185,79,.14)">A24 / BBC 紀錄片質感</span></h2>
+          <p class="track-sub">徹底拒絕白人美型聖像與柔光濾鏡——還原主前 1000 年黎凡特普通人嘅風霜、汗水、粗糙亞麻與烈日砂石。</p>
+        </div>
+      </div>
+      <div class="grid2">
+        <figure class="shot">
+          <div class="shot-img-wrap" data-full="/movie/img/b1_realism_cave.jpg" data-cap="路數 B · 鏡一：35mm 寫實紀錄片感——滿臉塵土的年輕大衛低頭自責，兩名年長同伴在陰影裡急促耳語。">
+            <img src="/movie/img/b1_realism_cave.jpg" alt="路數 B 平民寫實：大衛在隱基底山洞" loading="lazy">
+            <span class="shot-pill">B-1 · 山洞割袍</span>
+          </div>
+          <figcaption class="shot-cap">
+            <b>有血有肉的真實人性</b>
+            <span>唔再係教堂油畫嘅石膏聖像，係真係會流汗、顫抖、面對真實道德撕裂嘅普通人。</span>
+          </figcaption>
+        </figure>
+        <figure class="shot">
+          <div class="shot-img-wrap" data-full="/movie/img/b2_realism_canyon.jpg" data-cap="路數 B · 鏡二：烈日下的隱基底峽谷——大衛在洞口激動高舉衣襟喊話，對面滿身風霜的掃羅與衛兵停下回望。">
+            <img src="/movie/img/b2_realism_canyon.jpg" alt="路數 B 平民寫實：隱基底峽谷對峙" loading="lazy">
+            <span class="shot-pill">B-2 · 峽谷舉布</span>
+          </div>
+          <figcaption class="shot-cap">
+            <b>真實歷史現場重量</b>
+            <span>猶大曠野地貌＋鐵器時代青銅兵器，代入感極強，一看就覺係歷史而非神話。</span>
+          </figcaption>
+        </figure>
+      </div>
+      <div class="eval-row">
+        <div class="ebox"><b>反刻板度</b>高——去歐美化、去美型化，但仍然會為角色定下具體長相。</div>
+        <div class="ebox"><b>戲劇衝擊力</b>最強——真實微表情與肉眼可見嘅緊張汗水，極具電影張力。</div>
+        <div class="ebox"><b>規模化難度</b>最高——長片跨鏡頭鎖定同一張臉成本高，只適合精選主打集。</div>
+      </div>
+    </section>
+
+    <!-- Track C: POV -->
+    <section class="track">
+      <div class="track-hd">
+        <div>
+          <h2>POV · 純第一身雙眼視角＋雙手＋逆光剪影 <span class="badge" style="--bc:#2fd6a6;--bt:#68ecc3;--bb:rgba(47,214,166,.14)">零正臉・極致代入</span></h2>
+          <p class="track-sub">鏡頭就係大衛雙眼，全片嚴守「三不拍」：不拍正臉、不畫五官、不定型樣貌——只留雙手、物件、環境聲與逆光背影。</p>
+        </div>
+      </div>
+      <div class="grid2">
+        <figure class="shot">
+          <div class="shot-img-wrap" data-full="/movie/img/c1_pov_hands_hem.jpg" data-cap="POV · 鏡一：你的左手握著剛割下的紫紅粗布，右手緊握青銅短刀，身旁同伴手指指向洞口毫無防備的掃羅背影。">
+            <img src="/movie/img/c1_pov_hands_hem.jpg" alt="POV 第一身視角：山洞雙手握刀與衣襟" loading="lazy">
+            <span class="shot-pill">POV-1 · 雙手與背影</span>
+          </div>
+          <figcaption class="shot-cap">
+            <b>「如果你就是洞裡那個人？」</b>
+            <span>左手布塊、右手短刀、左邊同伴急指——唔使半句旁白，觀眾三秒內已經感受到嗰一下窒息嘅抉擇。</span>
+          </figcaption>
+        </figure>
+        <figure class="shot">
+          <div class="shot-img-wrap" data-full="/movie/img/c2_pov_cave_mouth.jpg" data-cap="POV · 鏡二：踏出洞口迎著烈日高舉衣襟，對面峽谷山徑上掃羅與衛隊遠處停步回望的剪影。">
+            <img src="/movie/img/c2_pov_cave_mouth.jpg" alt="POV 第一身視角：洞口舉布望向峽谷" loading="lazy">
+            <span class="shot-pill">POV-2 · 洞口舉布</span>
+          </div>
+          <figcaption class="shot-cap">
+            <b>把主角的臉留白給觀眾自己</b>
+            <span>完全零樣貌定型、零跨鏡頭走樣風險，極適合 60–90 秒爆款短片同「時間迷霧」互動體驗。</span>
+          </figcaption>
+        </figure>
+      </div>
+      <div class="eval-row">
+        <div class="ebox"><b>反刻板度</b>100% 滿分——全片零正臉，徹底消除種族／長相爭議。</div>
+        <div class="ebox"><b>代入感與短片爆發力</b>最震撼——尤其適合單人內心掙扎、禱告、曠野等經典現場。</div>
+        <div class="ebox"><b>限制</b>複雜多人物文戲（如十個哥哥對質）較難純靠 POV 交待，需配路數 A 或字幕。</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- VIEW 2: Side-by-Side Same-Beat Comparison -->
+  <div id="viewCompare" style="display:none">
+    <section class="track">
+      <div class="track-hd">
+        <div>
+          <h2>鏡頭一並排對比：山洞深處・割下衣襟瞬間（撒上 24:4–5）</h2>
+          <p class="track-sub">同一幕戲，三種視覺語言帶出完全唔同嘅心理距離。</p>
+        </div>
+      </div>
+      <div class="grid3">
+        <figure class="shot">
+          <div class="shot-img-wrap" data-full="/movie/img/a1_watercolor_cave.jpg" data-cap="A-1 手繪水彩版畫：山洞割袍">
+            <img src="/movie/img/a1_watercolor_cave.jpg" alt="A-1" loading="lazy"><span class="shot-pill">路數 A · 水彩手繪</span>
+          </div>
+          <figcaption class="shot-cap"><b>全知敘事・清晰典雅</b><span>一眼看清三方關係，零寫實定型。</span></figcaption>
+        </figure>
+        <figure class="shot">
+          <div class="shot-img-wrap" data-full="/movie/img/b1_realism_cave.jpg" data-cap="B-1 古近東平民寫實：山洞割袍">
+            <img src="/movie/img/b1_realism_cave.jpg" alt="B-1" loading="lazy"><span class="shot-pill">路數 B · 平民寫實</span>
+          </div>
+          <figcaption class="shot-cap"><b>近距特寫・汗水與壓力</b><span>劇集電影質感，人物有血有肉。</span></figcaption>
+        </figure>
+        <figure class="shot">
+          <div class="shot-img-wrap" data-full="/movie/img/c1_pov_hands_hem.jpg" data-cap="POV-1 第一身零正臉：山洞割袍">
+            <img src="/movie/img/c1_pov_hands_hem.jpg" alt="POV-1" loading="lazy"><span class="shot-pill">POV · 第一身零正臉</span>
+          </div>
+          <figcaption class="shot-cap"><b>直入雙眼・刀與布在你手上</b><span>完全零臉定型，代入感最強。</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="track">
+      <div class="track-hd">
+        <div>
+          <h2>鏡頭二並排對比：隱基底峽谷・高舉衣襟喊話（撒上 24:8–11）</h2>
+          <p class="track-sub">去到大景與對峙，感受三條路數嘅空間張力差異。</p>
+        </div>
+      </div>
+      <div class="grid3">
+        <figure class="shot">
+          <div class="shot-img-wrap" data-full="/movie/img/a2_watercolor_canyon.jpg" data-cap="A-2 手繪水彩版畫：峽谷對峙">
+            <img src="/movie/img/a2_watercolor_canyon.jpg" alt="A-2" loading="lazy"><span class="shot-pill">路數 A · 水彩手繪</span>
+          </div>
+          <figcaption class="shot-cap"><b>史詩繪本構圖</b><span>雙方表情姿態一目了然。</span></figcaption>
+        </figure>
+        <figure class="shot">
+          <div class="shot-img-wrap" data-full="/movie/img/b2_realism_canyon.jpg" data-cap="B-2 古近東平民寫實：峽谷對峙">
+            <img src="/movie/img/b2_realism_canyon.jpg" alt="B-2" loading="lazy"><span class="shot-pill">路數 B · 平民寫實</span>
+          </div>
+          <figcaption class="shot-cap"><b>紀錄片烈日實感</b><span>歷史厚重感極高。</span></figcaption>
+        </figure>
+        <figure class="shot">
+          <div class="shot-img-wrap" data-full="/movie/img/c2_pov_cave_mouth.jpg" data-cap="POV-2 第一身零正臉：洞口舉布">
+            <img src="/movie/img/c2_pov_cave_mouth.jpg" alt="POV-2" loading="lazy"><span class="shot-pill">POV · 第一身零正臉</span>
+          </div>
+          <figcaption class="shot-cap"><b>孤身立於洞口・對岸剪影</b><span>克制留白、餘韻最長。</span></figcaption>
+        </figure>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- Lightbox -->
+<div id="lb" role="dialog" aria-modal="true">
+  <button id="lb-x" type="button" aria-label="關閉">✕</button>
+  <img id="lb-img" src="" alt="">
+  <div id="lb-cap"></div>
+</div>
+
+<script>
+(function(){
+  var btn = document.getElementById('thBtn');
+  function applyTheme(t){
+    document.documentElement.classList.toggle('light', t === 'light');
+    btn.textContent = t === 'light' ? '🌙 轉深色影院底' : '☀️ 轉淺色底';
+  }
+  var cur = document.documentElement.classList.contains('light') ? 'light' : 'dark';
+  applyTheme(cur);
+  btn.onclick = function(){
+    cur = cur === 'dark' ? 'light' : 'dark';
+    localStorage.setItem('bib_theme', cur);
+    applyTheme(cur);
+  };
+
+  var btns = document.querySelectorAll('.mbtn');
+  var vs = document.getElementById('viewSketch');
+  var vch = document.getElementById('viewChars');
+  var vp2 = document.getElementById('viewPov2');
+  var vt = document.getElementById('viewTracks');
+  var vc = document.getElementById('viewCompare');
+  function switchView(mode){
+    btns.forEach(function(x){ x.classList.toggle('on', x.getAttribute('data-view') === mode); });
+    vs.style.display = mode === 'sketch' ? 'block' : 'none';
+    if(vch) vch.style.display = mode === 'chars' ? 'block' : 'none';
+    vp2.style.display = mode === 'pov2' ? 'block' : 'none';
+    vt.style.display = mode === 'tracks' ? 'block' : 'none';
+    vc.style.display = mode === 'compare' ? 'block' : 'none';
+  }
+  btns.forEach(function(b){
+    b.onclick = function(){ switchView(b.getAttribute('data-view')); };
+  });
+  var qTab = new URLSearchParams(location.search).get('tab');
+  if(qTab && ['sketch','chars','pov2','tracks','compare'].indexOf(qTab) !== -1){
+    switchView(qTab);
+  }
+
+  var lb = document.getElementById('lb');
+  var lbImg = document.getElementById('lb-img');
+  var lbCap = document.getElementById('lb-cap');
+  document.querySelectorAll('.shot-img-wrap').forEach(function(el){
+    el.onclick = function(){
+      lbImg.src = el.getAttribute('data-full');
+      lbCap.textContent = el.getAttribute('data-cap') || '';
+      lb.classList.add('open');
+    };
+  });
+  function closeLb(){ lb.classList.remove('open'); }
+  document.getElementById('lb-x').onclick = closeLb;
+  lb.onclick = function(e){ if(e.target === lb) closeLb(); };
+  window.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeLb(); });
+
+  var chBtns = document.querySelectorAll('#chFilterBar .mbtn');
+  chBtns.forEach(function(b){
+    b.onclick = function(){
+      chBtns.forEach(function(x){ x.classList.remove('on'); });
+      b.classList.add('on');
+      var m = b.getAttribute('data-chmode');
+      document.querySelectorAll('.ch-named').forEach(function(el){ el.style.display = (m === 'blind') ? 'none' : ''; });
+      document.querySelectorAll('.ch-blind').forEach(function(el){ el.style.display = (m === 'named') ? 'none' : ''; });
+      document.querySelectorAll('#viewChars .grid2').forEach(function(g){
+        g.style.gridTemplateColumns = (m === 'both') ? '' : '1fr';
+      });
+    };
+  });
+})();
+</script>
+<script src="/app/auth-sync.js?v=20261208d"></script>
+<script src="/app/app-shell.js?v=20261215e"></script>
+</body>
+</html>

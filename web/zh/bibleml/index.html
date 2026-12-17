@@ -1,0 +1,545 @@
+<!DOCTYPE html><html lang="zh-Hant-HK"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bible Language（BibleML）pilot — Bibleome</title>
+<meta name="description" content="由 AI 創一隻聖經專用中間語可唔可行？背景、方法論、詳細步驟、羅馬書 8:1-11 pilot 實驗全記錄——包括失敗嘅位。">
+<!-- 主題要喺畫第一格之前定，否則深色用戶會見到白閃。同主 app 共用 localStorage
+     key（bib_theme），咁喺 app 揀咗淺色，入到呢頁一樣係淺色。 -->
+<script>(function(){var t=localStorage.getItem("bib_theme")||"auto";
+var d=t==="dark"||(t==="auto"&&!matchMedia("(prefers-color-scheme: light)").matches);
+if(!d)document.documentElement.classList.add("light");})();</script>
+<style>
+:root{
+  --bg:#0b1018; --bg2:#121a26; --card:#16202f; --line:#25344a;
+  --ink:#e9eef7; --muted:#8b9ab3; --accent:#5b8cff; --accent2:#2fd6a6;
+  --warn:#f2a33c; --bad:#ef5b6b; --ai:#8a7fd6; --r:12px;
+  --gk:#ffd9a8; --sig-c:#7df0cd; --sig-d:#ffc06b; --head:#cbd6ea;
+}
+html.light{
+  --bg:#f6f8fc; --bg2:#eaeff7; --card:#ffffff; --line:#d5dde9;
+  --ink:#141c28; --muted:#4d5a70; --accent:#2f5fd0; --accent2:#0b8462;
+  --warn:#a86400; --bad:#c9334a; --ai:#5d4fc0;
+  --head:#101826; --gk:#6b4310; --sig-c:#05684c; --sig-d:#6d4200;
+}
+html.light .tag.math{background:#d5f7ed}
+html.light .tag.ai{background:#e6e1ff}
+html.light .tag.human{background:#ffeccd}
+html.light .tag.zero{background:#dfe9ff}
+html.light .formula{color:#4a2f08}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,"Noto Sans CJK TC","Noto Sans TC",sans-serif;
+  line-height:1.75;font-size:16px}
+.wrap{max-width:820px;margin:0 auto;padding:24px 18px 80px}
+h1{font-size:1.7rem;margin:18px 0 4px}
+h2{font-size:1.25rem;color:var(--head);border-left:4px solid var(--accent);
+   padding-left:12px;margin:44px 0 14px}
+h3{font-size:1.05rem;color:var(--head);margin:26px 0 8px}
+p{margin:10px 0}
+a{color:var(--accent)}
+.sub{color:var(--muted);font-size:.95rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+      padding:16px 18px;margin:14px 0}
+.formula{background:var(--bg2);border:1px solid var(--line);border-radius:8px;
+  padding:10px 14px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:.85rem;overflow-x:auto;color:var(--gk);margin:10px 0;white-space:pre}
+.tag{display:inline-block;border-radius:6px;padding:1px 9px;font-size:.78rem;
+     margin-right:6px;vertical-align:1px}
+.tag.math{background:#123b2e;color:var(--sig-c)}
+.tag.ai{background:#2a2450;color:#c3b8ff}
+.tag.human{background:#3b2d12;color:var(--sig-d)}
+.tag.zero{background:#1a2740;color:#9fc0ff}
+ul{padding-left:22px;margin:8px 0}
+li{margin:5px 0}
+.limits{border-left:3px solid var(--warn);background:var(--bg2);
+        border-radius:0 8px 8px 0;padding:10px 14px;margin:12px 0;font-size:.93rem}
+.limits b{color:var(--warn)}
+.honest{border-left:3px solid var(--accent2);background:var(--bg2);
+        border-radius:0 8px 8px 0;padding:10px 14px;margin:12px 0;font-size:.93rem}
+table{width:100%;border-collapse:collapse;font-size:.88rem;margin:12px 0}
+td,th{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;background:var(--bg2)}
+.toc{columns:2;column-gap:28px;font-size:.92rem}
+.toc a{display:block;padding:2px 0;text-decoration:none}
+.toc a:hover{text-decoration:underline}
+@media(max-width:600px){.toc{columns:1}}
+hr{border:0;border-top:1px solid var(--line);margin:36px 0}
+.fab{position:fixed;right:14px;bottom:14px;display:flex;gap:8px;z-index:9}
+.fab a,.fab button{background:var(--card);border:1px solid var(--line);
+  border-radius:999px;padding:8px 14px;font-size:.85rem;text-decoration:none;
+  color:var(--ink);cursor:pointer;font-family:inherit;line-height:1.3}
+.fab button:hover,.fab a:hover{border-color:var(--accent)}
+.gk{font-family:"SBibleML Greek","Gentium Plus",Georgia,serif;color:var(--gk)}
+.win{color:var(--accent2);font-weight:600}
+blockquote{border-left:3px solid var(--line);margin:12px 0;padding:6px 16px;
+  background:var(--bg2);border-radius:0 8px 8px 0;font-size:.95rem}
+.num{font-family:ui-monospace,Menlo,monospace;font-size:.86rem}
+</style><link rel="stylesheet" href="/app/app-shell.css?v=20261214u9">
+</head><body><div class="wrap">
+
+<p class="sub"><a href="/">← 返回 Bibleome</a> · <a href="/method">方法論</a></p>
+<h1>Bible Language（BibleML）pilot</h1>
+<p class="sub">由 AI 創一隻聖經專用中間語，可唔可行？——背景、判決、方法論、詳細步驟、羅馬書 8:1-11 實驗全記錄，包括輸咗嘅位。</p>
+
+<div class="card">
+<p><b>一句總結</b></p>
+<p>唔好造<b>語言</b>，造<b>表示</b>（representation）。人造自然語言（conlang）呢條路歷史全敗、對 LLM 最唔友善；但「結構化中間表示」有真實先例、可以機械驗證。</p>
+<p><b>而家有硬證據</b>：<b>5 段、37 節、兩種原文（希臘／希伯來）、四種文體</b>，每段派一個<b>從未見過原文</b>嘅獨立渲染者，淨靠 BibleML 結構 ＋ Strong's 英文詞典義譯成粵語——加權平均對原文嘅語義距離 <b>0.3433</b>，而百年老店和合本係 <b>0.3416</b>。<b>差距 0.0016</b>，其中 2 段贏、1 段打和。<b>目的三（做 pivot 翻譯）成立。</b></p>
+<p class="sub">個名由「Bible Language」定案做 <b>BibleML</b>——ML（markup language）誠實反映「唔係 language、係結構化表示」呢個判決；而 ML 嘅另一個讀法（machine learning）啱好講埋佢為 AI 而設。</p>
+<h2 id="toc">目錄</h2>
+<div class="toc">
+<a href="#bg">◦ 背景：個問題點嚟</a>
+<a href="#usecase">◦ 應用場景：BibleML 存在嚟做乜</a>
+<a href="#verdict">◦ 判決：歷史證據</a>
+<a href="#three">◦ 三個目的逐個評</a>
+<a href="#method">◦ 方法論（四原則）</a>
+<a href="#schema">◦ BibleML v0.1 Schema</a>
+<a href="#steps">◦ 詳細步驟（六步）</a>
+<a href="#rom8">◦ 羅8:1-11 做 pilot 嘅原因</a>
+<a href="#findings">◦ 標註發現（異文・歧義・arc）</a>
+<a href="#l1">◦ Level 1 引擎（零 LLM，全新約）</a>
+<a href="#exp">◦ 生死實驗：Loss 對決</a>
+<a href="#blind">◦ 雙盲測試：真 pivot 驗證</a>
+<a href="#five">◦ 五段跨語言測試</a>
+<a href="#regress">◦ 迴歸實驗：修 bug 前後</a>
+<a href="#gaps">◦ 盲測者列出嘅 schema 缺口</a>
+<a href="#dead">◦ 廢案清單（誠實記錄）</a>
+<a href="#render">◦ BibleML 渲染中文全文</a>
+<a href="#ft">◦ 微調 pilot：9B 學唔學到 BibleML→句子</a>
+<a href="#limits">◦ 已知限制（誠實清單）</a>
+<a href="#next">◦ 下一步</a>
+</div>
+
+<h2 id="bg">背景：個問題點嚟</h2>
+<p>2026-08-17 提出嘅構想：<b>由 AI 創立一隻新語言（Bible Language）</b>，針對聖經、有效率、精準、AI-friendly，服務三個目的：</p>
+<ul>
+<li><b>目的一</b> — 最準最有效咁翻譯原文</li>
+<li><b>目的二</b> — 用 Bible Language 解釋原文</li>
+<li><b>目的三</b> — 用呢隻語言做中轉，翻譯成其他語言</li>
+</ul>
+<p>觸發點係一個真實發現：羅馬書 8 章由第 9 節起，原文全部轉做複數「你們」<span class="gk">ὑμῖν</span>（hymin）——但中文「你」同英文 you 都顯示唔出單複數，呢層意思喺譯本入面完全消失。如果有一隻「乜都保得住」嘅中間語，呢類損耗係咪可以消滅？</p>
+
+<h2 id="usecase">應用場景：BibleML 存在嚟做乜</h2>
+<p>睇完下面嘅實驗結果，一個好自然嘅質疑係：<b>「如果 BibleML 渲染嘅損耗都係差過和合本少少，噉佢仲有咩存在意義？」</b>呢條問題要答清楚，因為佢決定成個 project 值唔值得做落去。</p>
+
+<h3>① 對手唔係和合本——係「零」</h3>
+<p>和合本係幾十年、成個委員會、人人通曉原文、為<b>一種語言</b>打磨出嚟嘅製成品。BibleML 雙盲渲染係一個<b>從未見過原文</b>嘅渲染者一次過譯出嚟，只差 0.0136。</p>
+<p>真正嘅應用場景係全球 <b>1,000 幾種完全冇聖經嘅語言</b>——嗰度嘅對手唔係和合本，係「零」，或者「經英文二手轉譯」（損耗仲大）。每種新語言都由 BibleML 呢一個對齊、標註、驗證晒嘅源頭出發，唔使逐種語言重新面對希臘文希伯來文。喺呢個場景，「輸畀百年老店 4.8%」係亮眼到不可思議嘅成績，唔係失敗。呢個模式喺人手世界有先例——Wycliffe/SIL 嘅 T4T 就係特登寫嚟畀翻譯員做源頭嘅版本；BibleML 係佢嘅機器可讀升級版。</p>
+
+<h3>② Loss 打和＋保留多好多＝淨賺</h3>
+<p>有原文版 0.2836 對和合本 0.2814，差 0.0022——11 節樣本、一個 embedding model，統計上就係<b>平手</b>。而 Loss 根本睇唔到 BibleML 嘅獨門價值：我哋實測過 bge-m3 對 spirit/Spirit 幾乎無感（見廢案①），同理「你 vs 你們」「一次過 vs 持續」喺 cos 相似度入面差唔到幾多分——<b>但神學上就係「主要篩你們」定「篩你」嘅分別</b>。</p>
+<p>和合本喺呢啲位全部凍結咗：v2 揀咗「我」（跟拜占庭抄本）、v10 揀咗「心靈」（裁決咗 referent 仲改埋詞性）——錯咗都量唔出。BibleML 全部攤開。所以正確嘅記分方式係：</p>
+<blockquote><b>Loss 打和只係「唔輸」嘅門檻；BibleML 嘅記分牌係佢保留咗幾多和合本必須丟棄嘅嘢。</b>（呢把「保真清單」尺已排入 roadmap——機械檢查渲染有冇保住人稱數／體貌／歧義，預期 BibleML 接近全 pass，而和合本會甩幾項。）</blockquote>
+
+<h3>③ BibleML 根本唔係譯本——係基建</h3>
+<p>佢嘅用家唔係讀經嘅人，係<b>機器同工具</b>：</p>
+<ul>
+<li><b>Renderer</b>——由 BibleML 出粵語、英文、第 1,001 種語言（本頁雙盲實驗就係呢條路）</li>
+<li><b>查經介面</b>——訊號燈嘅歧義 flag、人稱 arc、異文提示，直接由 Level 1 輸出餵（全新約已跑好：5,478 歧義候選、470 異文候選、2,507 個人稱轉變點）</li>
+<li><b>Level 2 知識層</b>——空心候選畀最強 model 按需補實色，永久 cache</li>
+<li><b>AI 推理中間層</b>——AI 唔使每次由原文字串重新解析，直接食結構</li>
+</ul>
+<p>和合本做唔到呢啲——佢係一個為人眼設計嘅製成品。<b>兩者唔係競品：和合本係 BibleML 實驗嘅對照組、chosen_by 欄嘅證據來源、同埋質素標尺。</b></p>
+
+<h3>④ 差距係工程清單，唔係天花板</h3>
+<p>雙盲同有原文之間嗰 0.0114，盲測者已經逐條講明係邊幾個 schema 缺口造成（dependency edges、零系詞標記、第三人稱追蹤——見下文）。即係話：呢個差距<b>有明確嘅修法、有現成嘅迴歸機制去驗證每一步</b>（改善計劃已排入 planning BML-7〜12）。一個誠實嘅類比：呢度而家唔係危機，係啱啱證明咗可行之後嘅正常工程階段。</p>
+
+<h2 id="verdict">判決：歷史證據</h2>
+<p>呢個構想喺機器翻譯史有個正式名稱——<b>interlingua（中間語）</b>。前人行過嘅路：</p>
+<table>
+<tr><th>項目</th><th>路線</th><th>結局</th></tr>
+<tr><td>UNL（聯合國大學）</td><td>人造中間語</td><td>敗於直接翻譯</td></tr>
+<tr><td>DLT（荷蘭，Esperanto 做 pivot）</td><td>人造中間語</td><td>敗於直接翻譯</td></tr>
+<tr><td>AMR（Abstract Meaning Representation）</td><td>放棄「似語言」，改做結構化語義圖</td><td>今日仲活躍</td></tr>
+<tr><td>T4T（Wycliffe/SIL Translation for Translators）</td><td>特登寫嚟畀翻譯員做源頭嘅版本，隱含資訊全部寫明</td><td>真實服役中——「目的三」嘅人手版</td></tr>
+</table>
+<p>規律好清楚：<b>「似語言」死，「似結構」生。</b>再加一個 2023 後先有嘅事實：LLM 嘅能力嚟自語料——一隻零語料嘅新 conlang 係 LLM 表現最差嘅場景；但 LLM 對 JSON／schema 呢類結構化格式極度熟練。「AI-friendly」呢個目標本身已經判咗方向。</p>
+<p>仲有一個現成事實：Bibleome 嘅<a href="/method">向量層</a>本身已經係一隻「Bible Language」——每節經文喺 multilingual 意義空間有座標，呢個就係<b>連續版</b>嘅中間語。而家問嘅其實係：值唔值得起一個<b>離散、人類可審核</b>嘅孿生版本。離散版嘅價值唔在翻譯效率，在<b>可審核性</b>——向量睇唔到入面，結構表示逐個欄位驗到。</p>
+
+<h2 id="three">三個目的逐個評</h2>
+<h3>目的一：最準翻譯原文 — 可行，但「精準」同原文會打交</h3>
+<p>翻譯損耗唔係因為冇夠好嘅中間語，係因為目標語言本身冇嗰啲區分。BibleML 可以硬性編碼人稱數、時態體、格——呢啲 <code>words</code> 表已有。但有個陷阱：<span class="gk">πίστις Χριστοῦ</span>「對基督嘅信」定「基督嘅信實」？原文本身歧義，學界百年未決。一隻強制精準嘅語言會<b>逼你裁決原文冇裁決嘅嘢</b>——違反「張力不可壓平」鐵律。</p>
+<p><b>解法（成個構思最有價值嘅位）</b>：歧義做一等公民——<code>ambiguous{A|B}</code> 係合法語法。自然語言做唔到，設計出嚟嘅表示先做到。每個譯本都係凍結咗嘅解經判斷；<b>BibleML 係唯一唔使凍結嘅表示</b>。</p>
+<h3>目的二：用 BibleML 解釋原文 — 對人唔得，對 AI 得</h3>
+<p>解釋嘅終點係人腦。冇人識呢隻語言，要人先學先讀到解釋，門檻高過直接學希臘文。但做 <b>AI 內部推理嘅中間層</b>（BibleML → 各語言解釋）係合理嘅——grounding pack 模式已經喺查經影片線驗證過。</p>
+<h3>目的三：做 pivot 翻譯 — 三個入面最可行</h3>
+<p>Pivot 翻譯嘅死穴係雙重損耗。但如果 pivot 係原文所有區分嘅 <b>superset</b>（乜都唔掉，只加標註），原文→BibleML 接近零損；BibleML→目標語嘅損耗係目標語自身限制，直譯都避唔開。T4T 證明咗呢個模式喺聖經翻譯 work——BibleML 等於將 T4T 由人手英文版升級做機器可讀結構版。全球仲有一千幾種語言未有聖經，呢個係真需求。</p>
+
+<h2 id="method">方法論（四原則）</h2>
+<div class="card">
+<p><b>1. Superset 原則</b> — 原文編碼嘅每個區分（人稱數、時態體、格、語態）全部保留，一樣都唔准跌。損耗只准發生喺 BibleML→目標語 嗰步。</p>
+<p><b>2. 歧義係一等公民</b> — 原文冇裁決嘅，BibleML 唔准裁決。<code>amb</code> 塊保留全部讀法＋邊個傳統／譯本揀咗邊個，做為證據。</p>
+<p><b>3. 機械可驗證 grounding</b> — 每個單位用 span 指返 <code>words</code> 表嘅 position。驗證器逐個對返 DB，唔對就 FAIL。「憑記憶寫＝作」。</p>
+<p><b>4. AI-friendly = 結構化</b> — JSON，唔係 conlang。呢個係成個方向嘅根本取捨。</p>
+</div>
+<p>另一個關鍵設計：<b>三層分離</b>。文本異文（翻譯之前抄本已經有分歧）、文法特徵（morph 客觀事實）、解經歧義（讀法分歧）擺喺三個唔同欄位——邊一層出問題一目了然，唔會畀文本分歧扮翻譯問題。</p>
+
+<h2 id="schema">BibleML v0.1 Schema</h2>
+<div class="formula">BibleMLDocument {
+  ref                    // 書卷/章/節範圍
+  base                   // grounding 錨點：words_source + text_edition
+  participants [ ]       // 跨節人稱追蹤（人稱數 arc）
+  discourse    [ ]       // 節與節論證關係（γάρ 鏈、δέ 對比、ἵνα 目的）
+  motifs       [ ]       // 跨節詞根呼應
+  verses [
+    { v, source_text,    // 逐字＝verses 表，驗證器比對
+      variants [ ]       // 文本異文層（span/insert_after + 見證抄本）
+      units [
+        { span[起,止]     // words.position 閉區間
+          head{pos,lemma,strong}   // 驗證器對返 DB
+          feat{ }        // 由 morph 解碼：時態/體/格/人稱/數…
+          gloss{zh,en}
+          amb  [ ]       // 歧義：讀法＋邊個譯本揀咗邊個
+          echo [ ] } ] } ]
+  render_notes { }       // BibleML→目標語已知損耗（顯式化）
+}</div>
+
+<h2 id="steps">詳細步驟（六步，全部可重跑）</h2>
+<p><span class="tag zero">零 LLM</span><b>第 1 步：攞真數據。</b>由 <code>bibleome</code> DB 攞羅 8:1-11 嘅 SBibleMLGNT 文本（<code>verses</code> 表）＋ 205 個字級數據（<code>words</code> 表，source=opengnt：surface／lemma／Strong's／morph／translit）。全程零手打希臘文——「憑記憶寫＝作」。</p>
+<p><span class="tag human">人手</span><b>第 2 步：定 schema。</b>按四原則設計 BibleML v0.1（見上）。文檔：<code>bl_pilot/SCHEMA.md</code>。</p>
+<p><span class="tag ai">LLM 生成</span><span class="tag human">人手</span><b>第 3 步：標註。</b>將 11 節逐節拆 units（span 指返 DB position），編碼 feat（由 morph tag 解碼）、7 個文獻有據嘅歧義、3 個文本異文、人稱 arc、γάρ 論證鏈、詞根呼應。每個歧義讀法都要有譯本 followed_by 做證據，唔准淨係「我覺得」。</p>
+<p><span class="tag zero">零 LLM</span><b>第 4 步：機械驗證。</b><code>validate.py</code> 將 BibleML 文件入面每一個指向原文嘅 claim 對返 DB：source_text 逐字比對（NFC 正規化——Unicode 暗雷血汗教訓）、span 範圍、head lemma＋Strong's、arc surface、discourse marker lemma、motif 成員。<b>155 項檢查，0 錯，PASS</b>。任何一項唔對，成份文件唔可信。</p>
+<p><span class="tag zero">零 LLM</span><b>第 5 步：naive 渲染。</b>每節 units 按 span 順序將 <code>gloss.zh</code> 用逗號串埋——冇潤飾、冇 QA、第一稿。呢個係故意嘅：測試表示層本身，唔係測試文筆。</p>
+<p><span class="tag math">純數學</span><b>第 6 步：生死實驗。</b>用<a href="/method">系統⑥翻譯損耗</a>一模一樣嘅公式，計 BibleML 渲染 vs 和合本 vs 文理和合本，邊個貼原文啲：</p>
+<div class="formula">Loss(v) = 1 − cos(E_sblgnt(v), E_target(v))     // bge-m3, 同一意義空間</div>
+
+<h2 id="rom8">羅8:1-11 做 pilot 嘅原因</h2>
+<p>呢 11 節喺短短一段入面覆蓋晒 BibleML 要證明自己嘅全部現象：</p>
+<ul>
+<li><b>文本異文 ×3</b> — v1 拜占庭加句、v2 σε/με、v11 屬格/賓格</li>
+<li><b>人稱數 arc</b> — 你(單)→我們→你們×6，中英文都顯示唔晒</li>
+<li><b>詞彙歧義</b> — v2 νόμος 律法/規律、v3 περὶ ἁμαρτίας 為罪/贖罪祭（LXX 獻祭術語）</li>
+<li><b>指涉歧義</b> — v10 πνεῦμα 聖靈/人的靈</li>
+<li><b>結構歧義</b> — v2 屬格鏈掛靠、ἐν Χριστῷ 掛邊度</li>
+<li><b>體貌全譜</b> — aorist（一次完成）→ imperfect（持續軟弱）→ present（持續內住）→ future（將來使活）：成段救恩時間線收喺時態度</li>
+<li><b>修辭結構</b> — v10 μὲν/δὲ 對稱、κατάκριμα/κατέκρινεν 詞根呼應、verbless 等式</li>
+</ul>
+
+<h2 id="findings">標註發現（異文・歧義・arc）</h2>
+<h3>「和合本譯錯咗」原來係文本問題</h3>
+<blockquote>羅 8:2 批判文本（SBibleMLGNT）係 <span class="gk">ἠλευθέρωσέν σε</span>「釋放咗<b>你</b>（單數）」；和合本「釋放了<b>我</b>」唔係譯錯——係跟咗拜占庭抄本傳統嘅 <span class="gk">με</span>（本庫 KJV "made <i>me</i> free" 可證同源）。BibleML 將呢個放喺 variants 層，唔畀文本分歧扮翻譯問題。</blockquote>
+<h3>一個格尾，聖靈論唔同咗</h3>
+<blockquote>羅 8:11 結尾：屬格讀法「<b>藉著</b>內住嘅聖靈」（聖靈係復活嘅施動者）vs 賓格異文「<b>因為</b>聖靈內住」（聖靈係復活嘅根據）。一個字尾之差，神學重量完全唔同——BibleML 文本層記低，唔喺翻譯層靜靜揀。</blockquote>
+<h3>和合本一個詞收埋兩重詮釋</h3>
+<blockquote>羅 8:10 <span class="gk">τὸ δὲ πνεῦμα ζωή</span>——πνεῦμα 係聖靈定人嘅靈？原文冇裁決。和合本「心靈卻因義而<b>活</b>」：揀咗「人的靈」（詮釋一），仲將名詞 ζωή「生命」變咗動詞「活」（詮釋二）。兩重選擇讀者都睇唔到。BibleML 兩樣攤開。</blockquote>
+<h3>詞根呼應：成段論證收喺一個詞根度</h3>
+<blockquote>v1 <span class="gk">κατάκριμα</span>（無<b>定罪</b>）↔ v3 <span class="gk">κατέκρινεν</span>（神<b>定罪</b>咗罪）——神喺基督身上定罪咗罪，所以喺基督裡嘅人無定罪。中英譯本都保唔住呢個呼應；BibleML 用 motifs 層顯式記錄。</blockquote>
+
+<h2 id="l1">Level 1 引擎（零 LLM，全新約已跑）</h2>
+<p><span class="tag zero">零 LLM</span><span class="tag math">純數學</span>三級架構嘅第一級：<b>全程式、零 LLM、零 GPU</b>，由 DB 直接砌 BibleML 骨架。</p>
+<div class="formula">bl_pilot/bml/
+  morph_gnt.py   Robinson 希臘文 tag → 結構化 feat
+  morph_wlc.py   OSHB 希伯來文 tag → feat（多語素分段）
+  extract.py     人稱 arc ＋ 語篇 marker ＋ 詞根呼應候選
+  ambflag.py     歧義位置 flag（結構規則＋譯者分歧證據）
+  variants.py    文本異文偵測
+  build.py       批次 builder
+  mask.py        雙盲遮蔽器</div>
+<h3>實測成績</h3>
+<ul>
+<li><b>希臘文 1,111 種 morph tag、希伯來文 3,356 種 tag——全部解碼，零失敗</b></li>
+<li><b>全新約 7 秒跑完</b>：260 章、7,941 節、5,478 個歧義空心候選、470 個異文候選、2,507 個人稱轉變點</li>
+<li>人稱 arc <b>8/8 完美對上</b>人手 pilot，仲多捉到人手漏咗嘅 v1 <span class="gk">ἄρα</span></li>
+<li>結構規則 <b>6/6 命中</b>人手標註嘅歧義；已知學界 crux <b>4/4 命中</b>（羅3:22／加2:16 主客觀屬格、約1:1 無冠詞 <span class="gk">θεός</span>、羅8:10 <span class="gk">πνεῦμα</span>）</li>
+<li>公認大異文 <b>6/7 命中</b>（可 16:9 長結尾測唔到——四個譯本都有，冇長度信號）</li>
+</ul>
+<h3>兩條鐵律寫入程式</h3>
+<div class="honest">
+<p><b>① 未見過嘅 tag 要 fail-loud。</b>靜靜跳過就係 superset 原則靜靜被破壞，而下游照跑、錯到落 production 都唔覺。實際效果：呢條鐵律即場捉到希伯來文兩個真缺口——<code>Rd</code>（介詞吞咗定冠詞，בַּ ＝ בְּ ＋ הַ）同 <code>x</code>（人稱未指定）。</p>
+<p><b>② 映射唔到就出「空心」，唔准估。</b>7,941 節入面有 4,203 節搵唔到語篇 marker，一律標 <code>rel=null</code>——機器誠實講「我唔知」，好過靜靜當佢係「推進」。</p>
+</div>
+<h3>跨文體驗證（5 段代表經文）</h3>
+<ul>
+<li><b>約 3:1-8</b>——機器捉到<b>同一節之內</b>由 <span class="gk">σοι</span>（單數你）轉去 <span class="gk">ὑμᾶς</span>（複數你哋）：「我對<b>你</b>講，<b>你哋</b>必須重生」。中英譯本都顯示唔出</li>
+<li><b>加 2:15-21</b>——<span class="gk">πίστις Χριστοῦ</span> crux 兩處全中</li>
+<li><b>詩 23 ＋ 創 1:1-5</b>（希伯來文）——創 1 捉到 <b>7 個 vav 連續式</b>（敘事時間推進嘅骨幹，中譯完全睇唔出）</li>
+</ul>
+<div class="limits">
+<b>誠實聲明</b>：希伯來文段落<b>暫時唔出歧義候選</b>。歧義規則（屬格鏈／爭議虛詞／大小寫）係希臘文專用，希伯來文要另一套（構造鏈、vav 連續式…）。寧可唔出，都唔好用錯規則出假候選——<b>「冇候選」唔等於「冇歧義」</b>。
+</div>
+
+<h2 id="exp">生死實驗：Loss 對決</h2>
+<p><span class="tag math">純數學</span>逐節計各版本對希臘原文嘅損耗（<b>越低越貼原文</b>）。公式同<a href="/method">系統⑥翻譯損耗</a>一模一樣：</p>
+<div class="formula">Loss(v) = 1 − cos(E_原文(v), E_目標(v))     // bge-m3, 同一意義空間</div>
+
+<h3>A/B：註解究竟係噪音定係內容？</h3>
+<p>BML-1 將 gloss 拆做「乾淨渲染文字」同「元語言註解」兩欄，然後兩個模式一齊跑：</p>
+<table>
+<tr><th>渲染模式</th><th>平均 Loss</th><th>勝出節數</th></tr>
+<tr><td>乾淨（淨 gloss）</td><td class="num">0.2836</td><td class="win">11 / 11</td></tr>
+<tr><td>帶註解（近似拆分前）</td><td class="num">0.3569</td><td>0 / 11</td></tr>
+</table>
+<p><b>11 節全部乾淨贏，差距 0.0732</b>——註解入渲染文字確實係噪音，分家係啱嘅。</p>
+<div class="honest">
+<b>但過程中撞板咗，值得記低。</b>第一版拆分將「持續／得以／真係」都當咗註解剝走，Loss 反而由 0.2850 <b>跌到 0.2883</b>。呢三個字唔係註解——佢哋係粵語真係喺度表達 present 未完成體、被動假設語氣、<span class="gk">εἴπερ</span> 嘅語氣強度。改返之後 0.2836。<br>
+教訓：<b>「邊啲係語義、邊啲係 metadata」唔可以憑直覺劃，要有 Loss 做標尺</b>——同 algo3 分段要 Masoretic 標尺一模一樣嘅道理。
+</div>
+
+<h3>三方對決（羅 8:1-11 逐節）</h3>
+<table>
+<tr><th>節</th><th>和合本</th><th>BibleML（有原文）</th><th>BibleML（雙盲）</th><th>最貼原文</th></tr>
+<tr><td>1</td><td class="num">0.2682</td><td class="num">0.3264</td><td class="num">0.3627</td><td>和合本</td></tr>
+<tr><td>2</td><td class="num">0.2246</td><td class="num">0.2450</td><td class="num">0.2637</td><td>和合本</td></tr>
+<tr><td>3</td><td class="num">0.3236</td><td class="num">0.2936</td><td class="num">0.3055</td><td class="win">★ BibleML</td></tr>
+<tr><td>4</td><td class="num">0.2485</td><td class="num">0.2637</td><td class="num">0.2884</td><td>和合本</td></tr>
+<tr><td>5</td><td class="num">0.3065</td><td class="num">0.3310</td><td class="num">0.3278</td><td>和合本</td></tr>
+<tr><td>6</td><td class="num">0.4082</td><td class="num">0.3842</td><td class="num">0.3930</td><td class="win">★ BibleML</td></tr>
+<tr><td>7</td><td class="num">0.3567</td><td class="num">0.3079</td><td class="num">0.3476</td><td class="win">★ BibleML</td></tr>
+<tr><td>8</td><td class="num">0.2251</td><td class="num">0.2754</td><td class="num">0.2231</td><td class="win">★ 雙盲</td></tr>
+<tr><td>9</td><td class="num">0.2426</td><td class="num">0.2329</td><td class="num">0.2432</td><td class="win">★ BibleML</td></tr>
+<tr><td>10</td><td class="num">0.2346</td><td class="num">0.2264</td><td class="num">0.2267</td><td class="win">★ BibleML</td></tr>
+<tr><td>11</td><td class="num">0.2568</td><td class="num">0.2334</td><td class="num">0.2632</td><td class="win">★ BibleML</td></tr>
+<tr><th>平均</th><th class="num">0.2814</th><th class="num">0.2836</th><th class="num">0.2950</th><th>有原文 6 勝・和合本 4 勝・雙盲 1 勝</th></tr>
+</table>
+<p>（另有<b>文理和合本 0.3431</b>做對照組，11 節全敗——同之前「和合本 27 卷全勝文理」嘅發現一致，當係實驗嘅 sanity check。）</p>
+
+<h2 id="blind">雙盲測試：真 pivot 驗證</h2>
+<p><b>點解要做</b>：之前嘅 Loss 實驗有個致命弱點——BibleML 嘅 gloss 係<b>對住原文寫</b>嘅，所以只證明到「表示層保留幾多語義」，證明唔到目的三（做 pivot 翻譯）。真測試必須係：<b>渲染者完全睇唔到原文</b>。</p>
+
+<h3>遮蔽器點做</h3>
+<p><span class="tag zero">零 LLM</span>移除所有可以「偷睇返原文」嘅嘢，機械自檢零洩漏：</p>
+<ul>
+<li>原文文本、字形、lemma、音譯、morph 原始 tag</li>
+<li><b>全部中文 gloss</b>（本身就係答案）</li>
+<li><b>書卷同章節編號</b>——留住就等於話咗渲染者「呢段係羅馬書 8 章」，佢靠自己記憶就查到答案。<b>呢個係最易漏嘅一個位</b></li>
+<li>連 Strong's 英文釋義入面夾住嘅希臘字（如 "from G1537 (…)"）都要剝走</li>
+</ul>
+<p><b>留低咩</b>：結構（span／role／feat／discourse／arc／amb 骨架）＋ <b>Strong's number 做語言中立錨點</b>，配一份 Strong's <b>英文</b>詞典義。呢個等同真實 pivot 翻譯嘅做法——<b>睇概念，唔睇原文字形</b>。</p>
+
+<h3>執行方式（方法論上要企得住）</h3>
+<div class="honest">
+撰寫本報告嘅 AI <b>喺過程中已經睇晒羅 8 原文</b>，所以自己做唔到盲測。實際渲染係派一個<b>全新 agent</b>（完全冇本次對話 context）執行，佢<b>只收到遮蔽後嘅 JSON 檔</b>，並獲明確指示唔准用自身記憶補完。呢個安排係實驗成立嘅前提。
+</div>
+
+<h3>結果</h3>
+<table>
+<tr><th>版本</th><th>平均 Loss</th><th>對比</th></tr>
+<tr><td>和合本（百年老店，譯者有全部原文）</td><td class="num">0.2814</td><td>基準</td></tr>
+<tr><td>BibleML 有原文渲染</td><td class="num">0.2836</td><td>+0.0022</td></tr>
+<tr><td><b>BibleML 雙盲渲染</b></td><td class="num"><b>0.2950</b></td><td><b>+0.0136</b></td></tr>
+</table>
+<p><b>雙盲版只差有原文版 0.0114、差和合本 0.0136</b>，而且喺 v8 仲贏晒兩者。</p>
+<blockquote>一個從未見過希臘原文嘅渲染者，淨靠 BibleML 嘅結構同 Strong's 英文釋義，譯出嚟嘅粵語譯文，語義距離逼近一部由通曉原文嘅學者花咗幾十年做嘅譯本。<b>「BibleML 做 pivot 翻譯」由假說變成有數字支持嘅結論。</b></blockquote>
+
+<h2 id="five">五段跨語言測試</h2>
+<p>單段實驗證明唔到通用性。所以擴到 <b>5 段、37 節、兩種原文、四種文體</b>，每段派<b>獨立嘅全新 agent</b>做雙盲渲染（冇一個渲染者見過原文或者其他段落）。</p>
+<table>
+<tr><th>段落</th><th>原文</th><th>文體</th><th>節</th><th>和合本</th><th>文理</th><th>BibleML 雙盲</th><th>差距</th></tr>
+<tr><td>羅 8:1-11</td><td>希臘</td><td>書信論證</td><td>11</td><td class="num">0.2814</td><td class="num">0.3431</td><td class="num">0.2950</td><td class="num">+0.0136</td></tr>
+<tr><td>加 2:15-21</td><td>希臘</td><td>書信論證</td><td>7</td><td class="num">0.2794</td><td class="num">0.3250</td><td class="num">0.2926</td><td class="num">+0.0132</td></tr>
+<tr><td>約 3:1-8</td><td>希臘</td><td>敘事對話</td><td>8</td><td class="num">0.3186</td><td class="num">0.3592</td><td class="num">0.3005</td><td class="num win">−0.0181 ★</td></tr>
+<tr><td>詩 23</td><td>希伯來</td><td>詩歌</td><td>6</td><td class="num">0.4884</td><td class="num">0.4723</td><td class="num">0.4821</td><td class="num win">−0.0063 ★</td></tr>
+<tr><td>創 1:1-5</td><td>希伯來</td><td>敘事</td><td>5</td><td class="num">0.4220</td><td class="num">0.4073</td><td class="num">0.4222</td><td class="num">+0.0002</td></tr>
+<tr><th>加權平均</th><th></th><th></th><th>37</th><th class="num">0.3416</th><th class="num">0.3728</th><th class="num">0.3433</th><th class="num">+0.0016</th></tr>
+</table>
+<p><b>整體只差和合本 0.0016</b>——比單段羅 8 嘅 0.0136 收窄咗接近九成。<b>樣本擴大之後差距反而縮細</b>，即係話單段嗰個 gap 有相當部分係波動，唔係系統性劣勢。5 段入面 <b>2 段贏、1 段打和</b>。</p>
+
+<h3>三個新發現</h3>
+<ul>
+<li><b>敘事對話係 BibleML 主場</b>——約 3 贏晒兩個譯本（8 節贏 6 節）。合理：對話密集出現人稱、單複數、體貌信號，正正係 BibleML encode 得最好嘅嘢。嗰個著名嘅「我話<b>你</b>知…<b>你哋</b>必須重生」單複數轉換，盲測者靠 <code>arc</code> 一眼睇到，譯得比和合本貼原文。</li>
+<li><b>文理和合本喺希伯來文反勝</b>——佢喺三段希臘文全敗（+0.04〜0.06），但喺詩 23／創 1 兩段贏晒。呢個同之前「和合本 27 卷全勝文理」<b>唔矛盾</b>：嗰個測試係新約（27 卷）。文言嘅簡練撞正希伯來文嘅簡練——呢個係新資料。</li>
+<li><b>希伯來文絕對 Loss 高好多</b>（三方都係 0.42–0.49，vs 希臘文 0.28–0.32）。係跨語言 embedding 偏差，三方同等受影響，唔影響相對比較——但提醒咗<b>唔可以跨語言比絕對值</b>。</li>
+</ul>
+
+<h2 id="regress">迴歸實驗：修 bug 前後</h2>
+<p>五段測試最大嘅產出唔係分數，係<b>四份獨立嘅缺口清單</b>。兩個希伯來文盲測者各自揪出同樣兩個問題，查證之後<b>兩個都係真 bug</b>：</p>
+
+<h3>Bug ①：功能詞冇身份（資料本來有，係抽漏咗）</h3>
+<p>兩個盲測者都話呢個係最大缺口——「知道呢度有個介詞，但唔知係邊個介詞」。查證後發現<b>身份一直都喺 DB 嘅 <code>lemma</code> 欄</b>：</p>
+<div class="formula">創 1:1 第一個字   morph = HR/Ncfsa   lemma = "b/7225"
+  修之前：[{pos: prep}, {pos: noun}]              ← 「有個介詞」，唔知邊個
+  修之後：[{pos: prep, morpheme: "b",
+           gloss_en: "in / at / with / by"}, …]</div>
+<p>八個前綴語素全部識別（<code>b</code> in／<code>l</code> to／<code>k</code> like／<code>m</code> from／<code>c</code> and／<code>d</code> the／<code>i</code> 疑問／<code>s</code> 關係詞）。加咗<b>一致性檢查</b>：要 morph 同 lemma 兩邊都話係介詞先貼身份，唔一致就唔猜。</p>
+
+<h3>Bug ②：aspect 自相矛盾</h3>
+<p>盲測者原話：「<code>tense</code> 同 <code>sequential</code> 打交…<b>盲信 <code>aspect</code> 會譯錯，我最後無視 <code>aspect</code> 只信 <code>sequential</code></b>。」佢完全啱——希伯來文嘅連續式<b>形式同功能係相反</b>嘅。</p>
+<div class="formula">wayyiqtol（敘事骨幹）  形式＝未完成式   功能＝過去敘事（完成）
+weqatal              形式＝完成式     功能＝將來／慣常（未完成）</div>
+<p><b>醫法唔係改個值，係 form 同 function 分開兩欄</b>——兩個都係真嘅，之前將兩件事塞埋一個欄，先至會自相矛盾。</p>
+
+<h3>結果：兩段都改善</h3>
+<table>
+<tr><th>段落</th><th>節</th><th>和合本</th><th>第一輪</th><th>第二輪</th><th>改善</th><th>vs 和合本</th></tr>
+<tr><td>詩 23</td><td>6</td><td class="num">0.4884</td><td class="num">0.4868</td><td class="num">0.4821</td><td class="num win">−0.0047</td><td class="num win">−0.0063 ★</td></tr>
+<tr><td>創 1:1-5</td><td>5</td><td class="num">0.4220</td><td class="num">0.4376</td><td class="num">0.4222</td><td class="num win">−0.0154</td><td class="num">+0.0002</td></tr>
+<tr><th>希伯來文小計</th><th>11</th><th class="num">0.4582</th><th class="num">0.4644</th><th class="num">0.4549</th><th class="num win">−0.0096</th><th class="num win">−0.0033 ★</th></tr>
+</table>
+<p>希伯來文整體由<b>輸和合本 0.0062 變成贏 0.0033</b>；創 1 由輸 0.0156 變成完全打和。而第二輪嘅渲染者（兩個全新 agent，冇見過舊版）<b>各自獨立確認咗修復有效</b>：</p>
+<blockquote>「<code>form</code> vs <code>aspect</code> 好有用，而且第 6 節證明咗佢真係有分別…如果只睇 <code>form</code> 我會譯成過去完成，<b>完全反轉成句嘅時間指向</b>。」（詩 23 第二輪）<br><br>
+「5 節入面有 7 個 <code>form:imperfect-hb</code> 但 <code>aspect:perfective</code> 嘅動詞，<b>如果照 <code>form</code> 譯就會全部變成未來，整段崩潰</b>。」（創 1 第二輪）</blockquote>
+<div class="honest">
+<b>方法論警告</b>：每輪係唔同 agent，所以有 model 隨機性。單輪差異 <b>&lt;0.005 唔應該當信號</b>。呢度講得出「改善」，係因為兩段<b>方向一致</b>，而且創 1 嗰 −0.0154 遠超噪音水平。長遠要睇趨勢，唔係睇單點。
+</div>
+
+<h3>迴路本身係最重要嘅成果</h3>
+<blockquote><b>盲測者列缺口 → 查證係咪真 bug → 修 schema → 派新 agent 重跑 → Loss 落</b>——呢條迴路而家跑通咗一整圈，有數字。即係話 BibleML 嘅改善<b>唔使靠品味判斷</b>：每一步改乜、改完好咗幾多，全部量得到。</blockquote>
+<p>而第二輪即刻又交返一張新缺口清單——<b>兩個獨立盲測者又一次點名同一件事</b>：只有黐字頭嘅<b>前綴</b>介詞有 <code>gloss_en</code>，<b>獨立成字</b>嘅功能詞（עַל、בֵּין、כִּי）冇，要返去查 Strong's 大雜燴條目。即係我修一半。已排入 roadmap。</p>
+
+<h2 id="gaps">盲測者列出嘅 schema 缺口</h2>
+<p>呢個先係實驗最有價值嘅產出——<b>渲染唔到嘅嘢，就係 schema 未 encode 到嘅嘢</b>。盲測者交返 23 條，摘要如下：</p>
+<h3>結構層（最嚴重）</h3>
+<ul>
+<li><b>完全冇 dependency edges</b>——「邊個修飾邊個」要靠格、性一致同相鄰位置去估。盲測者原話：<b>「如果只可以加一樣，就係 clause-level dependency edges；加咗，上面兩大類問題起碼七成可以自動解決。」</b></li>
+<li><b>零系詞（verbless）冇顯式標記</b>——v1／v6／v10 完全冇動詞，邊個係主語邊個係謂語要靠冠詞有無去猜，而呢條規則唔喺檔案入面</li>
+<li><b>省略（ellipsis）冇標記</b>——v5 下半截冇動詞，要自己由上半截搬落嚟</li>
+<li><b>冇子句邊界／標點</b>——v3 二十九個詞一整串</li>
+</ul>
+<h3>指稱層</h3>
+<ul>
+<li><b><code>arc</code> 只覆蓋第一／二人稱，第三人稱零追蹤</b>——但本段嘅指稱難點（v9「唔屬於<b>佢</b>」、v11「<b>佢</b>嘅靈」係指基督定神）全部喺第三人稱度。<b>覆蓋面同需求錯配</b></li>
+<li>v9 明寫主格代詞（＝強調）冇標「emphatic」，要靠推論</li>
+</ul>
+<h3>詞義層</h3>
+<ul>
+<li><b>Strong's 對虛詞幾乎無效</b>——介詞條目係「全部可能譯法大雜燴」，唔按格分義。「配賓格＝照住」係盲測者自己補嘅語法知識，唔係檔案畀嘅</li>
+<li><b>G2316（神）條目損壞</b>：<code>def</code> 係「figuratively, a magistrate」，核心義「God」只喺 <code>kjv</code> 欄。<b>只信 def 就會譯錯做「官長」</b>——公版資料嘅真實陷阱</li>
+</ul>
+<h3>關於歧義層嘅重要觀察</h3>
+<blockquote>盲測者原話：「<code>amb_candidates</code> 準確咁指出咗我會喺邊度譯錯，而且指得幾準，但一個答案都唔畀。實際效果係：<b>我知道自己踩緊地雷，但一樣要踩。</b>」</blockquote>
+<p>呢句正正印證咗三級架構嘅分工：<b>Level 1（機器）搵到位置，Level 2（知識）先答到內容</b>。空心候選唔係半製成品，佢係一個誠實嘅「呢度有嘢，我未知係咩」。</p>
+
+<h2 id="dead">廢案清單（誠實記錄）</h2>
+<p>做落嚟有四個判斷係錯嘅，全部有實測數字，全部冇部署：</p>
+<h3>① 全域譯本方差——冇分辨力，廢案</h3>
+<p>原本諗住「各譯本譯法離散度高＝有歧義」。實測：已知難點散佈 <b>P1–P84</b>，簡單敘事 <b>P3–P42</b>，完全重疊。羅 8:10 嘅 <span class="gk">πνεῦμα</span> crux 仲要係 <b>P1 最低</b>。</p>
+<p><b>原因好有啟發性</b>：英文本身一樣有 spirit／Spirit 嘅歧義，唔使揀，所以譯文根本冇分歧。<b>方差量度嘅係「語言逼你揀」，唔係「原文有歧義」——兩件事。</b></p>
+<p><b>改用</b>針對性版本：指定詞嘅<b>大小寫分歧</b>，帶埋譯本名做證據。噪音由 33 個減到 20 個，而羅 8:10 精準標成<b>實色</b>（bbe/darby/kjv/webster/ylt 用大寫、asv/web 用細寫）。</p>
+<h3>② WEB 唔係批判文本——分組錯，命中率 2/7</h3>
+<p>本來將 WEB 當批判文本，異文偵測命中率得 2/7。實測 WEB 跟<b>多數文本</b>（羅 8:1 WEB 26 字反而長過 KJV 23 字）。修正後 6/7。<b>教訓同 LXX 詩篇編號事故一樣：數據源嘅前提要實測，唔可以靠名估。</b></p>
+<h3>③ gloss 剝離過度——Loss 跌咗先發現</h3>
+<p>見上文 A/B 一節。</p>
+<h3>④ 我自己嘅標註 drift——enum 閘一開即刻捉到三個</h3>
+<p><code>ind</code>／<code>indicative</code>、<code>passive-or-middle</code>／<code>middle-or-passive</code>、<code>extends</code>／<code>development</code>——同一件事兩個寫法，全部係我一個人喺同一份檔案入面寫出嚟嘅。</p>
+<div class="honest">
+<b>BML-4 受控詞彙表嘅硬證據</b>：人手 pilot <b>29 個 unit 用咗 27 個唔同 role</b>——即係差唔多每個 unit 自己一個名。收斂做 19 個 enum（配對後綴 <code>-A</code>／<code>-B</code>／<code>-men</code>／<code>-de</code> 抽出去做獨立 <code>pair</code> 欄），<code>validate.py</code> 加閘，唔喺詞彙表即 FAIL。
+</div>
+
+<h2 id="render">BibleML 渲染中文全文（羅 8:1-11）</h2>
+<h3>雙盲版——渲染者從未見過原文</h3>
+<p class="sub">淨靠 BibleML 結構 ＋ Strong's 英文詞典義譯出。呢個先係 pivot 翻譯嘅真實產物。</p>
+<div class="card">
+<p>¹ 所以而家，對於喺基督耶穌裏面嗰啲人嚟講，一啲定罪都冇。</p>
+<p>² 因為喺基督耶穌裏面，生命之靈嘅律法，已經一次過釋放咗你（單數）脫離罪同死嘅律法。</p>
+<p>³ 至於律法辦唔到嘅嗰樣嘢——因為律法一直俾肉體拖到軟弱無力——神就差咗自己嘅兒子嚟，帶住同罪嘅肉體一樣嘅樣式，又為咗罪嘅緣故，喺肉體裏面將罪定咗罪。</p>
+<p>⁴ 為嘅係要律法嘅義嘅要求，可以喺我哋身上完全成就——我哋就係唔照住肉體行、而係照住靈行嗰啲人。</p>
+<p>⁵ 因為照住肉體而活嗰啲人，心思持續放喺肉體嘅嘢度；照住靈而活嗰啲人，就放喺靈嘅嘢度。</p>
+<p>⁶ 因為肉體嘅心思就係死，靈嘅心思就係生命同平安。</p>
+<p>⁷ 正正因為肉體嘅心思係對神懷有敵意：佢冇服喺神嘅律法之下，其實佢亦都服唔到。</p>
+<p>⁸ 而喺肉體裏面嗰啲人，係唔能夠討神歡喜嘅。</p>
+<p>⁹ 但你哋就唔係喺肉體裏面，而係喺靈裏面——如果神嘅靈的確住喺你哋裏面嘅話。不過，如果有人冇基督嘅靈，噉呢個人就唔係屬於佢嘅。</p>
+<p>¹⁰ 但如果基督喺你哋裏面，噉身體固然因罪而係死嘅，靈卻因義而係生命。</p>
+<p>¹¹ 但如果嗰位叫耶穌從死人中間起返身嘅（那一位）嘅靈住喺你哋裏面，噉，嗰位叫基督從死人中間起返身嘅，亦都會藉住住喺你哋裏面嘅、佢嘅靈，令你哋必死嘅身體都活返過嚟。</p>
+</div>
+<p>留意佢喺完全睇唔到原文嘅情況下，仍然保住咗：<b>v2「你」係單數、v9-11 全部「你哋」</b>（靠 <code>arc</code> 嘅 person/num）；<b>「一次過」「一直」「持續」</b>（靠 <code>aspect</code>）；<b>「因為／為嘅係／如果」</b>嘅論證鏈（靠 <code>discourse.rel</code>）。</p>
+
+<h3>有原文版（對照）</h3>
+<div class="card">
+<p>¹ 所以如今完全冇定罪，對嗰啲喺基督耶穌裡嘅人。</p>
+<p>² 賜生命聖靈嘅律，喺基督耶穌裡，釋放咗你，脫離罪同死嘅律。</p>
+<p>³ 律法因肉體而無能為力嗰樣嘢，神差遣自己嘅兒子，喺罪嘅肉體嘅樣式裡，為咗罪，神喺肉體中定咗罪嘅罪案。</p>
+<p>⁴ 使律法嘅義嘅要求得以成就喺我們身上，唔照肉體、只照聖靈行事為人嘅我們。</p>
+<p>⁵ 照肉體嘅人持續體貼肉體嘅事，照聖靈嘅人體貼聖靈嘅事。</p>
+<p>⁶ 肉體嘅思念就係死，聖靈嘅思念就係生命同平安。</p>
+<p>⁷ 肉體嘅思念係對神嘅敵意，唔服神嘅律法，亦根本冇能力服。</p>
+<p>⁸ 喺肉體裡嘅人冇能力得神喜悅。</p>
+<p>⁹ 但你們唔係喺肉體裡，係喺聖靈裡，若果神嘅靈真係住喺你們裡面，人若冇基督嘅靈，就唔係屬佢嘅。</p>
+<p>¹⁰ 但基督若喺你們裡面，身體一方面因罪係死嘅，靈另一方面因義係生命。</p>
+<p>¹¹ 若叫耶穌從死人中復活者嘅靈住喺你們裡面，嗰位叫基督從死人中復活嘅，亦必使你們必死嘅身體活過嚟，藉著住喺你們裡面嘅、屬佢嘅聖靈。</p>
+</div>
+<p>兩版都保住嘅：<b>v6 用等式直出</b>原文 verbless 結構（和合本「就是」係補咗字）；<b>v10「靈」照原文唔裁決</b>係聖靈定人的靈。</p>
+
+<h2 id="ft">微調 pilot：9B 學唔學到 BibleML→句子（Project 120，2026-09-04）</h2>
+<p>目的三嘅下一問：渲染呢步可唔可以由本機細模型做，唔靠 Claude？做咗一個最細嘅 pilot：<b>Qwen3.5-9B</b>（16GB 卡 QLoRA 上限），<b>只用羅馬書 8 章</b>，目標＝和合本＋WEB，共 78 對；留 8 節（中英 16 對）hold-out 唔入訓練。輸入係 Level 1 BibleML 遮罩後壓縮成五行文字（每節約 730 token）。</p>
+<h3>結果：兩個語言都差過未微調基線</h3>
+<div class="card">
+<p><b>語義 Loss</b>（1 − cos bge-m3，hold-out 8 節平均，越低越貼原文）</p>
+<ul>
+<li><b>中文</b>：和合本 0.3187 · 文理 0.3670 · <b>未微調 9B 0.4533</b> · 微調 4 epoch 0.5013 · 微調 10 epoch 0.4688</li>
+<li><b>英文</b>：WEB 0.2721 · KJV 0.2669 · <b>未微調 9B 0.3598</b> · 微調 4 epoch 0.4551 · 微調 10 epoch 0.4130</li>
+<li>對照：雙盲 Opus 渲染（羅 8:1-11 粵語）0.3416</li>
+</ul>
+<p class="sub">訓練 token loss 由 1.68 跌到 0.59（第 4 epoch 後回升過擬合），但語義 loss 反而升——學到嘅係文體，唔係映射。</p>
+</div>
+<h3>三個發現，比分數更有用</h3>
+<ul>
+<li><b>佢係背經文，唔係渲染</b>：微調後嘅輸出大部分係羅 8 <b>其他節</b>（畀 v15 出 v22、畀 v23 出 v29、畀 v28 出 v28 原句），或者其他書卷（腓 2:9-11、約壹 1:8、林前 15:21）。31 節訓練文字被記住，見到相似結構就吐返出嚟。</li>
+<li><b>「雙盲」對 LLM 唔成立</b>：未微調基線 v35 英文直接出 KJV 原句（loss 0.219，仲低過 WEB）；v38 中文出弗 2:8。遮罩遮咗原文同書卷，但 Strong's 詞典義＋結構已經夠基礎模型認出係邊節——<b>因為公版聖經本身就係佢嘅預訓練語料</b>。用公版譯本做目標，模型最平嘅路係「認出邊節然後背」。</li>
+<li><b>和合本目標會被簡體聖經蓋過</b>：10 epoch 版 v35 中文混咗簡體字。62 對繁體樣本鬥唔過預訓練入面嘅簡體和合本。</li>
+</ul>
+<h3>保真清單（hold-out 16 對人手剔）</h3>
+<p>節內容正確：基線 4/16、微調 2/16 至 5/16（正確嗰啲多數係背出嚟）。你／你哋：唯一有 2p.pl 標記嘅 v9，三版有兩版保住。論證關係（v1 ἄρα 推論）：三版全錯。否定範圍（v1 οὐδέν）：三版全錯或極性反轉。<b>冇一項達到「過半正確」嘅成功標準。</b></p>
+<div class="honest">
+<b>判斷</b>：唔係 9B 定 8B 嘅問題，係<b>目標有毒</b>——公版聖經做訓練目標，模型永遠有捷徑。擴到全新約 4.8 萬對只會令佢背得更熟。要先改兩樣：(i) 目標改用<b>模型未見過嘅句子</b>（Opus 雙盲渲染嘅粵語，或者將公版譯本 paraphrase 到認唔出）；(ii) 遮罩再收緊，Strong's 詞典義改短義或 paraphrase，減少「認出邊節」嘅線索。Pipeline 本身跑通（venv、train、render、score、merge + GGUF 導出），全新約一輪估 25 小時。Ollama 掛載未成：PrimaryHost Ollama 0.32.13 讀唔到新版 converter 出嘅 Qwen3.5 GGUF（<code>blk.32.attn_norm.weight</code> not found），要升級 Ollama 先得；渲染暫時用 <code>render.py --adapter</code>。
+</div>
+<p class="sub">檔案：WorkerHost <code>bl_pilot/ft/</code>（compact.py · build_sft.py · train.py · render.py · score_ft.py · eval_report.md · 全部渲染同分數 JSON）；PrimaryHost <code>/root/bibleml_ft/</code>（venv、runs/rom8_e4、runs/rom8_e10）。Planning project 120。</p>
+
+<h2 id="limits">已知限制（誠實清單）</h2>
+<div class="limits">
+<ul>
+<li><b>雙盲測試只做咗一段、一次</b>——羅 8:1-11、一個渲染者、一個 embedding model。要多段多文體重覆先算穩</li>
+<li><b>語體干擾</b>——BibleML 渲染用粵語、和合本用書面語，bge-m3 對兩者可能有系統性差異</li>
+<li><b>Loss 唔等於「譯得啱」</b>——佢量度語義距離，量度唔到神學準確度、可讀性、文體適切</li>
+<li><b>希伯來文歧義規則未做</b>——詩 23／創 1 有 feat 但冇歧義候選（希臘文規則唔適用）</li>
+<li><b>amb 讀法內容仲係人手／LLM 判斷</b>，要 QA，同「AI 點講」同級</li>
+<li><b>Strong's 資料本身有洞</b>——G2316 條目損壞就係實例；公版資料唔可以照單全收</li>
+<li><b>雙標註 agreement 未做</b>——enum 定咗，但未驗過兩個標註員用同一套 enum 標同一段會唔會一致</li>
+</ul>
+</div>
+
+<h2 id="next">下一步</h2>
+<p>盲測結果直接排咗優先次序——<b>唔使再靠估邊樣重要</b>：</p>
+<ul>
+<li><b>① 加 dependency edges</b>（盲測者點名嘅頭號缺口）——每個詞掛喺邊個 head、擔任咩角色。佢估計加咗可以解決七成問題</li>
+<li><b>①b 獨立功能詞 gloss</b>——第二輪迴歸兩個盲測者又一次同時點名：修好前綴之後，獨立成字嘅介詞／連接詞（עַל、בֵּין、כִּי）仲係得個 Strong's 大雜燴條目。同 ④ 係同一件事嘅兩種語言版本，應該一齊做</li>
+<li><b>② 零系詞／省略顯式標記</b>——第二想要嘅嘢</li>
+<li><b>③ 第三人稱 coreference 追蹤</b>——<code>arc</code> 擴到第三人稱，因為難點全喺嗰度</li>
+<li><b>④ 語境化詞義</b>——介詞按格分義，唔可以淨靠 Strong's 大雜燴條目</li>
+<li><b>⑤ 希伯來文歧義規則</b>——構造鏈、vav 連續式、Ketiv/Qere</li>
+<li><b>⑥ 雙標註 agreement 測試</b>——冇 agreement 數字嘅受控詞彙表係假嘅</li>
+<li><b>⑥b 修 <code>gender=both</code> 同 <code>adj_type</code> 衝突</b>——詞典層資料混咗入詞形層，令性數一致性推理失效（兩個盲測者都喺同一位卡住）；<code>cardinal-number</code> 同 lexicon 嘅 "first" 義項打交</li>
+<li><b>⑦ Level 2 歧義讀法層</b>——實色／空心＋按需永久 cache（用最強 model：本 project 有 qwen3.8 喺判斷任務漏判 14.9% 兼高 confidence 判錯嘅廢案先例）</li>
+</ul>
+
+<div class="card">
+<p><b>檔案</b>（<code>bl_pilot/</code>）</p>
+<ul>
+<li><code>SCHEMA.md</code> — 格式定義 · <code>rom8_1-11.bl.json</code> — 人手標註實例（169 項 grounding＋enum 檢查 PASS）</li>
+<li><code>validate.py</code> — 驗證器（grounding ＋ 受控詞彙表閘）· <code>bl_loss_test.py</code> — A/B Loss 實驗</li>
+<li><code>bml/</code> — Level 1 引擎七個模組 · <code>L1_nt/</code> — 全新約 260 章輸出 · <code>L1_samples/</code> — 5 段代表經文</li>
+<li><code>rom8_blind_input.json</code> — 雙盲測試實際用嘅遮蔽檔（可自行覆核有冇洩漏）</li>
+</ul>
+<p class="sub">註：檔案目錄同 JSON 欄位（<code>bl_pilot/</code>、<code>bl_version</code>）仍用內部代號 bl——改名只改對外稱呼，唔改已驗證嘅檔案。</p>
+</div>
+
+<hr>
+<p class="sub">Bibleome — 計算釋經 Computational Exegesis · 資料：SBibleMLGNT／OpenGNT／和合本／文理和合本／KJV（全部公版）· 演算：bge-m3 embedding + Claude<br>
+<span style="opacity:.7">研經助手，唔係屬靈權威。所有輸出請自行揭返本聖經核對。</span></p>
+
+<div class="fab">
+<a href="#toc">↑ 目錄</a>
+<button id="themeBtn">🌗</button>
+</div>
+<script>
+(function(){
+  var btn = document.getElementById('themeBtn');
+  var LABEL = {auto:'🌗 跟系統', dark:'🌙 深色', light:'☀️ 淺色'};
+  function isLight(t){
+    return t === 'light' || (t === 'auto' && matchMedia('(prefers-color-scheme: light)').matches);
+  }
+  function apply(t){
+    document.documentElement.classList.toggle('light', isLight(t));
+    btn.textContent = LABEL[t];
+  }
+  var cur = localStorage.getItem('bib_theme') || 'auto';
+  apply(cur);
+  btn.onclick = function(){
+    cur = cur === 'auto' ? 'dark' : (cur === 'dark' ? 'light' : 'auto');
+    localStorage.setItem('bib_theme', cur);
+    apply(cur);
+  };
+})();
+</script>
+</div><script src="/app/auth-sync.js?v=20261208d"></script>
+<script src="/app/app-shell.js?v=20261214u9"></script>
+</body></html>

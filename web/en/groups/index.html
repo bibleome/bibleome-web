@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+<script>
+(function(){
+  var qLang = new URLSearchParams(location.search).get("lang");
+  var isEn = qLang ? qLang.toLowerCase().startsWith("en")
+    : (/(^|\.)bibleome\.com$/.test(location.hostname) && !/^zh\./.test(location.hostname));
+  document.documentElement.lang = qLang || (isEn ? "en" : "zh-Hant-HK");
+  var t = localStorage.getItem("bib_theme") || "auto";
+  var d = t === "dark" || (t === "auto" && !matchMedia("(prefers-color-scheme: light)").matches);
+  if (!d) document.documentElement.classList.add("light");
+})();
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5">
+<title>Group OIA · Synoptic &amp; Intertextual Study — Bibleome</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{
+  --bg:#f7f5f0; --card:#ffffff; --bg2:#f1ede4; --tx:#1d2433; --mut:#5c667a; --bd:#dfd9cc;
+  --pri:#1f5fa8; --pri-bg:#eaf2fc; --gold:#b87814; --gold-bg:#fdf4e3;
+  --ok:#1b7a4a; --ok-bg:#e8f6ee; --pro:#6b46b8; --pro-bg:#f2ecfc; --warn:#b45309; --warn-bg:#fef3c7;
+}
+:root:not(.light){
+  --bg:#0f141e; --card:#171f2e; --bg2:#1e283b; --tx:#e8edf5; --mut:#9aa7bd; --bd:#29354a;
+  --pri:#6aa6ff; --pri-bg:#1a2b45; --gold:#f0b94f; --gold-bg:#332814;
+  --ok:#4cd38c; --ok-bg:#143024; --pro:#b794f6; --pro-bg:#271e3d; --warn:#fbbf24; --warn-bg:#3b2c12;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang HK",sans-serif;background:var(--bg);color:var(--tx)}
+.topbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:30}
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--tx);font-weight:800;font-size:17px}
+.brand small{font-weight:700;color:var(--pri);font-size:12px;background:var(--pri-bg);padding:2px 9px;border-radius:999px}
+.navlinks{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:13px}
+.navlinks a,.navlinks button{text-decoration:none;color:var(--tx);padding:5px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);font-weight:600;cursor:pointer;font-size:13px}
+.navlinks a:hover,.navlinks button:hover{border-color:var(--pri);color:var(--pri)}
+
+.wrap{max-width:1240px;margin:0 auto;padding:18px 16px 54px}
+.hero{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px 20px;margin-bottom:16px}
+.hero h1{margin:0 0 6px;font-size:clamp(20px,3vw,26px);font-weight:850}
+.hero p{margin:0;color:var(--mut);font-size:14px;line-height:1.6}
+.toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:14px 0}
+.pills{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pill{padding:6px 12px;border-radius:999px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:13px;font-weight:600;cursor:pointer}
+.pill.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.pill.gold.on{background:var(--gold);color:#fff;border-color:var(--gold)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:13px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:15px 16px;display:flex;flex-direction:column;gap:8px;cursor:pointer;transition:border-color .15s}
+.card:hover{border-color:var(--pri)}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px}
+.b-syn{background:var(--pri-bg);color:var(--pri)}
+.b-ot{background:var(--pro-bg);color:var(--pro)}
+.b-cl{background:var(--ok-bg);color:var(--ok)}
+.b-ready{background:var(--gold-bg);color:var(--gold)}
+.card h3{margin:0;font-size:16px;line-height:1.35}
+.sub{font-size:13px;color:var(--mut)}
+.hl-prev{background:var(--gold-bg);border-left:3px solid var(--gold);border-radius:7px;padding:7px 10px;font-size:13px;font-weight:700}
+
+.detail{display:none}
+.detail.show{display:block}
+.backbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.btn{padding:7px 13px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-weight:700;font-size:13.5px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
+.btn:hover{border-color:var(--pri);color:var(--pri)}
+
+.sec{background:var(--card);border:1px solid var(--bd);border-radius:15px;padding:16px 18px;margin-bottom:15px}
+.sec h2{margin:0 0 11px;font-size:17px;font-weight:800;display:flex;align-items:center;gap:7px}
+.parallel-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px}
+.pcol{background:var(--bg2);border:1px solid var(--bd);border-radius:12px;padding:12px 13px;display:flex;flex-direction:column;gap:8px}
+.pcol-hd{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--bd);padding-bottom:7px}
+.pcol-hd b{font-size:14.5px;color:var(--pri)}
+.vrow{font-size:13.8px;line-height:1.68}
+.vnum{font-size:11.5px;font-weight:800;color:var(--mut);margin-right:4px}
+
+.ins-hero{background:var(--gold-bg);border:1px solid var(--gold);border-left:5px solid var(--gold);border-radius:14px;padding:16px 18px;margin-bottom:15px}
+.ins-hero h2{margin:0 0 8px;font-size:18px;font-weight:850}
+.ins-hero p{margin:0 0 8px;font-size:14.8px;line-height:1.72}
+.ins-why{font-size:13.2px;color:var(--mut);font-style:italic}
+
+.div-item{background:var(--bg2);border-radius:11px;padding:12px 14px;margin-bottom:10px}
+.div-item:last-child{margin-bottom:0}
+.div-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.div-dim{font-weight:800;font-size:14.5px;color:var(--pri)}
+.strong-pill{font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:6px;background:var(--card);border:1px solid var(--bd);color:var(--pro)}
+.sig{margin-top:6px;font-size:13.5px;color:var(--ok);font-weight:600}
+
+.ten-card{border:1px solid var(--bd);border-radius:12px;padding:13px 14px;margin-bottom:10px;background:var(--bg2)}
+.ten-issue{font-weight:800;font-size:14.8px;margin-bottom:9px}
+.pos-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.pos-box{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;font-size:13.6px;line-height:1.62}
+.pos-trad{font-weight:800;color:var(--pro);margin-bottom:4px;font-size:13px}
+
+.tags{display:flex;flex-wrap:wrap;gap:7px}
+.tag-a{padding:5px 11px;border-radius:999px;border:1px solid var(--bd);background:var(--bg2);color:var(--tx);text-decoration:none;font-size:13px;font-weight:600}
+.tag-a:hover{border-color:var(--pri);color:var(--pri);background:var(--pri-bg)}
+.empty{text-align:center;padding:34px 16px;color:var(--mut);background:var(--card);border:1px dashed var(--bd);border-radius:14px}
+</style>
+<link rel="stylesheet" href="/app/app-shell.css?v=20261214u9">
+</head>
+<body>
+<div class="topbar">
+  <a class="brand" href="/"><span>📖 Bibleome</span><small id="brand-sub">群組 OIA</small></a>
+  <div class="navlinks">
+    <a href="/" id="nav-home">研經主頁</a>
+    <a href="/hashtags/" id="nav-tags">處境標籤</a>
+    <a href="/theology/" id="nav-theo">聖經神學</a>
+    <button id="theme-btn" type="button">🌓</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <div id="list-view">
+    <div class="hero">
+      <h1 id="hero-h1">經文群組 OIA · 對觀平行與跨卷互文精研</h1>
+      <p id="hero-p">疊加於單段 OIA 之上的第二層歸納研經：拒絕強行調和，以 Python 確定性原文差異骨架（Strong's Diff · MT↔LXX↔NT 對照）聚焦各卷作者的增刪改寫、張力與跨段洞見。</p>
+    </div>
+    <div class="toolbar">
+      <div class="pills" id="type-pills"></div>
+      <div class="pills">
+        <button class="pill gold on" id="ready-toggle" type="button">✨ 只看已完成分析</button>
+      </div>
+    </div>
+    <div id="list-meta" class="sub" style="margin-bottom:10px"></div>
+    <div id="group-grid" class="grid"></div>
+  </div>
+
+  <div id="detail-view" class="detail">
+    <div class="backbar">
+      <button class="btn" id="back-btn" type="button">← 返回群組清單</button>
+      <div id="detail-badges" class="pills"></div>
+    </div>
+    <div id="detail-body"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const qs = new URLSearchParams(location.search);
+  const qLang = qs.get("lang");
+  const IS_EN = qLang ? qLang.toLowerCase().startsWith("en")
+    : (/(^|\.)bibleome\.com$/.test(location.hostname) && !/^zh\./.test(location.hostname));
+  const LANG = qLang || (IS_EN ? "en" : "zh-HK");
+
+  const S = IS_EN ? {
+    brandSub: "Group OIA", home: "Study Home", tags: "Hashtags", theo: "Theology",
+    h1: "Cross-Passage Group OIA · Synoptic & Intertextual Study",
+    p: "Layer-2 inductive study built on top of single-passage OIA: zero forced harmonization—powered by deterministic Strong's diffs and MT↔LXX↔NT alignments to surface editorial divergences, truncations, tensions, and cross-passage insights.",
+    all: "All Groups", syn: "Synoptic Parallels", ot: "OT in NT", cl: "Structural Resonance",
+    onlyReady: "✨ Completed AI Only", back: "← Back to Group List",
+    openSingle: "Single OIA →", loading: "Loading…", empty: "No groups match this filter yet.",
+    secParallel: "📜 Side-by-Side Passages", secInsight: "💡 Cross-Passage Insight",
+    whyCross: "Visible only side-by-side: ", secDiv: "🔍 Key Divergences (Anti-Harmonization)",
+    secRecon: "🔗 OT Recontextualization & Truncation", secTen: "⚖️ Cross-Passage Tensions",
+    secCore: "🧱 Shared Core", secTags: "🏷️ Situation Hashtags", secQa: "🛡️ Single-OIA Reverse Blind-Spot QA",
+    otCtx: "OT Context", ntUse: "NT Re-use", shift: "Shift / Truncation", sig: "Theological Significance",
+    noAi: "This cataloged group has not been generated yet. Click any member passage above to read its single-passage study.",
+    readyBadge: "✨ Group OIA Ready", totalFmt: (shown, tot) => `Showing ${shown} of ${tot} groups`
+  } : {
+    brandSub: "群組 OIA", home: "研經主頁", tags: "處境標籤", theo: "聖經神學",
+    h1: "經文群組 OIA · 對觀平行與跨卷互文精研",
+    p: "疊加於單段 OIA 之上的第二層歸納研經：拒絕強行調和，以 Python 確定性原文差異骨架（Strong's Diff · MT↔LXX↔NT 對照）聚焦各卷作者的增刪改寫、張力與跨段洞見。",
+    all: "全部群組", syn: "對觀平行", ot: "新約引舊約", cl: "跨卷結構共鳴",
+    onlyReady: "✨ 只看已完成分析", back: "← 返回群組清單",
+    openSingle: "打開單段 OIA →", loading: "載入中…", empty: "此篩選暫未有群組。",
+    secParallel: "📜 成員經文並排對照", secInsight: "💡 跨段核心洞見（Aha-moment）",
+    whyCross: "為何只有並排才看得見：", secDiv: "🔍 核心差異（拒絕強行調和）",
+    secRecon: "🔗 舊約重塑、字面移位與刻意截停", secTen: "⚖️ 跨段詮釋張力（多派並陳）",
+    secCore: "🧱 共有核心骨架", secTags: "🏷️ 相關處境標籤", secQa: "🛡️ 單段 OIA 反向盲點揪錯紀錄",
+    otCtx: "舊約原初處境", ntUse: "新約重用", shift: "移位／截停重點", sig: "神學／編輯意義",
+    noAi: "此群組已收錄於目錄但尚未生成群組 OIA，可先點擊上方各段打開單段研經。",
+    readyBadge: "✨ 已完成群組 OIA", totalFmt: (shown, tot) => `顯示 ${shown} / 共 ${tot} 個群組`
+  };
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  $("brand-sub").textContent = S.brandSub;
+  $("nav-home").textContent = S.home;
+  $("nav-tags").textContent = S.tags;
+  $("nav-theo").textContent = S.theo;
+  $("hero-h1").textContent = S.h1;
+  $("hero-p").textContent = S.p;
+  $("ready-toggle").textContent = S.onlyReady;
+  $("back-btn").textContent = S.back;
+
+  $("theme-btn").onclick = () => {
+    const isLight = document.documentElement.classList.toggle("light");
+    localStorage.setItem("bib_theme", isLight ? "light" : "dark");
+  };
+
+  let curType = qs.get("type") || "";
+  let curTag = qs.get("tag") || "";
+  let onlyReady = qs.get("all") !== "1";
+
+  function typeBadge(t){
+    if (t === "synoptic") return `<span class="badge b-syn">${esc(S.syn)}</span>`;
+    if (t === "ot_in_nt") return `<span class="badge b-ot">${esc(S.ot)}</span>`;
+    return `<span class="badge b-cl">${esc(S.cl)}</span>`;
+  }
+
+  function renderTypePills(){
+    const defs = [["", S.all], ["synoptic", S.syn], ["ot_in_nt", S.ot], ["structural_cluster", S.cl]];
+    $("type-pills").innerHTML = defs.map(([k, lb]) =>
+      `<button class="pill ${curType===k?'on':''}" data-t="${k}" type="button">${esc(lb)}</button>`
+    ).join("");
+    $("type-pills").querySelectorAll("button").forEach(b => {
+      b.onclick = () => { curType = b.dataset.t; renderTypePills(); loadList(); };
+    });
+    $("ready-toggle").classList.toggle("on", onlyReady);
+  }
+
+  $("ready-toggle").onclick = () => { onlyReady = !onlyReady; renderTypePills(); loadList(); };
+  $("back-btn").onclick = () => {
+    history.pushState({}, "", location.pathname);
+    $("detail-view").classList.remove("show");
+    $("list-view").style.display = "";
+    loadList();
+  };
+
+  async function loadList(){
+    $("group-grid").innerHTML = `<div class="empty">${esc(S.loading)}</div>`;
+    const u = `/api/group-oia?lang=${encodeURIComponent(LANG)}&only_ready=${onlyReady}&limit=80`
+      + (curType ? `&group_type=${encodeURIComponent(curType)}` : "")
+      + (curTag ? `&tag=${encodeURIComponent(curTag)}` : "");
+    const r = await fetch(u);
+    const d = await r.json();
+    const items = d.items || [];
+    $("list-meta").innerHTML = esc(S.totalFmt(items.length, d.total || 0))
+      + (curTag ? ` · <span class="badge b-syn">#${esc(curTag)}</span> <a href="/groups/" style="color:var(--pri);font-size:12.5px">✕</a>` : "");
+    if (!items.length){
+      $("group-grid").innerHTML = `<div class="empty">${esc(S.empty)}</div>`;
+      return;
+    }
+    $("group-grid").innerHTML = items.map(g => `
+      <div class="card" data-gid="${g.group_id}">
+        <div class="pills">${typeBadge(g.group_type)}${g.has_ai ? `<span class="badge b-ready">${esc(S.readyBadge)}</span>` : ""}</div>
+        <h3>${esc(g.title)}</h3>
+        <div class="sub">${esc(g.subtitle)}</div>
+        ${g.insight_headline ? `<div class="hl-prev">💡 ${esc(g.insight_headline)}</div>` : ""}
+        ${Array.isArray(g.hashtags) && g.hashtags.length ? `<div class="tags" style="margin-top:auto;padding-top:4px">${g.hashtags.slice(0,4).map(h=>`<a class="tag-a" style="padding:2px 8px;font-size:12px" href="/hashtags/?tags=${encodeURIComponent(h.slug)}" onclick="event.stopPropagation()" title="${esc(h.why||'')}">#${esc(h.label||h.slug)}</a>`).join("")}</div>` : ""}
+      </div>
+    `).join("");
+    $("group-grid").querySelectorAll(".card").forEach(c => {
+      c.onclick = () => openGroup(Number(c.dataset.gid), true);
+    });
+  }
+
+  async function openGroup(gid, push){
+    if (push) history.pushState({}, "", `${location.pathname}?gid=${gid}`);
+    $("list-view").style.display = "none";
+    $("detail-view").classList.add("show");
+    $("detail-body").innerHTML = `<div class="empty">${esc(S.loading)}</div>`;
+    const r = await fetch(`/api/group-oia/${gid}?lang=${encodeURIComponent(LANG)}`);
+    if (!r.ok){
+      $("detail-body").innerHTML = `<div class="empty">Group #${gid} not found.</div>`;
+      return;
+    }
+    const d = await r.json();
+    const g = d.group;
+    const ai = d.ai && d.ai.content ? d.ai.content : null;
+    $("detail-badges").innerHTML = typeBadge(g.group_type) + (ai ? `<span class="badge b-ready">${esc(d.ai.model || "Group OIA")} · v${d.ai.prompt_ver}</span>` : "");
+
+    let html = `<div class="hero"><h1>${esc((ai && ai.meta && ai.meta.title) || g.title)}</h1><p>${esc((ai && ai.meta && ai.meta.synthesis_summary) || g.subtitle)}</p></div>`;
+
+    // Side-by-side passages
+    html += `<div class="sec"><h2>${esc(S.secParallel)}</h2><div class="parallel-grid">` +
+      (d.members || []).map(m => `
+        <div class="pcol">
+          <div class="pcol-hd">
+            <b>${esc(m.ref)}</b>
+            <a class="btn" style="padding:3px 8px;font-size:12px" href="/${esc(m.study_hash)}">${esc(S.openSingle)}</a>
+          </div>
+          <div>${(m.verses || []).map(v => `<div class="vrow"><span class="vnum">${v.v}</span>${esc(v.text)}</div>`).join("")}</div>
+        </div>
+      `).join("") + `</div></div>`;
+
+    if (!ai){
+      html += `<div class="empty">${esc(S.noAi)}</div>`;
+      $("detail-body").innerHTML = html;
+      return;
+    }
+
+    if (ai.group_insight){
+      html += `<div class="ins-hero">
+        <h2>${esc(S.secInsight)}：${esc(ai.group_insight.headline)}</h2>
+        <p>${esc(ai.group_insight.body)}</p>
+        ${ai.group_insight.why_cross_passage_only ? `<div class="ins-why">${esc(S.whyCross)}${esc(ai.group_insight.why_cross_passage_only)}</div>` : ""}
+      </div>`;
+    }
+
+    if (Array.isArray(ai.key_divergences) && ai.key_divergences.length){
+      html += `<div class="sec"><h2>${esc(S.secDiv)}</h2>` +
+        ai.key_divergences.map(dv => `
+          <div class="div-item">
+            <div class="div-top">
+              <span class="div-dim">${esc(dv.dimension)}</span>
+              <span class="pills">${(dv.strong_terms || []).map(st => `<span class="strong-pill">${esc(st)}</span>`).join("")}</span>
+            </div>
+            <div style="font-size:14px;line-height:1.62">${esc(dv.comparison)}</div>
+            <div class="sig">→ ${esc(S.sig)}：${esc(dv.theological_significance)}</div>
+          </div>
+        `).join("") + `</div>`;
+    }
+
+    if (Array.isArray(ai.recontextualization) && ai.recontextualization.length){
+      html += `<div class="sec"><h2>${esc(S.secRecon)}</h2>` +
+        ai.recontextualization.map(rc => `
+          <div class="div-item">
+            <div><b>${esc(S.otCtx)}：</b>${esc(rc.ot_context)}</div>
+            <div style="margin-top:4px"><b>${esc(S.ntUse)}：</b>${esc(rc.nt_reuse)}</div>
+            <div class="sig">→ ${esc(S.shift)}：${esc(rc.shift_or_truncation)}</div>
+          </div>
+        `).join("") + `</div>`;
+    }
+
+    if (Array.isArray(ai.group_tensions) && ai.group_tensions.length){
+      html += `<div class="sec"><h2>${esc(S.secTen)}</h2>` +
+        ai.group_tensions.map(t => `
+          <div class="ten-card">
+            <div class="ten-issue">${esc(t.issue)}</div>
+            <div class="pos-grid">${(t.positions || []).map(p => `
+              <div class="pos-box"><div class="pos-trad">${esc(p.tradition)}</div><div>${esc(p.reading)}</div></div>
+            `).join("")}</div>
+          </div>
+        `).join("") + `</div>`;
+    }
+
+    if (Array.isArray(ai.shared_core) && ai.shared_core.length){
+      html += `<div class="sec"><h2>${esc(S.secCore)}</h2><ul style="margin:0;padding-left:20px;line-height:1.75">` +
+        ai.shared_core.map(sc => `<li>${esc(sc.point)}</li>`).join("") + `</ul></div>`;
+    }
+
+    const htsShow = (Array.isArray(d.hashtags) && d.hashtags.length) ? d.hashtags : (ai.hashtags || []);
+    if (htsShow.length){
+      html += `<div class="sec"><h2>${esc(S.secTags)}</h2><div class="tags">` +
+        htsShow.map(h => `<a class="tag-a" href="/hashtags/?tags=${encodeURIComponent(h.slug)}" title="${esc(h.why || '')}">#${esc(h.label || h.slug)}</a>`).join("") +
+        `</div></div>`;
+    }
+
+    const rqa = d.ai.reverse_qa;
+    if (rqa && Array.isArray(rqa.blind_spots) && rqa.blind_spots.length){
+      html += `<div class="sec"><h2>${esc(S.secQa)}</h2>` +
+        rqa.blind_spots.map(bs => `<div class="div-item"><b>${esc(bs.ref)}</b> · <code>${esc((bs.missing_strongs||[]).join(", "))}</code> — ${esc(bs.missed_risk_detail)}</div>`).join("") +
+        `</div>`;
+    }
+
+    $("detail-body").innerHTML = html;
+  }
+
+  renderTypePills();
+  const initGid = Number(qs.get("gid") || 0);
+  if (initGid > 0) openGroup(initGid, false);
+  else loadList();
+})();
+</script>
+<script src="/app/auth-sync.js?v=20261208d"></script>
+<script src="/app/app-shell.js?v=20261214u9"></script>
+</body>
+</html>

@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+<script>
+(function(){
+  var qLang = new URLSearchParams(location.search).get("lang");
+  var isEn = qLang ? qLang.toLowerCase().startsWith("en")
+    : (/(^|\.)bibleome\.com$/.test(location.hostname) && !/^zh\./.test(location.hostname));
+  document.documentElement.lang = qLang || (isEn ? "en" : "zh-Hant-HK");
+  var t = localStorage.getItem("bib_theme") || "auto";
+  var d = t === "dark" || (t === "auto" && !matchMedia("(prefers-color-scheme: light)").matches);
+  if (!d) document.documentElement.classList.add("light");
+})();
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5">
+<title>Biblical Value Atlas · Source-EN Zero-k — Bibleome</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{
+  --bg:#f7f5f0; --card:#ffffff; --bg2:#f1ede4; --tx:#1d2433; --mut:#5c667a; --bd:#dfd9cc;
+  --pri:#1f5fa8; --pri-bg:#eaf2fc; --gold:#b87814; --gold-bg:#fdf4e3;
+  --ok:#1b7a4a; --ok-bg:#e8f6ee; --warn:#b8432b; --warn-bg:#fdeee9;
+  --pro:#6b46b8; --pro-bg:#f2ecfc;
+}
+:root:not(.light){
+  --bg:#0f141e; --card:#171f2e; --bg2:#1e283b; --tx:#e8edf5; --mut:#9aa7bd; --bd:#29354a;
+  --pri:#6aa6ff; --pri-bg:#1a2b45; --gold:#f0b94f; --gold-bg:#332814;
+  --ok:#4cd38c; --ok-bg:#143024; --warn:#f2846b; --warn-bg:#331d19;
+  --pro:#b794f6; --pro-bg:#271e3d;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang HK",sans-serif;background:var(--bg);color:var(--tx);line-height:1.55}
+.topbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:30}
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--tx);font-weight:800;font-size:17px}
+.brand img{height:26px;width:26px;border-radius:6px}
+.brand small{font-weight:700;color:var(--gold);font-size:12px;background:var(--gold-bg);padding:2px 9px;border-radius:999px}
+.navlinks{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:13px}
+.navlinks a,.navlinks button{text-decoration:none;color:var(--tx);padding:5px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);font-weight:600;cursor:pointer;font-size:13px}
+.navlinks a:hover,.navlinks button:hover{border-color:var(--pri);color:var(--pri)}
+
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 56px}
+.hero{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:20px 22px;margin-bottom:16px}
+.hero h1{margin:0 0 8px;font-size:clamp(21px,3.2vw,28px);font-weight:850;letter-spacing:-0.01em}
+.hero p{margin:0 0 12px;color:var(--mut);font-size:14.5px;line-height:1.65}
+.method-strip{display:flex;flex-wrap:wrap;gap:8px;padding-top:6px}
+.mchip{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:999px;font-size:12.5px;font-weight:700;background:var(--bg2);border:1px solid var(--bd);color:var(--tx)}
+.mchip.ok{background:var(--ok-bg);color:var(--ok);border-color:transparent}
+.mchip.pri{background:var(--pri-bg);color:var(--pri);border-color:transparent}
+.mchip.gold{background:var(--gold-bg);color:var(--gold);border-color:transparent}
+
+.controls-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab-btn{padding:9px 15px;border-radius:12px;border:1.5px solid var(--bd);background:var(--card);color:var(--tx);font-weight:750;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:.15s}
+.tab-btn:hover{border-color:var(--pri);color:var(--pri)}
+.tab-btn.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.tab-btn .cnt{font-size:12px;padding:1px 7px;border-radius:999px;background:rgba(128,128,128,.18)}
+.tab-btn.on .cnt{background:rgba(255,255,255,.24);color:#fff}
+
+.filters{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.pill{padding:6px 12px;border-radius:999px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:13px;font-weight:650;cursor:pointer}
+.pill:hover{border-color:var(--pri);color:var(--pri)}
+.pill.on{background:var(--ok);color:#fff;border-color:var(--ok)}
+.search-in{padding:7px 13px;border-radius:999px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:13.5px;min-width:210px;outline:none}
+.search-in:focus{border-color:var(--pri)}
+
+.algo-note{background:var(--pri-bg);border:1px solid var(--bd);border-left:4px solid var(--pri);border-radius:12px;padding:11px 15px;margin-bottom:16px;font-size:13.5px;color:var(--tx)}
+.algo-note b{color:var(--pri)}
+
+.grid{display:flex;flex-direction:column;gap:16px}
+.vcard{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px 20px;box-shadow:0 2px 10px rgba(0,0,0,.03)}
+.vcard.single-book{border-style:dashed;opacity:.93}
+.vhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.vtitle-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.vcode{font-size:12.5px;font-weight:850;padding:3px 9px;border-radius:8px;background:var(--pri);color:#fff;letter-spacing:.03em}
+.vcard.single-book .vcode{background:var(--mut)}
+.vtitle{margin:0;font-size:clamp(17px,2.2vw,20px);font-weight:850;line-height:1.35}
+.vbadges{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.vbadge{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--bg2);color:var(--mut);border:1px solid var(--bd)}
+.vbadge.otnt{background:var(--ok-bg);color:var(--ok);border-color:transparent}
+.vbadge.sim{background:var(--pro-bg);color:var(--pro);border-color:transparent}
+
+.vstmt{font-size:15px;line-height:1.7;margin:0 0 13px;color:var(--tx)}
+
+.meta-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-bottom:13px}
+.mbox{border-radius:11px;padding:10px 13px;font-size:13.5px;line-height:1.58}
+.mbox .mlbl{font-size:12px;font-weight:800;margin-bottom:4px;letter-spacing:.02em}
+.mbox.false-sub{background:var(--warn-bg);border-left:3.5px solid var(--warn)}
+.mbox.false-sub .mlbl{color:var(--warn)}
+.mbox.boundary{background:var(--bg2);border-left:3.5px solid var(--pro)}
+.mbox.boundary .mlbl{color:var(--pro)}
+.mbox.question{background:var(--gold-bg);border-left:3.5px solid var(--gold)}
+.mbox.question .mlbl{color:var(--gold)}
+
+.tags-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px}
+.htag{font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid var(--bd);background:var(--bg);color:var(--pri);text-decoration:none;font-weight:650}
+.htag:hover{background:var(--pri-bg);border-color:var(--pri)}
+.gchips{display:flex;flex-wrap:wrap;gap:5px;margin-left:auto}
+.gchip{font-size:11.5px;padding:2px 8px;border-radius:6px;background:var(--bg2);color:var(--mut)}
+
+details.ev-wrap{border-top:1px solid var(--bd);padding-top:10px;margin-top:4px}
+details.ev-wrap summary{cursor:pointer;font-weight:750;font-size:13.5px;color:var(--pri);user-select:none;list-style:none;display:flex;align-items:center;gap:6px}
+details.ev-wrap summary::-webkit-details-marker{display:none}
+details.ev-wrap[open] summary .chev{transform:rotate(90deg)}
+.chev{display:inline-block;transition:transform .15s;font-size:11px}
+
+.ev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin-top:11px}
+.ev-card{background:var(--bg);border:1px solid var(--bd);border-radius:11px;padding:11px 13px;display:flex;flex-direction:column;gap:5px}
+.ev-top{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.ev-ref{font-weight:800;font-size:14px;color:var(--pri);text-decoration:none}
+.ev-ref:hover{text-decoration:underline}
+.ev-meta{font-size:11.5px;color:var(--mut);display:flex;gap:5px;align-items:center}
+.ev-hl{font-weight:750;font-size:13.5px;color:var(--tx)}
+.ev-body{font-size:12.8px;color:var(--mut);line-height:1.55}
+.ev-link{font-size:12px;font-weight:700;color:var(--pri);text-decoration:none;margin-top:auto;padding-top:3px}
+.ev-link:hover{text-decoration:underline}
+
+.empty{text-align:center;padding:38px 16px;color:var(--mut);background:var(--card);border:1px dashed var(--bd);border-radius:14px}
+@media (max-width:640px){
+  .vcard{padding:14px 14px}
+  .meta-grid{grid-template-columns:1fr}
+  .ev-grid{grid-template-columns:1fr}
+  .gchips{margin-left:0}
+}
+</style>
+<link rel="stylesheet" href="/app/app-shell.css?v=20261214u9">
+</head>
+<body>
+<div class="topbar">
+  <a class="brand" href="/">
+    <img src="/favicon.svg" alt="">
+    <span>Bibleome</span>
+    <small id="ui-badge"></small>
+  </a>
+  <div class="navlinks" id="ui-nav"></div>
+</div>
+
+<div class="wrap">
+  <div class="hero">
+    <h1 id="ui-h1"></h1>
+    <p id="ui-sub"></p>
+    <div class="method-strip" id="ui-method"></div>
+  </div>
+
+  <div class="controls-bar">
+    <div class="tabs">
+      <button class="tab-btn on" id="tab-louvain" data-algo="louvain"></button>
+      <button class="tab-btn" id="tab-hdbscan" data-algo="hdbscan"></button>
+    </div>
+    <div class="filters">
+      <button class="pill on" id="flt-cross"></button>
+      <button class="pill" id="flt-otnt"></button>
+      <input class="search-in" id="q-in" type="search" autocomplete="off">
+    </div>
+  </div>
+
+  <div class="algo-note" id="algo-note"></div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<script>
+const I18N = {
+  "en": {
+    title: "Biblical Value Atlas · Source-English Zero-k Clustering — Bibleome",
+    badge: "Value Atlas · EN Source · Zero-k",
+    h1: "⚖️ Biblical Value Atlas (Source-English Zero-k Clustering)",
+    sub: "Clustered directly on the canonical Stage-1 source English v10 OIA insights (eliminating translation drift across languages) using two zero-k unsupervised algorithms on mean-centered bge-m3 embeddings. Compare side-by-side with the ZH-clustered edition at /value/.",
+    tabLouvain: "🌐 Louvain Semantic Graph (EN)",
+    tabHdbscan: "🔬 HDBSCAN Leaf Cores (EN)",
+    fltCross: "Cross-Genre Only (≥2 genres)",
+    fltOtnt: "OT + NT Only",
+    searchPh: "Search values, passages, questions...",
+    falseSubLbl: "🎭 Common Counterfeit / False Substitute",
+    boundaryLbl: "⚖️ Tension Boundary (Anti-Dogmatism)",
+    questionLbl: "🪞 Reflective Decision Check",
+    evSummary: (n, tot) => `View ${n} Core Evidence Passages (out of ${tot} clustered insights)`,
+    openStudy: "Open OIA Study →",
+    otntTag: "OT + NT",
+    singleTag: "Single-Genre Core",
+    statsFmt: (s, g, b) => `${s} passages · ${g} genres · ${b} books`,
+    simFmt: (c, r) => `cohesion ${c} (raw ${r})`,
+    noMatch: "No clusters match your current filter. Try turning off Cross-Genre Only (to inspect multi-epistle / multi-gospel cores) or clearing search.",
+    methodChips: d => [
+      ["ok", `📊 ${d.total_insights} Source EN v10 Insights`],
+      ["pri", "🇬🇧 Clustered on Source EN (Zero Translation Drift)"],
+      ["gold", "🧮 Zero Preset k · bge-m3 · 0% GPU"],
+      ["", `Updated ${d.generated_at}`]
+    ],
+    algoNote: (algo, d) => algo === "louvain"
+      ? `<b>Source-EN Louvain Mutual-kNN (Zero-k):</b> Connected mutually nearest English insights (centered cos ≥ ${d.louvain.meta.thresh}, ${d.louvain.meta.edges} edges), automatically discovering <b>${d.louvain.clusters.length} macro value axes</b> (<b>10 of 11</b> spanning both Old & New Testaments).`
+      : `<b>Source-EN HDBSCAN Leaf Density Cores (Zero-k):</b> Strictly isolates the <b>${d.hdbscan.clusters.length}</b> highest-density cores (<b>${d.hdbscan.meta.clustered}</b> passages, cohesion up to 0.87) and rejects <b>${d.hdbscan.meta.noise_rejected}</b> looser passages as outliers. Turn OFF "Cross-Genre Only" to also see pure Multi-Epistle (5–7 books) and Multi-Gospel cores.`,
+    nav: [
+      ["/", "📖 Bibleome"],
+      ["/value/", "↔ ZH-Clustered (/value/)"],
+      ["/hashtags/", "🏷️ Hashtags"],
+      ["/video/", "🎬 Videos"],
+      ["/theology/", "🧭 Theology"],
+      ["https://zh.bibleome.com/value_eng/", "中文"]
+    ]
+  },
+  "zh-HK": {
+    title: "聖經跨卷價值觀圖譜（英文源頭免 k 聚類版）— Bibleome",
+    badge: "價值觀圖譜 · 英文源頭免 k",
+    h1: "⚖️ 聖經跨卷價值觀圖譜（英文源頭免 k 聚類版）",
+    sub: "直接以 Stage 1 原生英文版 v10 經文洞見（Insight）作底層向量聚類（徹底消除譯詞差異與翻譯飄移），再映射中英雙語顯示；同樣採用兩套真正「免設 k」無監督演算法。可隨時切換去 /value/ 對照中文聚類版。",
+    tabLouvain: "🌐 Louvain 語義圖社群（英源）",
+    tabHdbscan: "🔬 HDBSCAN 高純度核心（英源）",
+    fltCross: "只看跨書卷類別（≥2 類）",
+    fltOtnt: "只看橫跨舊約＋新約",
+    searchPh: "搜尋價值觀、經文、自檢問題…",
+    falseSubLbl: "🎭 常見假冒品（容易混淆的捷徑）",
+    boundaryLbl: "⚖️ 張力邊界（防走極端／教條化）",
+    questionLbl: "🪞 抉擇自檢問句（不說教）",
+    evSummary: (n, tot) => `展開原群代表經文證據（顯示核心 ${n} 段／本群共 ${tot} 段）`,
+    openStudy: "打開 OIA 查經 →",
+    otntTag: "舊約＋新約",
+    singleTag: "單類高密度核心",
+    statsFmt: (s, g, b) => `${s} 段 · ${g} 類書卷 · ${b} 卷書`,
+    simFmt: (c, r) => `凝聚度 ${c}（原餘弦 ${r}）`,
+    noMatch: "目前篩選條件下未有符合群組，可試關掉「只看跨書卷類別」（查看多卷書信／四福音高純度核心）或清空搜尋。",
+    methodChips: d => [
+      ["ok", `📊 ${d.total_insights} 條英文源頭 v10 Insight`],
+      ["pri", "🇬🇧 英文源頭聚類（零翻譯飄移）"],
+      ["gold", "🧮 零預設 k · bge-m3 · 0% GPU"],
+      ["", `更新：${d.generated_at}`]
+    ],
+    algoNote: (algo, d) => algo === "louvain"
+      ? `<b>英文源頭 Mutual-kNN ＋ Louvain 圖社群（免設 k）：</b>直接喺英文源頭向量之間建圖（去均值餘弦 ≥ ${d.louvain.meta.thresh}，共 ${d.louvain.meta.edges} 條邊），自動發現 <b>${d.louvain.clusters.length} 條宏觀價值軸</b>，其中 <b>10 條同時橫跨舊約與新約</b>。`
+      : `<b>英文源頭 HDBSCAN Leaf 密度核心（免設 k）：</b>嚴格只保留最緊密的 <b>${d.hdbscan.clusters.length} 個</b>高純度密度核心（收錄 <b>${d.hdbscan.meta.clustered}</b> 段，原始相似度高達 0.87），自動剔走 <b>${d.hdbscan.meta.noise_rejected}</b> 段離群段落。關閉「只看跨書卷類別」可一併檢視多卷書信（5–7 卷）與四福音核心團。`,
+    nav: [
+      ["/", "📖 主頁查經"],
+      ["/value/", "↔ 中文聚類版 (/value/)"],
+      ["/hashtags/", "🏷️ 處境標籤"],
+      ["/video/", "🎬 查經影片"],
+      ["/theology/", "🧭 神學星圖"],
+      ["https://bibleome.com/value_eng/", "English"]
+    ]
+  }
+};
+
+function detectLang(){
+  const ql = new URLSearchParams(location.search).get("lang");
+  if (ql) return ql.toLowerCase().startsWith("en") ? "en" : "zh-HK";
+  return (/(^|\.)bibleome\.com$/.test(location.hostname) && !/^zh\./.test(location.hostname)) ? "en" : "zh-HK";
+}
+const LANG = detectLang();
+const IS_EN = LANG === "en";
+const LKEY = IS_EN ? "en" : "zh";
+const STR = I18N[LANG] || I18N["zh-HK"];
+
+const STATE = {
+  data: null,
+  algo: "louvain",
+  crossOnly: true,
+  otntOnly: false,
+  query: ""
+};
+
+function esc(s){
+  return String(s||"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function toggleTheme(){
+  const isLight = document.documentElement.classList.toggle("light");
+  localStorage.setItem("bib_theme", isLight ? "light" : "dark");
+}
+
+function initUI(){
+  document.title = STR.title;
+  document.getElementById("ui-badge").textContent = STR.badge;
+  document.getElementById("ui-h1").textContent = STR.h1;
+  document.getElementById("ui-sub").textContent = STR.sub;
+  document.getElementById("flt-cross").textContent = STR.fltCross;
+  document.getElementById("flt-otnt").textContent = STR.fltOtnt;
+  document.getElementById("q-in").placeholder = STR.searchPh;
+
+  const navHtml = STR.nav.map(([href, lbl]) => `<a href="${esc(href)}">${esc(lbl)}</a>`).join("")
+    + `<button type="button" id="theme-btn" title="Theme">🌓</button>`;
+  document.getElementById("ui-nav").innerHTML = navHtml;
+  document.getElementById("theme-btn").addEventListener("click", toggleTheme);
+
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      STATE.algo = btn.dataset.algo;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("on", b === btn));
+      render();
+    });
+  });
+
+  const fltCross = document.getElementById("flt-cross");
+  fltCross.addEventListener("click", () => {
+    STATE.crossOnly = !STATE.crossOnly;
+    fltCross.classList.toggle("on", STATE.crossOnly);
+    render();
+  });
+
+  const fltOtnt = document.getElementById("flt-otnt");
+  fltOtnt.addEventListener("click", () => {
+    STATE.otntOnly = !STATE.otntOnly;
+    fltOtnt.classList.toggle("on", STATE.otntOnly);
+    render();
+  });
+
+  document.getElementById("q-in").addEventListener("input", e => {
+    STATE.query = (e.target.value || "").trim().toLowerCase();
+    render();
+  });
+}
+
+function render(){
+  if (!STATE.data) return;
+  const d = STATE.data;
+  document.getElementById("tab-louvain").innerHTML = `${esc(STR.tabLouvain)} <span class="cnt">${d.louvain.clusters.length}</span>`;
+  document.getElementById("tab-hdbscan").innerHTML = `${esc(STR.tabHdbscan)} <span class="cnt">${d.hdbscan.clusters.length}</span>`;
+  document.getElementById("algo-note").innerHTML = STR.algoNote(STATE.algo, d);
+
+  const list = (STATE.algo === "louvain" ? d.louvain.clusters : d.hdbscan.clusters).filter(cl => {
+    if (STATE.crossOnly && !cl.is_cross_genre) return false;
+    if (STATE.otntOnly && !cl.has_ot_nt) return false;
+    if (STATE.query){
+      const txt = cl[LKEY];
+      const hay = [
+        cl.code, txt.title, txt.statement, txt.false_sub, txt.boundary, txt.question,
+        ...(cl.hashtags||[]).map(h => `${h.slug} ${h[LKEY]}`),
+        ...(cl.representatives||[]).map(r => `${IS_EN?r.ref_en:r.ref_zh} ${(r[LKEY]||{}).headline||""} ${(r[LKEY]||{}).body||""}`)
+      ].join(" ").toLowerCase();
+      if (!hay.includes(STATE.query)) return false;
+    }
+    return true;
+  });
+
+  const grid = document.getElementById("grid");
+  if (!list.length){
+    grid.innerHTML = `<div class="empty">${esc(STR.noMatch)}</div>`;
+    return;
+  }
+
+  grid.innerHTML = list.map((cl, idx) => {
+    const t = cl[LKEY];
+    const gMap = IS_EN ? cl.genres_en : cl.genres_zh;
+    const gChips = Object.entries(gMap || {}).sort((a,b)=>b[1]-a[1]).map(([k,v]) => `<span class="gchip">${esc(k)} ${v}</span>`).join("");
+    const tagsHtml = (cl.hashtags || []).map(h =>
+      `<a class="htag" href="/hashtags/?tags=${encodeURIComponent(h.slug)}">#${esc(h[LKEY] || h.slug)}</a>`
+    ).join("");
+    const openByDefault = idx < 2 ? " open" : "";
+    const evCards = (cl.representatives || []).map(r => {
+      const ref = IS_EN ? r.ref_en : r.ref_zh;
+      const genre = IS_EN ? r.genre_en : r.genre_zh;
+      const ins = (r[LKEY] && r[LKEY].headline) ? r[LKEY] : (r.zh || {});
+      const body = (ins.body || "").slice(0, 175) + ((ins.body || "").length > 175 ? "…" : "");
+      const studyUrl = (r.book_no && r.chapter) ? `/#/study/${r.book_no}/${r.chapter}?v=${r.v_start || 1}` : "/";
+      return `<div class="ev-card">
+        <div class="ev-top">
+          <a class="ev-ref" href="${esc(studyUrl)}">${esc(ref)}</a>
+          <div class="ev-meta"><span>${esc(genre)}</span>·<span>cos ${esc(r.rsim)}</span></div>
+        </div>
+        <div class="ev-hl">💡 ${esc(ins.headline || "")}</div>
+        <div class="ev-body">${esc(body)}</div>
+        <a class="ev-link" href="${esc(studyUrl)}">${esc(STR.openStudy)}</a>
+      </div>`;
+    }).join("");
+
+    return `<article class="vcard ${cl.is_cross_genre ? "" : "single-book"}">
+      <div class="vhead">
+        <div class="vtitle-row">
+          <span class="vcode">${esc(cl.code)}</span>
+          <h2 class="vtitle">${esc(t.title)}</h2>
+        </div>
+        <div class="vbadges">
+          ${cl.has_ot_nt ? `<span class="vbadge otnt">${esc(STR.otntTag)}</span>` : ""}
+          ${!cl.is_cross_genre ? `<span class="vbadge">${esc(STR.singleTag)}</span>` : ""}
+          <span class="vbadge">${esc(STR.statsFmt(cl.size, cl.n_genres, cl.n_books))}</span>
+          <span class="vbadge sim">${esc(STR.simFmt(cl.avg_centered_sim, cl.avg_raw_sim))}</span>
+        </div>
+      </div>
+
+      <p class="vstmt">${esc(t.statement)}</p>
+
+      <div class="meta-grid">
+        <div class="mbox false-sub">
+          <div class="mlbl">${esc(STR.falseSubLbl)}</div>
+          <div>${esc(t.false_sub)}</div>
+        </div>
+        <div class="mbox boundary">
+          <div class="mlbl">${esc(STR.boundaryLbl)}</div>
+          <div>${esc(t.boundary)}</div>
+        </div>
+        <div class="mbox question">
+          <div class="mlbl">${esc(STR.questionLbl)}</div>
+          <div>${esc(t.question)}</div>
+        </div>
+      </div>
+
+      <div class="tags-row">
+        ${tagsHtml}
+        <div class="gchips">${gChips}</div>
+      </div>
+
+      <details class="ev-wrap"${openByDefault}>
+        <summary><span class="chev">▶</span> ${esc(STR.evSummary((cl.representatives||[]).length, cl.size))}</summary>
+        <div class="ev-grid">${evCards}</div>
+      </details>
+    </article>`;
+  }).join("");
+}
+
+async function boot(){
+  initUI();
+  try {
+    const resp = await fetch("./values_data.json?v=20261207env1", { cache: "no-cache" });
+    if (!resp.ok) throw new Error("HTTP " + resp.status);
+    STATE.data = await resp.json();
+    document.getElementById("ui-method").innerHTML = STR.methodChips(STATE.data)
+      .map(([cls, txt]) => `<span class="mchip ${cls}">${esc(txt)}</span>`).join("");
+    render();
+  } catch (e) {
+    document.getElementById("grid").innerHTML = `<div class="empty">Failed to load values_data.json: ${esc(e.message)}</div>`;
+  }
+}
+boot();
+</script>
+<script src="/app/auth-sync.js?v=20261208d"></script>
+<script src="/app/app-shell.js?v=20261214u9"></script>
+</body>
+</html>

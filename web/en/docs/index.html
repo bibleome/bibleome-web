@@ -1,0 +1,94 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Documentation Hub — Bibleome</title>
+<meta name="description" content="Complete index of Bibleome documentation: User Guide, Feature Overview, Methodology, Tacit Exegetical Craft Catalog, Open Specs, Support, and Policies.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>(function(){var t=localStorage.getItem("bib_theme")||"auto";
+var d=t==="dark"||(t==="auto"&&!matchMedia("(prefers-color-scheme: light)").matches);
+if(!d)document.documentElement.classList.add("light");})();</script>
+<style>
+:root{
+  --bg:#0b1018; --bg2:#121a26; --card:#16202f; --line:#25344a;
+  --ink:#e9eef7; --muted:#8b9ab3; --accent:#5b8cff; --accent2:#2fd6a6;
+  --head:#cbd6ea; --r:12px;
+}
+html.light{
+  --bg:#f6f8fc; --bg2:#eaeff7; --card:#ffffff; --line:#d5dde9;
+  --ink:#141c28; --muted:#4d5a70; --accent:#2f5fd0; --accent2:#0b8462;
+  --head:#101826;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,"Noto Sans CJK TC","Noto Sans TC",sans-serif;
+  line-height:1.68;font-size:15.5px}
+.wrap{max-width:960px;margin:0 auto;padding:24px 18px 90px}
+.topbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+.topbar a{color:var(--accent);text-decoration:none;font-size:.93rem}
+.topbar a:hover{text-decoration:underline}
+.lang-pill{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:3px 12px;font-size:.84rem}
+h1{font-size:1.75rem;margin:10px 0 6px;color:var(--head)}
+h2{font-size:1.18rem;color:var(--head);border-left:4px solid var(--accent);padding-left:12px;margin:32px 0 14px}
+.sub{color:var(--muted);font-size:.95rem;margin:6px 0 18px}
+.doc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.doc-card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--r);padding:16px 18px;text-decoration:none;color:var(--ink);
+  transition:border-color .15s,transform .15s,background .15s}
+.doc-card:hover{border-color:var(--accent);background:var(--bg2);transform:translateY(-1px)}
+.doc-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.doc-ico{font-size:1.18rem;line-height:1}
+.doc-title{font-weight:700;font-size:1.01rem;color:var(--head);flex:1}
+.doc-badge{font-size:.73rem;padding:2px 8px;border-radius:999px;background:var(--bg2);
+  border:1px solid var(--line);color:var(--accent2);font-weight:600;white-space:nowrap}
+.doc-desc{margin:0 0 10px;font-size:.89rem;color:var(--muted);flex:1}
+.doc-path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.79rem;color:var(--accent)}
+.foot{margin-top:42px;padding-top:16px;border-top:1px solid var(--line);font-size:.86rem;color:var(--muted)}
+.foot a{color:var(--accent)}
+.fab{position:fixed;right:14px;bottom:14px;display:flex;gap:8px;z-index:9}
+.fab a,.fab button{background:var(--card);border:1px solid var(--line);border-radius:999px;
+  padding:8px 14px;font-size:.85rem;text-decoration:none;color:var(--ink);cursor:pointer;font-family:inherit;line-height:1.3}
+.fab button:hover,.fab a:hover{border-color:var(--accent)}
+</style><link rel="stylesheet" href="/app/app-shell.css?v=20261214u9">
+</head><body id="top"><div class="wrap">
+
+<div class="topbar">
+  <a href="/">← Back to Bibleome</a>
+  <a class="lang-pill" href="https://zh.bibleome.com/docs/">繁體中文</a>
+</div>
+
+<h1>Documentation Hub</h1>
+<p class="sub">All Bibleome written guides, feature overview, open methodology, objective exegetical craft catalog, specifications, and policies in one place.</p>
+
+<h2>Core Guides &amp; Methodology</h2><div class="doc-grid"><a class="doc-card" href="/guide/"><div class="doc-head"><span class="doc-ico">📘</span><span class="doc-title">User Guide</span><span class="doc-badge">Guide</span></div><p class="doc-desc">Step-by-step walkthrough of Bible reading, semantic search, original-language lexicons, parallel translations, and group study prep.</p><span class="doc-path">/guide/ →</span></a><a class="doc-card" href="/main/"><div class="doc-head"><span class="doc-ico">🏛️</span><span class="doc-title">Feature Overview</span><span class="doc-badge">Overview</span></div><p class="doc-desc">Introduction to Bibleome&#x27;s Bible Dataome vision, flagship features, and zero-hallucination design principles.</p><span class="doc-path">/main/ →</span></a><a class="doc-card" href="/method/"><div class="doc-head"><span class="doc-ico">🔬</span><span class="doc-title">Methodology</span><span class="doc-badge">Transparency</span></div><p class="doc-desc">Full public disclosure of formulas, 8-stage OIA verification pipeline, signal indicators, translation-loss thermometer, Grounding Constitution, and known limits.</p><span class="doc-path">/method/ →</span></a><a class="doc-card" href="/tacit/"><div class="doc-head"><span class="doc-ico">🧭</span><span class="doc-title">Tacit Exegetical Craft Catalog</span><span class="doc-badge">55 Moves</span></div><p class="doc-desc">Complete catalog of the 55 procedural, four-tradition-neutral exegetical craft moves (CM01–CM55) with genre routing and coded provenance.</p><span class="doc-path">/tacit/ →</span></a><a class="doc-card" href="/book/"><div class="doc-head"><span class="doc-ico">📚</span><span class="doc-title">66-Book Horizontal Survey</span><span class="doc-badge">Book Survey</span></div><p class="doc-desc">Explore chapter proportion heatmaps, length-emphasis spikes, bookends framing, and top original-language roots across all 66 books.</p><span class="doc-path">/book/ →</span></a><a class="doc-card" href="/character/"><div class="doc-head"><span class="doc-ico">👤</span><span class="doc-title">Character Lifecycle Arcs</span><span class="doc-badge">Biographical</span></div><p class="doc-desc">Proactive biblical homonym disambiguation (Zechariah, Judas, Mary, etc.) with Early/Mid/Late mention trajectories and verified relations.</p><span class="doc-path">/character/ →</span></a><a class="doc-card" href="/answer/"><div class="doc-head"><span class="doc-ico">🧭</span><span class="doc-title">Bibleome Evidence-First Q&amp;A Engine</span><span class="doc-badge">Answer Engine</span></div><p class="doc-desc">Ask any biblical question: deterministic code first builds a locked 6-layer Evidence Dossier (31,102-verse PMI, clustering, opposites, realia, verified DOIs), then Grok synthesizes a closed-book thesis gated by QA_G1–QA_G5 zero-hallucination checks.</p><span class="doc-path">/answer/ →</span></a><a class="doc-card" href="/motifs/"><div class="doc-head"><span class="doc-ico">🧵</span><span class="doc-title">Canonical Meaning Network &amp; LXX Bridge</span><span class="doc-badge">182 Motifs</span></div><p class="doc-desc">Trace 182 cross-testament motifs across all 66 books via open-license Septuagint (LXX) bridges, 344k cross-references, and Bibleome OIA.</p><span class="doc-path">/motifs/ →</span></a><a class="doc-card" href="/meaning/"><div class="doc-head"><span class="doc-ico">💡</span><span class="doc-title">OIA Cross-Lexical Deep Echoes</span><span class="doc-badge">Cross-Lexical</span></div><p class="doc-desc">Beyond shared Strong's &amp; cross-ref tables — deep structural echoes independently surfaced by OIA meaning embeddings &amp; Blind Critic.</p><span class="doc-path">/meaning/ →</span></a><a class="doc-card" href="/opposite/"><div class="doc-head"><span class="doc-ico">⚖️</span><span class="doc-title">Canonical Opposites &amp; Tensions</span><span class="doc-badge">Opposites</span></div><p class="doc-desc">Explore apparent contradictions, dialectical polarities, and covenantal reframing with honest clash analysis and four-tradition neutrality.</p><span class="doc-path">/opposite/ →</span></a><a class="doc-card" href="/scholar/"><div class="doc-head"><span class="doc-ico">🧪</span><span class="doc-title">Modern 7-Discipline Scholar Cross-Over</span><span class="doc-badge">7 Disciplines</span></div><p class="doc-desc">Double-blind Modern OIA across 7 empirical &amp; humanities disciplines (Psychology, Counseling, Economics, Leadership, Sociology, Law, Philosophy) colliding with Scripture.</p><span class="doc-path">/scholar/ →</span></a></div><h2>Open Specifications &amp; Reference Frameworks</h2><div class="doc-grid"><a class="doc-card" href="/bibleml/"><div class="doc-head"><span class="doc-ico">🧬</span><span class="doc-title">BibleML Open Specification</span><span class="doc-badge">Open Spec</span></div><p class="doc-desc">Experimental Bible Markup Language (BibleML) specification for structured cross-translation scripture data.</p><span class="doc-path">/bibleml/ →</span></a><a class="doc-card" href="/api/openapi.json"><div class="doc-head"><span class="doc-ico">⚡</span><span class="doc-title">Public Read-Only API (OpenAPI)</span><span class="doc-badge">27 Endpoints</span></div><p class="doc-desc">Free, keyless, read-only JSON specification covering 27 scripture, lexicon, and cross-reference endpoints for developers and LLMs.</p><span class="doc-path">/api/openapi.json →</span></a><a class="doc-card" href="/theology/"><div class="doc-head"><span class="doc-ico">🧱</span><span class="doc-title">Bottom-Up Systematic Theology</span><span class="doc-badge">Bottom-Up</span></div><p class="doc-desc">Interlocking derivation engine tracing theological concepts strictly from verifiable scriptural evidence chains.</p><span class="doc-path">/theology/ →</span></a><a class="doc-card" href="/value/"><div class="doc-head"><span class="doc-ico">⚖️</span><span class="doc-title">Biblical Value Atlas (Zero-k)</span><span class="doc-badge">Value Atlas</span></div><p class="doc-desc">Structured index of core biblical ethics and values derived across the canon.</p><span class="doc-path">/value/ →</span></a></div><h2>Support, Policies &amp; Account Control</h2><div class="doc-grid"><a class="doc-card" href="/support/"><div class="doc-head"><span class="doc-ico">💬</span><span class="doc-title">Support Center</span><span class="doc-badge">Help</span></div><p class="doc-desc">Frequently asked questions, passage/segmentation issue reporting, and contact channels.</p><span class="doc-path">/support/ →</span></a><a class="doc-card" href="/privacy/"><div class="doc-head"><span class="doc-ico">🛡️</span><span class="doc-title">Privacy Policy</span><span class="doc-badge">Privacy</span></div><p class="doc-desc">Guest-first architecture, data boundaries, and zero third-party ad-tracking commitment.</p><span class="doc-path">/privacy/ →</span></a><a class="doc-card" href="/terms/"><div class="doc-head"><span class="doc-ico">📜</span><span class="doc-title">Terms of Service</span><span class="doc-badge">Terms</span></div><p class="doc-desc">Usage terms for the web app, mobile app, and CC BY 4.0 open datasets.</p><span class="doc-path">/terms/ →</span></a><a class="doc-card" href="/account-delete/"><div class="doc-head"><span class="doc-ico">🗑️</span><span class="doc-title">Delete Account &amp; Personal Data</span><span class="doc-badge">Data Control</span></div><p class="doc-desc">Self-service instructions to permanently erase your account, synced bookmarks, notes, and reflections.</p><span class="doc-path">/account-delete/ →</span></a></div>
+
+<p class="foot">Documentation is maintained across English and Traditional Chinese. · <a href='/'>Home</a> · <a href='https://zh.bibleome.com/docs/'>切換至繁體中文</a></p>
+
+<div class="fab">
+  <button id="themeBtn" type="button"></button>
+  <a href="#top">↑ Top</a>
+</div>
+
+<script>
+(function(){
+  var btn = document.getElementById('themeBtn');
+  var LABEL = {auto:'🌗 Auto', dark:'🌙 Dark', light:'☀️ Light'};
+  function isLight(t){
+    return t === 'light' || (t === 'auto' && matchMedia('(prefers-color-scheme: light)').matches);
+  }
+  function apply(t){
+    document.documentElement.classList.toggle('light', isLight(t));
+    btn.textContent = LABEL[t];
+  }
+  var cur = localStorage.getItem('bib_theme') || 'auto';
+  apply(cur);
+  btn.onclick = function(){
+    cur = cur === 'auto' ? 'dark' : (cur === 'dark' ? 'light' : 'auto');
+    localStorage.setItem('bib_theme', cur);
+    apply(cur);
+  };
+})();
+</script>
+</div>
+<script src="/app/auth-sync.js?v=20261208d"></script>
+<script src="/app/app-shell.js?v=20261214u9"></script>
+</body></html>

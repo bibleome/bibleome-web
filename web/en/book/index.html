@@ -1,0 +1,184 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>66-Book Horizontal Survey &amp; Proportion Heatmap — Bibleome</title><meta name="description" content="Macro horizontal survey across all 66 Bible books: chapter proportion heatmap, bookends synthesis, repeated roots, and OIA passage outline.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><script>(function(){var t=localStorage.getItem("bib_theme")||"auto";
+var d=t==="dark"||(t==="auto"&&!matchMedia("(prefers-color-scheme: light)").matches);
+if(!d)document.documentElement.classList.add("light");})();</script>
+<style>
+:root{
+  --bg:#0b1018; --bg2:#121a26; --card:#16202f; --line:#25344a;
+  --ink:#e9eef7; --muted:#8b9ab3; --accent:#5b8cff; --accent2:#2fd6a6;
+  --warn:#f2a33c; --bad:#ef5b6b; --ai:#8a7fd6; --head:#cbd6ea; --r:12px;
+}
+html.light{
+  --bg:#f6f8fc; --bg2:#eaeff7; --card:#ffffff; --line:#d5dde9;
+  --ink:#141c28; --muted:#4d5a70; --accent:#2f5fd0; --accent2:#0b8462;
+  --warn:#a86400; --bad:#c9334a; --ai:#5d4fc0; --head:#101826;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,"Noto Sans CJK TC","Noto Sans TC",sans-serif;
+  line-height:1.65;font-size:15.5px}
+.wrap{max-width:1080px;margin:0 auto;padding:22px 18px 92px}
+.topbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px}
+.topbar a{color:var(--accent);text-decoration:none;font-size:.92rem}
+.topbar a:hover{text-decoration:underline}
+.top-links{display:flex;gap:14px;align-items:center}
+.lang-pill{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:3px 12px;font-size:.84rem}
+h1{font-size:1.7rem;margin:8px 0 4px;color:var(--head)}
+h2{font-size:1.15rem;color:var(--head);border-left:4px solid var(--accent);padding-left:11px;margin:26px 0 12px}
+.sub{color:var(--muted);font-size:.93rem;margin:4px 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:15px 17px;margin:12px 0}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:4px 12px;font-size:.82rem;
+  background:var(--bg2);border:1px solid var(--line);color:var(--ink);cursor:pointer;text-decoration:none;font-family:inherit}
+.pill:hover,.pill.active{border-color:var(--accent);background:var(--accent);color:#fff}
+.badge{display:inline-block;border-radius:6px;padding:1px 8px;font-size:.75rem;font-weight:600;
+  background:var(--bg2);border:1px solid var(--line);color:var(--accent2)}
+.badge.warn{color:var(--warn);border-color:rgba(242,163,60,.45);background:rgba(242,163,60,.12)}
+.badge.ai{color:var(--ai);border-color:rgba(138,127,214,.45);background:rgba(138,127,214,.12)}
+.grid-books{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:8px;margin-top:10px}
+.bk-btn{display:flex;flex-direction:column;gap:2px;text-align:left;padding:9px 11px;border-radius:10px;
+  background:var(--card);border:1px solid var(--line);color:var(--ink);cursor:pointer;font-family:inherit}
+.bk-btn:hover,.bk-btn.on{border-color:var(--accent);background:var(--bg2)}
+.bk-btn b{font-size:.92rem;color:var(--head)}
+.bk-btn small{font-size:.74rem;color:var(--muted)}
+.bookends{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:700px){.bookends{grid-template-columns:1fr}}
+.prop-strip{display:flex;align-items:flex-end;gap:4px;overflow-x:auto;padding:14px 4px 6px;min-height:132px}
+.prop-col{display:flex;flex-direction:column;align-items:center;min-width:28px;cursor:pointer;text-decoration:none;color:var(--muted);font-size:.72rem}
+.prop-bar{width:20px;border-radius:5px 5px 0 0;background:var(--accent);transition:opacity .15s}
+.prop-col.spike .prop-bar{background:var(--warn)}
+.prop-col:hover .prop-bar{opacity:.8}
+.ch-box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0}
+.p-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.p-row:first-of-type{border-top:0}
+.p-row a{color:var(--accent);text-decoration:none;font-weight:700}
+.p-row a:hover{text-decoration:underline}
+.search-bar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.search-inp{flex:1 1 240px;background:var(--bg2);border:1px solid var(--line);color:var(--ink);
+  border-radius:999px;padding:9px 16px;font-size:.93rem;font-family:inherit;outline:none}
+.search-inp:focus{border-color:var(--accent)}
+.char-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:12px 0}
+.char-card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;text-align:left;color:var(--ink);font-family:inherit}
+.char-card:hover{border-color:var(--accent);background:var(--bg2)}
+.stage-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.stage-box{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:11px 13px}
+.stop-link{display:inline-block;margin:3px 4px 3px 0;padding:3px 9px;border-radius:7px;background:var(--card);
+  border:1px solid var(--line);color:var(--accent);text-decoration:none;font-size:.82rem}
+.stop-link:hover{border-color:var(--accent)}
+.warn-box{border-left:4px solid var(--warn);background:rgba(242,163,60,.09);border-radius:0 10px 10px 0;padding:11px 14px;margin:10px 0}
+.fab{position:fixed;right:14px;bottom:14px;display:flex;gap:8px;z-index:9}
+.fab a,.fab button{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:.85rem;text-decoration:none;color:var(--ink);cursor:pointer;font-family:inherit}
+</style><link rel="stylesheet" href="/app/app-shell.css?v=20261214u9">
+</head><body id="top"><div class="wrap">
+<div class="topbar">
+  <a href="/">← Back to Bibleome</a>
+  <div class="top-links">
+    <a href="/character/">Characters</a>
+    <a href="/explore/">Explore</a>
+    <a href="/docs/">Docs</a>
+    <a class="lang-pill" href="https://zh.bibleome.com/book/">繁體中文</a>
+  </div>
+</div>
+<h1>📚 66-Book Horizontal Survey &amp; Proportion Heatmap</h1>
+<p class="sub">Macro-level telescope view across all 66 biblical books: inspect chapter proportion spikes, book-wide repeated roots, opening-vs-closing bookends synthesis, and every OIA passage.</p>
+
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px" id="tTabs">
+  <button class="pill active" data-t="ALL">All 66 Books</button>
+  <button class="pill" data-t="OT">Old Testament (39)</button>
+  <button class="pill" data-t="NT">New Testament (27)</button>
+</div>
+<div class="grid-books" id="booksGrid"></div>
+<div id="bookDetail" style="margin-top:20px"></div>
+
+<div class="fab"><button id="themeBtn" type="button"></button><a href="#top">↑ Top</a></div>
+<script>
+(function(){
+  var UI = {"ot": "Old Testament (39)", "nt": "New Testament (27)", "all": "All 66 Books", "loading": "Loading book survey...", "ch": "ch", "v": "v", "p": "passages", "oia": "OIA Ready", "discourse": "Discourse Track", "narrative": "Narrative Track", "bookends": "Opening vs Closing Bookends Synthesis", "opening": "Opening Unit", "closing": "Closing Unit", "prop_h": "Chapter Proportion Heatmap (Amber = Proportion Spike ≥1.45× Median)", "roots_h": "Top Book-Wide Repeated Original Roots", "outline_h": "Chapter-by-Chapter Passage Map (Click to Study)", "spike": "Proportion Spike", "study": "Study →", "theme": {"auto": "🌗 Auto", "dark": "🌙 Dark", "light": "☀️ Light"}};
+  var btn=document.getElementById('themeBtn'), cur=localStorage.getItem('bib_theme')||'auto';
+  function isL(t){return t==='light'||(t==='auto'&&matchMedia('(prefers-color-scheme: light)').matches);}
+  function applyT(t){document.documentElement.classList.toggle('light',isL(t));btn.textContent=UI.theme[t];}
+  applyT(cur); btn.onclick=function(){cur=cur==='auto'?'dark':(cur==='dark'?'light':'auto');localStorage.setItem('bib_theme',cur);applyT(cur);};
+
+  function esc(s){return String(s||'').replace(/[&<>"']/g,function(m){return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m];});}
+  var allBooks=[], activeT='ALL', activeBook=null;
+  var grid=document.getElementById('booksGrid'), det=document.getElementById('bookDetail');
+
+  function renderGrid(){
+    var list=allBooks.filter(function(b){return activeT==='ALL'||b.testament===activeT;});
+    grid.innerHTML=list.map(function(b){
+      var on=(activeBook && activeBook===b.book_no)?' on':'';
+      var oiaTag=b.oia_ready>0?(' · OIA '+b.oia_ready+'/'+b.passages):'';
+      return '<button class="bk-btn'+on+'" data-b="'+b.book_no+'"><b>'+esc(b.name)+'</b><small>'+b.chapters+' '+UI.ch+oiaTag+'</small></button>';
+    }).join('');
+    Array.prototype.forEach.call(grid.querySelectorAll('.bk-btn'), function(el){
+      el.onclick=function(){ loadBook(el.getAttribute('data-b')); };
+    });
+  }
+
+  async function loadBook(bId){
+    det.innerHTML='<div class="card">'+esc(UI.loading)+'</div>';
+    try {
+      var r=await fetch('/api/book/'+encodeURIComponent(bId)+'/survey');
+      var d=await r.json();
+      activeBook=d.book_no;
+      renderGrid();
+      try { history.replaceState(null,'','?b='+encodeURIComponent(d.osis||d.book_no)); } catch(_){}
+      var trackBadge='<span class="badge">'+(d.study_track==='discourse'?UI.discourse:UI.narrative)+'</span>';
+      var pctDone=d.total_passages?Math.round(100*d.oia_ready/d.total_passages):0;
+      var maxV=Math.max.apply(null, d.chapters.map(function(c){return c.verses;}).concat([1]));
+      var strip=d.chapters.map(function(c){
+        var h=Math.max(12, Math.round(96*c.verses/maxV));
+        return '<a class="prop-col'+(c.is_proportion_spike?' spike':'')+'" href="#ch-'+c.chapter+'" title="Ch.'+c.chapter+': '+c.verses+' '+UI.v+' ('+c.pct+'%)">'
+          +'<div class="prop-bar" style="height:'+h+'px"></div><span>'+c.chapter+'</span></a>';
+      }).join('');
+      var roots=(d.top_roots||[]).map(function(x){
+        return '<span class="badge" style="margin:3px 4px 3px 0">'+esc(x.strong)+' '+esc(x.gloss)+' ×'+x.count+'</span>';
+      }).join('');
+      function beCard(lbl, p){
+        if(!p) return '';
+        return '<div class="card" style="margin:0"><div class="badge ai" style="margin-bottom:6px">'+esc(lbl)+' · '+esc(p.ref)+'</div>'
+          +'<div style="font-weight:700;margin:4px 0"><a href="/#/study/'+d.book_no+'/'+p.chapter+'" style="color:var(--accent);text-decoration:none">'+esc(p.title||p.ref)+'</a></div>'
+          +(p.principle?'<div style="font-size:.88rem;color:var(--muted)">'+esc(p.principle)+'</div>':'')
+          +(p.insight_headline?'<div style="font-size:.86rem;color:var(--warn);margin-top:5px">💡 '+esc(p.insight_headline)+'</div>':'')
+          +'</div>';
+      }
+      var chHtml=d.chapters.map(function(c){
+        var sp=c.is_proportion_spike?' <span class="badge warn">🔥 '+UI.spike+'</span>':'';
+        var ps=c.passages.map(function(p){
+          var cms=(p.craft_moves_used||[]).map(function(m){return '<a href="/tacit/#'+esc(m)+'" class="badge" style="margin-left:4px;text-decoration:none">'+esc(m)+'</a>';}).join('');
+          return '<div class="p-row"><div style="flex:1"><a href="/#/study/'+d.book_no+'/'+c.chapter+'">'+esc(p.ref)+(p.title?' — '+esc(p.title):'')+'</a>'+cms
+            +(p.principle?'<div style="font-size:.86rem;color:var(--muted);margin-top:3px">'+esc(p.principle)+'</div>':'')
+            +(p.insight_headline?'<div style="font-size:.84rem;color:var(--warn);margin-top:2px">💡 '+esc(p.insight_headline)+'</div>':'')
+            +'</div><a class="pill" style="font-size:.78rem;white-space:nowrap" href="/#/study/'+d.book_no+'/'+c.chapter+'">'+UI.study+'</a></div>';
+        }).join('');
+        return '<div class="ch-box" id="ch-'+c.chapter+'"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px">'
+          +'<b>'+esc(d.name)+' '+c.chapter+' '+UI.ch+'</b><span style="font-size:.83rem;color:var(--muted)">'+c.verses+' '+UI.v+' ('+c.pct+'%)'+sp+'</span></div>'+ps+'</div>';
+      }).join('');
+      det.innerHTML='<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">'
+        +'<h2 style="margin:0;border:0;padding:0;font-size:1.35rem">'+esc(d.name)+' ('+esc(d.name_en)+')</h2>'
+        +'<div style="display:flex;gap:6px;flex-wrap:wrap">'+trackBadge+'<span class="badge">'+d.total_chapters+' '+UI.ch+' · '+d.total_verses+' '+UI.v+'</span><span class="badge ai">'+UI.oia+' '+d.oia_ready+'/'+d.total_passages+' ('+pctDone+'%)</span></div></div></div>'
+        +'<h2>'+UI.bookends+'</h2><div class="bookends">'+beCard(UI.opening, d.bookends&&d.bookends.opening)+beCard(UI.closing, d.bookends&&d.bookends.closing)+'</div>'
+        +'<h2>'+UI.prop_h+'</h2><div class="card"><div class="prop-strip">'+strip+'</div></div>'
+        +(roots?'<h2>'+UI.roots_h+'</h2><div class="card">'+roots+'</div>':'')
+        +'<h2>'+UI.outline_h+'</h2>'+chHtml;
+    } catch(e) { det.innerHTML='<div class="card">Error: '+esc(e)+'</div>'; }
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('#tTabs .pill'), function(p){
+    p.onclick=function(){
+      Array.prototype.forEach.call(document.querySelectorAll('#tTabs .pill'), function(x){x.classList.remove('active');});
+      p.classList.add('active'); activeT=p.getAttribute('data-t'); renderGrid();
+    };
+  });
+
+  fetch('/api/books/survey').then(function(r){return r.json();}).then(function(d){
+    allBooks=d.books||[]; renderGrid();
+    var qB=new URLSearchParams(location.search).get('b')||'deut';
+    loadBook(qB);
+  });
+})();
+</script></div>
+<script src="/app/auth-sync.js?v=20261208d"></script>
+<script src="/app/app-shell.js?v=20261214u9"></script>
+</body></html>
